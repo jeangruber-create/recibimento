@@ -8468,6 +8468,12 @@ async function createPayable(){
     congregationId = currentUser.congregationId;
   }
   if (!category || !(amount>0) || !dueDate || !sectorId || !congregationId) { showToast('Preencha categoria, valor, vencimento, setor e congregação', 'error'); return; }
+
+  // Regra: não permitir lançamento em movimento fechado (dia/semana)
+  const payDate = new Date(dueDate + 'T12:00:00');
+  await refreshWeekClosures(payDate).catch(()=>{});
+  if (!assertMovementOpenForEntry(sectorId, congregationId, payDate, 'conta a pagar/despesa')) return;
+
   try {
     await Api.post('/api/payables', {
       category: category,
@@ -8484,7 +8490,14 @@ async function createPayable(){
     ['payCategory','payPayee','payAmount','payDue','payDesc'].forEach(function(id){ if($(id)) $(id).value=''; });
     if ($('payableFormWrap')) $('payableFormWrap').style.display='none';
     renderFinanceControl();
-  } catch(e){ showToast((e&&e.message)||'Falha ao salvar conta a pagar','error'); }
+  } catch(e){
+    const msg = (e&&e.message)||'Falha ao salvar conta a pagar';
+    if (/movimento fechado|semana fechada|dia fechado/i.test(msg)) {
+      showModalHtml('Lançamento não permitido', `<div style="text-align:left; font-size:13px; line-height:1.55;"><div style="padding:10px 12px; background:#FDECEA; border:1px solid #F5C6C6; border-radius:8px; color:#8a1f1f; margin-bottom:10px;"><strong>Movimento fechado.</strong></div><p style="margin:0;">${esc(msg)}</p></div>`, () => {}, { confirmLabel: 'Entendi', confirmClass: 'btn-primary' });
+    } else {
+      showToast(msg,'error');
+    }
+  }
 }
 
 async function payableAction(id, action){

@@ -93,7 +93,25 @@ router.post('/', async (req, res, next) => {
     const data = createSchema.parse(req.body);
     const scope = await resolveReceiptScope(prisma, req.user, data);
     const dueDate = new Date(data.dueDate);
-    if (isNaN(dueDate.getTime())) throw httpError(400, 'Data de vencimento inválida');
+    if (isNaN(dueDate.getTime())) throw httpError(400, 'Data de vencimento inv?lida');
+
+    // Regra: n?o permitir lan?amento em movimento fechado (semana).
+    const { startOfWeekMonday } = require('../lib/week');
+    const weekStart = startOfWeekMonday(dueDate);
+    const __weekRangeStart = new Date(weekStart); __weekRangeStart.setHours(0,0,0,0);
+    const __weekRangeEnd = new Date(__weekRangeStart); __weekRangeEnd.setDate(__weekRangeEnd.getDate()+7);
+    if (scope.congregationId) {
+      const weekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'congregacao', sectorId: scope.sectorId, congregationId: scope.congregationId, weekStart: { gte: __weekRangeStart, lt: __weekRangeEnd } } });
+      if (weekClosed) throw httpError(400, 'Semana fechada para esta congrega??o. N?o ? poss?vel cadastrar conta a pagar/despesa em movimento fechado. Lance na pr?xima data aberta ou solicite reabertura ? inst?ncia superior.');
+      if (scope.sectorId) {
+        const sectorWeekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'setor', sectorId: scope.sectorId, congregationId: null, weekStart: { gte: __weekRangeStart, lt: __weekRangeEnd } } });
+        if (sectorWeekClosed) throw httpError(400, 'Semana do setor fechada. N?o ? poss?vel cadastrar conta a pagar/despesa em movimento fechado. Lance na pr?xima data aberta ou solicite reabertura ? inst?ncia superior.');
+      }
+    } else if (scope.sectorId) {
+      const sectorWeekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'setor', sectorId: scope.sectorId, congregationId: null, weekStart: { gte: __weekRangeStart, lt: __weekRangeEnd } } });
+      if (sectorWeekClosed) throw httpError(400, 'Semana do setor fechada. N?o ? poss?vel cadastrar conta a pagar/despesa em movimento fechado. Lance na pr?xima data aberta ou solicite reabertura ? inst?ncia superior.');
+    }
+
     const row = await prisma.$transaction(async (tx) => {
       const created = await tx.payable.create({
         data: {
