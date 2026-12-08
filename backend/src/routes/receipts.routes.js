@@ -98,14 +98,14 @@ router.post('/', async (req, res, next) => {
     const weekStart = startOfWeekMonday(recDate);
     if (scope.congregationId) {
       const weekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'congregacao', sectorId: scope.sectorId, congregationId: scope.congregationId, weekStart } });
-      if (weekClosed) throw httpError(400, 'Semana fechada para esta congrega??o. N?o ? poss?vel lan?ar recebimento em movimento fechado.');
+      if (weekClosed) throw httpError(400, 'Semana fechada para esta congrega??o. N?o ? poss?vel cadastrar recebimento em movimento fechado. Lance na pr?xima data aberta ou solicite reabertura ? inst?ncia superior.');
       if (scope.sectorId) {
         const sectorWeekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'setor', sectorId: scope.sectorId, congregationId: null, weekStart } });
-        if (sectorWeekClosed) throw httpError(400, 'Semana do setor fechada. N?o ? poss?vel lan?ar recebimento em movimento fechado.');
+        if (sectorWeekClosed) throw httpError(400, 'Semana do setor fechada. N?o ? poss?vel cadastrar recebimento em movimento fechado. Lance na pr?xima data aberta ou solicite reabertura ? inst?ncia superior.');
       }
     } else if (scope.sectorId) {
       const sectorWeekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'setor', sectorId: scope.sectorId, congregationId: null, weekStart } });
-      if (sectorWeekClosed) throw httpError(400, 'Semana do setor fechada. N?o ? poss?vel lan?ar recebimento em movimento fechado.');
+      if (sectorWeekClosed) throw httpError(400, 'Semana do setor fechada. N?o ? poss?vel cadastrar recebimento em movimento fechado. Lance na pr?xima data aberta ou solicite reabertura ? inst?ncia superior.');
     }
 
     let status = data.status || 'confirmado';

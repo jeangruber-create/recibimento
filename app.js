@@ -7983,21 +7983,38 @@ function canConfirmReceipt(r) {
   return false;
 }
 
+function showMovementClosedPopup(kindLabel, scopeLabel) {
+  const msg = `
+    <div style="text-align:left; font-size:13px; line-height:1.55;">
+      <div style="padding:10px 12px; background:#FDECEA; border:1px solid #F5C6C6; border-radius:8px; color:#8a1f1f; margin-bottom:10px;">
+        <strong>Movimento fechado (${esc(scopeLabel)}).</strong> Não é possível cadastrar ${esc(kindLabel)} nesta semana/período.
+      </div>
+      <p style="margin:0;">Para registrar este lançamento, escolha uma <strong>próxima data em movimento aberto</strong> ou solicite a <strong>reabertura</strong> à instância superior.</p>
+    </div>`;
+  if (typeof showModalHtml === 'function') {
+    showModalHtml('Lançamento não permitido', msg, () => {}, { confirmLabel: 'Entendi', confirmClass: 'btn-primary' });
+  } else {
+    showToast(`Movimento fechado (${scopeLabel}). Lance na próxima data aberta ou solicite reabertura à instância superior.`, 'error');
+  }
+}
+
 function assertMovementOpenForEntry(sectorId, congregationId, date, kindLabel) {
   const dt = date ? new Date(date) : new Date();
   if (congregationId) {
     const wkCl = getClosureFor('congregacao', sectorId, congregationId, dt);
-    if (wkCl) { showToast(`Semana fechada para esta congregação. Não é possível lançar ${kindLabel} em movimento fechado.`, 'error'); return false; }
+    if (wkCl) { showMovementClosedPopup(kindLabel, 'semana da congregação'); return false; }
     const dayCl = (Storage.getClosures()||[]).find(c => Number(c.congregationId) === Number(congregationId) && dateKey(new Date(c.date)) === dateKey(dt));
-    if (dayCl) { showToast(`Movimento do dia fechado. Não é possível lançar ${kindLabel} em movimento fechado.`, 'error'); return false; }
+    if (dayCl) { showMovementClosedPopup(kindLabel, 'dia fechado'); return false; }
     if (sectorId) {
       const sw = getClosureFor('setor', sectorId, null, dt);
-      if (sw) { showToast(`Semana do setor fechada. Não é possível lançar ${kindLabel} em movimento fechado.`, 'error'); return false; }
+      if (sw) { showMovementClosedPopup(kindLabel, 'semana do setor'); return false; }
     }
   } else if (sectorId) {
     const sw = getClosureFor('setor', sectorId, null, dt);
-    if (sw) { showToast(`Semana do setor fechada. Não é possível lançar ${kindLabel} em movimento fechado.`, 'error'); return false; }
+    if (sw) { showMovementClosedPopup(kindLabel, 'semana do setor'); return false; }
   }
+  const sedeCl = (Storage.getWeekClosures()||[]).find(c => c.scope === 'sede' && weekKeyOf(c.weekStart) === weekKeyOf(dt));
+  if (sedeCl && (!sectorId && !congregationId)) { showMovementClosedPopup(kindLabel, 'semana da sede'); return false; }
   return true;
 }
 
