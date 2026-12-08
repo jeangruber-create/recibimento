@@ -5734,11 +5734,17 @@ function weekSumsFor(scopeFilter, anyDateInWeek) {
 }
 
 // ---- Fechamentos persistidos ----
+function _sameId(a,b){ if (a == null && b == null) return true; if (a == null || b == null) return false; return String(a) === String(b); }
 function getClosureFor(scope, sectorId, congregationId, anyDateInWeek) {
   const wk = weekKeyOf(anyDateInWeek);
-  return Storage.getWeekClosures().find(c =>
-    c.weekStart === wk && c.scope === scope && c.sectorId === sectorId &&
-    ((congregationId == null) ? (c.congregationId == null) : c.congregationId === congregationId));
+  return (Storage.getWeekClosures()||[]).find(c => {
+    if (c.scope !== scope) return false;
+    const cWk = (typeof c.weekStart === 'string' && /^\d{4}-\d{2}-\d{2}/.test(c.weekStart)) ? c.weekStart.slice(0,10) : weekKeyOf(c.weekStart);
+    if (cWk !== wk) return false;
+    if (!_sameId(c.sectorId, sectorId)) return false;
+    if (congregationId == null || congregationId === undefined) return c.congregationId == null;
+    return _sameId(c.congregationId, congregationId);
+  });
 }
 
 function buildClosure(scope, sectorId, congregationId, sums, justification, weekRef) {
