@@ -113,17 +113,19 @@ router.post('/', async (req, res, next) => {
 
     // Regra: n?o permitir lan?amento em movimento fechado (semana).
     const expDate = data.date ? new Date(data.date) : new Date();
-    const { startOfWeekMonday } = require('../lib/week');
+    const { startOfWeekMonday, weekBounds } = require('../lib/week');
     const weekStart = startOfWeekMonday(expDate);
+    const __weekRangeStart = new Date(weekStart); __weekRangeStart.setHours(0,0,0,0);
+    const __weekRangeEnd = new Date(__weekRangeStart); __weekRangeEnd.setDate(__weekRangeEnd.getDate()+7);
     if (scope.congregationId) {
-      const weekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'congregacao', sectorId: scope.sectorId, congregationId: scope.congregationId, weekStart } });
+      const weekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'congregacao', sectorId: scope.sectorId, congregationId: scope.congregationId, weekStart: { gte: __weekRangeStart, lt: __weekRangeEnd } } });
       if (weekClosed) throw httpError(400, 'Semana fechada para esta congrega??o. N?o ? poss?vel cadastrar despesa em movimento fechado. Lance na pr?xima data aberta ou solicite reabertura ? inst?ncia superior.');
       if (scope.sectorId) {
-        const sectorWeekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'setor', sectorId: scope.sectorId, congregationId: null, weekStart } });
+        const sectorWeekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'setor', sectorId: scope.sectorId, congregationId: null, weekStart: { gte: __weekRangeStart, lt: __weekRangeEnd } } });
         if (sectorWeekClosed) throw httpError(400, 'Semana do setor fechada. N?o ? poss?vel cadastrar despesa em movimento fechado. Lance na pr?xima data aberta ou solicite reabertura ? inst?ncia superior.');
       }
     } else if (scope.sectorId) {
-      const sectorWeekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'setor', sectorId: scope.sectorId, congregationId: null, weekStart } });
+      const sectorWeekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'setor', sectorId: scope.sectorId, congregationId: null, weekStart: { gte: __weekRangeStart, lt: __weekRangeEnd } } });
       if (sectorWeekClosed) throw httpError(400, 'Semana do setor fechada. N?o ? poss?vel cadastrar despesa em movimento fechado. Lance na pr?xima data aberta ou solicite reabertura ? inst?ncia superior.');
     }
 

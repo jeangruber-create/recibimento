@@ -2353,6 +2353,7 @@ $('btnRegister').onclick = async () => {
     congregationId: selectedCongregation.id,
     date: new Date().toISOString(),
   };
+  await refreshWeekClosures(payload.date).catch(()=>{});
   if (!assertMovementOpenForEntry(selectedSector?.id, selectedCongregation?.id, payload.date, 'recebimento')) return;
   let saved;
   let queued = false;
@@ -4470,6 +4471,7 @@ $('btnAddExpense')?.addEventListener('click', async () => {
 
   // Regra: n?o permitir lan?amento em movimento fechado (dia/semana)
   const expDate = new Date(dateVal + 'T12:00:00');
+  await refreshWeekClosures(expDate).catch(()=>{});
   if (!assertMovementOpenForEntry(sectorId, congregationId, expDate, 'despesa')) return;
 
   let exp;
@@ -5233,6 +5235,7 @@ async function submitMemberGive() {
     date: new Date().toISOString(),
   };
 
+  await refreshWeekClosures(payload.date).catch(()=>{});
   if (!assertMovementOpenForEntry(selectedSector?.id, selectedCongregation?.id, payload.date, 'recebimento')) return;
   let saved; let queued = false;
   if (HAS_FETCH_MODE() && isOnline()) {
