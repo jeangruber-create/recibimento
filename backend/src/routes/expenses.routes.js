@@ -110,8 +110,25 @@ router.post('/', async (req, res, next) => {
   try {
     const data = createSchema.parse(req.body);
     const scope = await resolveReceiptScope(prisma, req.user, data);
-    // Despesa lançada por setor/sede já entra aprovada (quem aprova é o setor).
-    // Despesa lançada pela congregação aguarda aprovação do setor.
+
+    // Regra: n?o permitir lan?amento em movimento fechado (semana).
+    const expDate = data.date ? new Date(data.date) : new Date();
+    const { startOfWeekMonday } = require('../lib/week');
+    const weekStart = startOfWeekMonday(expDate);
+    if (scope.congregationId) {
+      const weekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'congregacao', sectorId: scope.sectorId, congregationId: scope.congregationId, weekStart } });
+      if (weekClosed) throw httpError(400, 'Semana fechada para esta congrega??o. N?o ? poss?vel lan?ar despesa em movimento fechado.');
+      if (scope.sectorId) {
+        const sectorWeekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'setor', sectorId: scope.sectorId, congregationId: null, weekStart } });
+        if (sectorWeekClosed) throw httpError(400, 'Semana do setor fechada. N?o ? poss?vel lan?ar despesa em movimento fechado.');
+      }
+    } else if (scope.sectorId) {
+      const sectorWeekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'setor', sectorId: scope.sectorId, congregationId: null, weekStart } });
+      if (sectorWeekClosed) throw httpError(400, 'Semana do setor fechada. N?o ? poss?vel lan?ar despesa em movimento fechado.');
+    }
+
+    // Despesa lan?ada por setor/sede j? entra aprovada (quem aprova ? o setor).
+    // Despesa lan?ada pela congrega??o aguarda aprova??o do setor.
     const autoApprove = isExpenseReviewer(req.user);
     const expense = await prisma.$transaction(async (tx) => {
       const created = await tx.expense.create({

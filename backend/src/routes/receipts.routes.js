@@ -92,21 +92,22 @@ router.post('/', async (req, res, next) => {
     const data = createSchema.parse(req.body);
     const scope = await resolveReceiptScope(prisma, req.user, data);
 
-    // Coletor e tesouraria da congregação só lançam enquanto a semana está aberta.
-    // Depois do fechamento, o servidor também recusa (não depende só da tela).
-    if (req.user.role === 'coletor' || req.user.role === 'tesoureiro_congregacao') {
-      const weekStart = resolveWeekStart(new Date());
-      const closed = await prisma.weekClosure.findFirst({
-        where: { scope: 'congregacao', sectorId: scope.sectorId, congregationId: scope.congregationId, weekStart },
-      });
-      if (closed) throw httpError(409, 'O movimento desta semana já foi fechado pela congregação.');
+    // Regra: n?o permitir lan?amento em movimento fechado (semana).
+    const recDate = data.date ? new Date(data.date) : new Date();
+    const { startOfWeekMonday } = require('../lib/week');
+    const weekStart = startOfWeekMonday(recDate);
+    if (scope.congregationId) {
+      const weekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'congregacao', sectorId: scope.sectorId, congregationId: scope.congregationId, weekStart } });
+      if (weekClosed) throw httpError(400, 'Semana fechada para esta congrega??o. N?o ? poss?vel lan?ar recebimento em movimento fechado.');
+      if (scope.sectorId) {
+        const sectorWeekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'setor', sectorId: scope.sectorId, congregationId: null, weekStart } });
+        if (sectorWeekClosed) throw httpError(400, 'Semana do setor fechada. N?o ? poss?vel lan?ar recebimento em movimento fechado.');
+      }
+    } else if (scope.sectorId) {
+      const sectorWeekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'setor', sectorId: scope.sectorId, congregationId: null, weekStart } });
+      if (sectorWeekClosed) throw httpError(400, 'Semana do setor fechada. N?o ? poss?vel lan?ar recebimento em movimento fechado.');
     }
 
-    // Membro: o recibo é sempre dele e sempre PIX (dízimo/oferta de casa).
-    let personName = data.person.name;
-    let personMemberCode = data.person.memberCode ?? null;
-    let personUserId = data.person.userId ?? null;
-    let payment = data.payment || 'dinheiro';
     let status = data.status || 'confirmado';
     let source = null;
     let createdById = req.user.sub;

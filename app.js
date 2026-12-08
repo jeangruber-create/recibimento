@@ -2353,6 +2353,7 @@ $('btnRegister').onclick = async () => {
     congregationId: selectedCongregation.id,
     date: new Date().toISOString(),
   };
+  if (!assertMovementOpenForEntry(selectedSector?.id, selectedCongregation?.id, payload.date, 'recebimento')) return;
   let saved;
   let queued = false;
   if (HAS_FETCH_MODE() && isOnline()) {
@@ -4467,6 +4468,10 @@ $('btnAddExpense')?.addEventListener('click', async () => {
     if (!congregationId) return showToast('Selecione a congregação', 'error');
   }
 
+  // Regra: n?o permitir lan?amento em movimento fechado (dia/semana)
+  const expDate = new Date(dateVal + 'T12:00:00');
+  if (!assertMovementOpenForEntry(sectorId, congregationId, expDate, 'despesa')) return;
+
   let exp;
   let queued = false;
   // Congregação lança como pendente; setor/sede já lançam aprovado.
@@ -5228,6 +5233,7 @@ async function submitMemberGive() {
     date: new Date().toISOString(),
   };
 
+  if (!assertMovementOpenForEntry(selectedSector?.id, selectedCongregation?.id, payload.date, 'recebimento')) return;
   let saved; let queued = false;
   if (HAS_FETCH_MODE() && isOnline()) {
     try {
@@ -7962,6 +7968,24 @@ function canConfirmReceipt(r) {
   if (u.role === 'tesoureiro_setor') return r.sectorId === u.sectorId;
   if (u.role === 'tesoureiro_congregacao') return r.congregationId === u.congregationId;
   return false;
+}
+
+function assertMovementOpenForEntry(sectorId, congregationId, date, kindLabel) {
+  const dt = date ? new Date(date) : new Date();
+  if (congregationId) {
+    const wkCl = getClosureFor('congregacao', sectorId, congregationId, dt);
+    if (wkCl) { showToast(`Semana fechada para esta congregação. Não é possível lançar ${kindLabel} em movimento fechado.`, 'error'); return false; }
+    const dayCl = (Storage.getClosures()||[]).find(c => Number(c.congregationId) === Number(congregationId) && dateKey(new Date(c.date)) === dateKey(dt));
+    if (dayCl) { showToast(`Movimento do dia fechado. Não é possível lançar ${kindLabel} em movimento fechado.`, 'error'); return false; }
+    if (sectorId) {
+      const sw = getClosureFor('setor', sectorId, null, dt);
+      if (sw) { showToast(`Semana do setor fechada. Não é possível lançar ${kindLabel} em movimento fechado.`, 'error'); return false; }
+    }
+  } else if (sectorId) {
+    const sw = getClosureFor('setor', sectorId, null, dt);
+    if (sw) { showToast(`Semana do setor fechada. Não é possível lançar ${kindLabel} em movimento fechado.`, 'error'); return false; }
+  }
+  return true;
 }
 
 function canDeleteReceipt(r) {
