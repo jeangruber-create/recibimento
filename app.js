@@ -375,7 +375,13 @@ const Api = {
 };
 
 function apiErrorToast(e) {
-  showToast(e && e.message ? e.message : 'Falha de comunicação com o servidor', 'error');
+  const msg = (e && e.message) ? e.message : 'Falha de comunicação com o servidor';
+  const isClosed = /movimento fechado|semana fechada|dia fechado/i.test(msg);
+  if (isClosed) {
+    showModalHtml('Lançamento não permitido', `<div style="text-align:left; font-size:13px; line-height:1.55;"><div style="padding:10px 12px; background:#FDECEA; border:1px solid #F5C6C6; border-radius:8px; color:#8a1f1f; margin-bottom:10px;"><strong>Movimento fechado.</strong></div><p style="margin:0;">${esc(msg)}</p></div>`, () => {}, { confirmLabel: 'Entendi', confirmClass: 'btn-primary' });
+    return;
+  }
+  showToast(msg, 'error');
 }
 
 // ============ OFFLINE: fila de sincronização ============
