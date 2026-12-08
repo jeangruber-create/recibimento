@@ -26,8 +26,9 @@ const submitSchema = z.object({
   sectorId: z.number().int().positive().optional(),
   declaredCash: z.number().nonnegative(),
   declaredPix: z.number().nonnegative().optional(),
-  note: z.string().optional(),
-  repasseProof: proofSchema.optional(),
+  amountSentToSede: z.number().nonnegative().optional(),
+  note: z.string().optional().nullable(),
+  repasseProof: proofSchema.optional().nullable(),
   pixProofs: z.array(proofSchema).optional(),
 });
 
@@ -124,15 +125,23 @@ router.post('/', async (req, res, next) => {
     const cashDivergent = Math.abs(data.declaredCash - computed.expectedCash) > TOLERANCE;
     const pixDivergent = Math.abs(declaredPix - computed.pixIncome) > TOLERANCE;
     if ((cashDivergent || pixDivergent) && !(data.note && data.note.trim())) {
-      throw httpError(400, 'Divergência detectada: informe a justificativa');
+      throw httpError(400, 'Diverg?ncia detectada: informe a justificativa');
     }
     if (computed.pixIncome > 0 && !(data.pixProofs && data.pixProofs.length)) {
-      throw httpError(400, 'Comprovante PIX/POS obrigatório');
+      throw httpError(400, 'Comprovante PIX/POS obrigat?rio');
     }
 
     const existing = await prisma.prestacao.findFirst({ where: { sectorId, weekStart } });
-    if (existing && existing.status === 'approved') throw httpError(400, 'Prestação já aprovada');
-    if (existing && existing.status === 'submitted') throw httpError(400, 'Prestação já enviada e aguardando análise');
+    if (existing && existing.status === 'approved') throw httpError(400, 'Presta??o j? aprovada');
+    if (existing && existing.status === 'submitted') throw httpError(400, 'Presta??o j? enviada e aguardando an?lise');
+
+    const prevWeek = new Date(weekStart.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const prev = await prisma.prestacao.findFirst({ where: { sectorId, weekStart: prevWeek }, select: { carryOverBalance: true } });
+    const carryOverPrev = prev ? Number(prev.carryOverBalance || 0) : 0;
+    const amountSentToSede = Number(data.amountSentToSede || 0);
+    // Valor devido para quita??o/envio ? sede nesta semana (falta provisionar + enviada ? sede).
+    const dueForQuitacao = Math.max(0, Number(computed?.settlement?.toProvision || 0) + Number(computed?.settlement?.enviadaSede || 0));
+    const carryOverBalance = carryOverPrev + Math.max(0, dueForQuitacao - amountSentToSede);
 
     const payload = {
       sectorId,
@@ -140,6 +149,9 @@ router.post('/', async (req, res, next) => {
       status: 'submitted',
       declaredCash: data.declaredCash,
       declaredPix,
+      amountSentToSede,
+      carryOverPrev,
+      carryOverBalance,
       incomeBy: computed.incomeBy,
       expenseBy: computed.expenseBy,
       note: data.note || '',
@@ -236,10 +248,24 @@ router.post('/:id/reject', async (req, res, next) => {
 // Perfil admin (sede) tem privilégios de receber, reabrir e alterar prestações.
 router.post('/:id/receive', async (req, res, next) => {
   try {
-    if (req.user.role !== 'sede') throw httpError(403, 'Apenas a sede pode confirmar recebimento da prestação');
-    const body = z.object({ note: z.string().optional() }).parse(req.body || {});
+    if (req.user.role !== 'sede') throw httpError(403, 'Apenas a sede pode confirmar recebimento da presta??o');
+    const body = z.object({
+      note: z.string().optional(),
+      amountReceivedBySede: z.number().nonnegative().optional(),
+      amountSentToSede: z.number().nonnegative().optional(),
+    }).parse(req.body || {});
     const prestacao = await prisma.prestacao.findUnique({ where: { id: req.params.id } });
-    if (!prestacao) throw httpError(404, 'Prestação não encontrada');
+    if (!prestacao) throw httpError(404, 'Presta??o n?o encontrada');
+
+    const amountSentToSede = body.amountSentToSede != null ? Number(body.amountSentToSede) : Number(prestacao.amountSentToSede || 0);
+    const amountReceivedBySede = body.amountReceivedBySede != null ? Number(body.amountReceivedBySede) : Number(prestacao.amountReceivedBySede || 0);
+    const carryOverPrev = Number(prestacao.carryOverPrev || 0);
+    // Valor devido para quita??o nesta semana (calculado no envio) = saldo acumulado que deveria ter sido coberto.
+    const dueThisWeek = Math.max(0, Number(prestacao.carryOverBalance || 0) - carryOverPrev + Math.max(0, Number(prestacao.amountSentToSede || 0)));
+    // Se o recebedor confirmar que n?o recebeu (ou recebeu menos), diferen?a fica negativa/acumulada para a pr?xima semana.
+    const effectiveDue = Math.max(dueThisWeek, amountSentToSede, 0);
+    const carryOverBalance = carryOverPrev + Math.max(0, effectiveDue - amountReceivedBySede);
+
     const updated = await prisma.$transaction(async (tx) => {
       const u = await tx.prestacao.update({
         where: { id: prestacao.id },
@@ -251,6 +277,9 @@ router.post('/:id/receive', async (req, res, next) => {
           receivedById: req.user.sub ?? null,
           receivedAt: new Date(),
           receivedNote: body.note || prestacao.receivedNote || '',
+          amountSentToSede,
+          amountReceivedBySede,
+          carryOverBalance,
         },
       });
       await logAudit(tx, {
@@ -259,9 +288,9 @@ router.post('/:id/receive', async (req, res, next) => {
         entity: 'Prestacao',
         entityId: prestacao.id,
         sectorId: prestacao.sectorId,
-        summary: 'Recebimento/confirmação da prestação pela sede',
-        before: { status: prestacao.status },
-        after: { status: 'received' },
+        summary: body.note || 'Recebimento confirmado pela sede',
+        before: { status: prestacao.status, amountReceivedBySede: prestacao.amountReceivedBySede, carryOverBalance: prestacao.carryOverBalance },
+        after: { status: 'received', amountSentToSede, amountReceivedBySede, carryOverBalance },
       });
       return u;
     });

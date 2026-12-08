@@ -94,6 +94,7 @@ const ROLE_MODULE = {
     actions: [
       { icon: '➕', label: 'Novo recebimento', desc: 'Registrar um dízimo ou oferta', screen: 'screenNewReceipt', handler: 'startCollection', primary: true },
       { icon: '📋', label: 'Movimento do dia', desc: 'Ver todos os lançamentos de hoje', screen: 'screenDay' },
+      { icon: '✅', label: 'Confirmar PIX recebido', desc: 'Conferir dízimos/ofertas PIX e confirmar quando cair na conta', screen: 'screenEntries', handler: 'openPendingPixConfirmations', primary: false },
       { icon: '📅', label: 'Fechar a semana', desc: 'Fechar o movimento e enviar ao setor', screen: 'screenWeeklyClose' },
       { icon: '💸', label: 'Despesas e contas', desc: 'Lançar despesas e ver o que está a pagar', screen: 'screenFinanceControl' },
       { icon: '👥', label: 'Cadastros da congregação', desc: 'Cadastrar coletores e membros', screen: 'screenAdmin' },
@@ -230,8 +231,23 @@ function showModal(title, text, onConfirm) {
   $('modalTitle').textContent = title;
   $('modalText').textContent = text;
   $('modalOverlay').classList.add('show');
-  $('modalConfirm').onclick = () => { $('modalOverlay').classList.remove('show'); return onConfirm?.(); };
+  const ok = $('modalConfirm');
+  ok.textContent = 'Confirmar';
+  ok.className = 'btn btn-primary';
+  ok.onclick = () => { $('modalOverlay').classList.remove('show'); return onConfirm?.(); };
   $('modalCancel').onclick = () => $('modalOverlay').classList.remove('show');
+}
+
+function showModalHtml(title, html, onConfirm, opts) {
+  $('modalTitle').textContent = title;
+  $('modalText').innerHTML = html;
+  $('modalOverlay').classList.add('show');
+  const ok = $('modalConfirm');
+  ok.textContent = (opts && opts.confirmLabel) || 'Confirmar';
+  ok.className = 'btn ' + ((opts && opts.confirmClass) || 'btn-primary');
+  ok.disabled = false;
+  ok.onclick = () => { $('modalOverlay').classList.remove('show'); return onConfirm?.(); };
+  $('modalCancel').onclick = () => { $('modalOverlay').classList.remove('show'); if (opts && opts.onCancel) opts.onCancel(); };
 }
 
 function updateNav(activeScreen) {
@@ -699,6 +715,10 @@ function mapPrestacao(p) {
     status: p.status,
     declaredCash: p.declaredCash,
     declaredPix: p.declaredPix,
+    amountSentToSede: Number(p.amountSentToSede || 0),
+    amountReceivedBySede: Number(p.amountReceivedBySede || 0),
+    carryOverPrev: Number(p.carryOverPrev || 0),
+    carryOverBalance: Number(p.carryOverBalance || 0),
     incomeBy: p.incomeBy || null,
     expenseBy: p.expenseBy || null,
     note: p.note || '',
@@ -2693,6 +2713,7 @@ function renderQuickNav() {
   } else if (u.role === 'tesoureiro_congregacao') {
     items.push({ label: 'Receber', screen: 'screenNewReceipt', id: 'qnavNewReceipt', handler: 'startCollection' });
     items.push({ label: 'Meu dia', screen: 'screenDay', id: 'qnavDay' });
+    items.push({ label: 'Confirmar PIX', screen: 'screenEntries', id: 'qnavEntries', handler: 'openPendingPixConfirmations' });
     items.push({ label: 'Fechar semana', screen: 'screenWeeklyClose', id: 'qnavWeekly' });
     items.push({ label: 'Despesas', screen: 'screenFinanceControl', id: 'qnavFinance' });
     items.push({ label: 'Cadastros', screen: 'screenAdmin', id: 'qnavAdmin' });
@@ -2792,7 +2813,42 @@ async function renderModuleStatus(u) {
         html += `<div class="module-note" style="color:var(--warning);">${pend.length} despesa(s) aguardando aprovação do setor. O fechamento da semana fica bloqueado até a aprovação.</div>`;
       }
     }
-    box.innerHTML = html + '</div>';
+    html += '</div>';
+
+    if (u.role === 'tesoureiro_congregacao') {
+      const pendingPix = pendingPixReceiptsInScope();
+      const pendingPixTotal = pendingPix.reduce((s, r) => s + (Number(r.value) || 0), 0);
+      html += `<div class="card" style="margin-top:12px; border:1px solid ${pendingPix.length ? '#F0D48A' : 'var(--border,#e5e7eb)'}; ${pendingPix.length ? 'background:#FFFCF0;' : ''}">
+        <div class="card-title-row" style="align-items:flex-start; gap:10px;">
+          <div>
+            <h3 class="card-title" style="margin-bottom:4px;">Confirmação de PIX (dízimos/ofertas)</h3>
+            <div style="font-size:12px; color:var(--text-muted); line-height:1.45;">Quando o membro registra um dízimo/oferta por PIX, ele fica <strong>pendente</strong> até a tesouraria confirmar. Confirme <strong>somente após o valor cair na conta corrente da igreja</strong>.</div>
+          </div>
+          <span class="module-pill" style="background:${pendingPix.length ? '#FFF3CD' : '#E8F5E9'}; color:${pendingPix.length ? '#8a6d00' : 'var(--success)'}; border:1px solid ${pendingPix.length ? '#F0D48A' : '#C8E6C9'};">${pendingPix.length ? (pendingPix.length + ' pendente' + (pendingPix.length===1?'':'s')) : 'Tudo confirmado'}</span>
+        </div>
+        ${pendingPix.length ? `
+          <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px;">
+            <div class="module-kpi"><div class="module-kpi-label">Aguardando confirmação</div><div class="module-kpi-value" style="color:var(--warning);">${pendingPix.length}</div></div>
+            <div class="module-kpi"><div class="module-kpi-label">Valor pendente</div><div class="module-kpi-value" style="color:var(--warning);">${fmtMoney(pendingPixTotal)}</div></div>
+          </div>
+          <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
+            ${pendingPix.slice(0,5).map(r => `
+              <div style="display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #F0D48A; border-radius:10px; background:#fff;">
+                <div style="flex:1; min-width:0;">
+                  <div style="font-weight:700; color:var(--text);">${esc(r.person?.name || 'Membro')}</div>
+                  <div style="font-size:12px; color:var(--text-muted);">${esc(r.type || 'Contribuição')} • ${fmtDate(new Date(r.date))} ${fmtTime(new Date(r.date))} • ${fmtMoney(r.value || 0)}</div>
+                  <div style="font-size:11px; color:#8a6d00; margin-top:2px;">Aguardando confirmação do crédito na conta</div>
+                </div>
+                <button class="btn btn-primary" style="padding:8px 12px; font-size:12px; white-space:nowrap;" onclick="confirmReceiptPix('${r.id}')">Confirmar PIX</button>
+              </div>`).join('')}
+          </div>
+          ${pendingPix.length > 5 ? `<button class="btn btn-ghost" style="margin-top:10px; width:100%;" onclick="openPendingPixConfirmations()">Ver todos os ${pendingPix.length} pendentes</button>` : ''}
+        ` : `<div class="module-note" style="margin-top:10px;">Nenhum PIX pendente de confirmação no momento.</div>`}
+        <button class="btn btn-outline" style="margin-top:10px; width:100%;" onclick="openPendingPixConfirmations()">Abrir lançamentos / confirmações</button>
+      </div>`;
+    }
+
+    box.innerHTML = html;
     return;
   }
 
@@ -2844,7 +2900,14 @@ function renderDayMovement() {
   const hero = $('dayHero');
   if (!u || !hero) return;
 
-  const list = todayReceipts();
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  const end = new Date(); end.setHours(23, 59, 59, 999);
+  const allToday = getScopedReceipts().filter(r => {
+    const t = new Date(r.date).getTime();
+    return t >= start.getTime() && t <= end.getTime();
+  }).sort((a, b) => new Date(b.date) - new Date(a.date));
+  const list = confirmedOnly(allToday);
+  const pendingList = allToday.filter(isPendingReceipt);
   const total = list.reduce((s, r) => s + r.value, 0);
   const byPay = sumByPayment(list, receiptPayment);
   const isCong = u.role === 'tesoureiro_congregacao';
@@ -2852,28 +2915,48 @@ function renderDayMovement() {
   hero.innerHTML = `<div class="module-hero" style="background:linear-gradient(135deg, var(--primary), var(--primary-light));">
     <div class="module-kicker">${u.role === 'coletor' ? 'Seus lançamentos' : (isCong ? 'Congregação' : 'Movimento do dia')}</div>
     <h2>Movimento de hoje</h2>
-    <p>${esc(fmtDate(new Date()))} • ${list.length} lançamento(s)</p>
+    <p>${esc(fmtDate(new Date()))} • ${list.length} confirmado(s)${pendingList.length ? ` • ${pendingList.length} pendente(s)` : ''}</p>
     <div class="module-scope">${esc(moduleScopeLabel(u))}</div>
   </div>`;
 
   if ($('dayTotals')) {
+    const pendingTotal = pendingList.reduce((s, r) => s + (Number(r.value) || 0), 0);
     $('dayTotals').innerHTML = `
-      <div class="confirm-item"><div class="confirm-label">Total do dia</div><div class="confirm-value amount">${fmtMoney(total)}</div></div>
+      <div class="confirm-item"><div class="confirm-label">Total confirmado</div><div class="confirm-value amount">${fmtMoney(total)}</div></div>
       <div class="confirm-item"><div class="confirm-label">Lançamentos</div><div class="confirm-value">${list.length}</div></div>
       ${Object.entries(byPay).map(([p, v]) => `<div class="confirm-item"><div class="confirm-label">${esc(paymentLabel(p))}</div><div class="confirm-value">${fmtMoney(v)}</div></div>`).join('')}
+      ${pendingList.length ? `<div class="confirm-item"><div class="confirm-label">PIX pendente</div><div class="confirm-value" style="color:var(--warning);">${fmtMoney(pendingTotal)} (${pendingList.length})</div></div>` : ''}
     `;
   }
 
   if ($('dayList')) {
-    $('dayList').innerHTML = list.length
-      ? list.map(r => `
+    const rows = [];
+    if (pendingList.length) {
+      rows.push(`<div style="margin:0 0 10px; padding:12px 14px; border-radius:10px; background:#FFF8E1; border:1px solid #F0D48A; color:#7a5a00; font-size:13px; line-height:1.45;">
+        <strong>${pendingList.length} PIX aguardando confirmação.</strong> Confirme somente depois que o valor cair na conta da igreja. Enquanto estiver pendente, não entra no saldo.
+      </div>`);
+      rows.push(...pendingList.map(r => {
+        const canConfirm = canConfirmReceipt(r);
+        return `
+        <div class="list-item" style="display:flex; align-items:center; gap:8px; border:1px solid #F0D48A; background:#FFFCF0;">
+          <div class="list-item-info" style="flex:1;">
+            <div class="list-item-title">${esc(r.person?.name || '—')} <span style="font-size:10px; color:#8a6d00;">(aguardando PIX)</span></div>
+            <div class="list-item-sub">${esc(r.type)} • ${fmtTime(new Date(r.date))} • ${esc(paymentLabel(receiptPayment(r)))} • ${fmtMoney(r.value || 0)}</div>
+          </div>
+          ${canConfirm ? `<button class="btn btn-primary" style="padding:6px 10px; font-size:12px; white-space:nowrap;" onclick="confirmReceiptPix('${r.id}')">Confirmar PIX</button>` : `<span class="list-item-badge" style="background:#FFF3CD; color:#8a6d00; border:1px solid #F0D48A;">Pendente</span>`}
+        </div>`;
+      }));
+    }
+    rows.push(...list.map(r => `
         <div class="list-item" style="display:flex; align-items:center; gap:8px;">
           <div class="list-item-info" style="flex:1;">
             <div class="list-item-title">${esc(r.person?.name || '—')}</div>
             <div class="list-item-sub">${esc(r.type)} • ${fmtTime(new Date(r.date))} • ${esc(paymentLabel(receiptPayment(r)))}</div>
           </div>
           <span class="list-item-badge">${fmtMoney(r.value)}</span>
-        </div>`).join('')
+        </div>`));
+    $('dayList').innerHTML = rows.length
+      ? rows.join('')
       : '<div class="empty" style="padding:20px; text-align:center; color:var(--text-muted); font-size:14px;">Nenhum lançamento hoje ainda.</div>';
   }
 
@@ -5979,7 +6062,19 @@ async function overviewPrestacaoAction(id, action, note) {
   } catch (e) { apiErrorToast(e); }
 }
 async function overviewApprovePrestacao(id) { return overviewPrestacaoAction(id, 'approve'); }
-async function overviewReceivePrestacao(id) { return overviewPrestacaoAction(id, 'receive'); }
+async function overviewReceivePrestacao(id) {
+  const p = (Storage.getPrestacoes()||[]).find(x => String(x.serverId||x.id) === String(id) || String(x.id) === String(id));
+  const suggested = p ? Number(p.amountSentToSede || 0) : 0;
+  const raw = window.prompt('Valor recebido para quita??o (R$). Se n?o foi enviado/recebido, informe 0 para ficar negativo/acumulado:', String(suggested.toFixed(2)));
+  if (raw === null) return;
+  const amountReceivedBySede = Math.max(0, parseFloat(String(raw).replace(',','.')) || 0);
+  const note = window.prompt('Observa??o do recebimento (opcional):', (p && p.receivedNote) || '') || '';
+  try {
+    await Api.post('/api/prestacoes/' + encodeURIComponent(id) + '/receive', { note, amountReceivedBySede });
+    showToast('Recebimento confirmado. Saldo devedor acumulado atualizado.', 'success');
+    await refreshAfterOverviewAction();
+  } catch (e) { apiErrorToast(e); }
+}
 async function overviewReopenPrestacao(id) {
   showModal('Reabrir prestação', 'Reabrir a prestação deste setor para ajustes?', async () => {
     await overviewPrestacaoAction(id, 'reopen');
@@ -6714,6 +6809,7 @@ function ensurePrestacaoDraft(sectorId, week, computed, existing) {
     key, sectorId,
     cash: existing ? Number(existing.declaredCash) || 0 : Math.max(0, computed.expectedCash),
     pix: existing ? Number(existing.declaredPix) : computed.pixIncome,
+    amountSentToSede: existing ? Number(existing.amountSentToSede || 0) : 0,
     note: existing ? (existing.note || '') : '',
     repasseProof: existing ? (existing.repasseProof || null) : null,
     pixProofs: existing && existing.pixProofs ? existing.pixProofs.slice() : []
@@ -6847,6 +6943,7 @@ async function submitPrestacao() {
         week: weekKeyFromAny(week),
         declaredCash: draft.cash || 0,
         declaredPix: draft.pix || 0,
+        amountSentToSede: Number(draft.amountSentToSede || 0),
         note: (draft.note || '').trim(),
         repasseProof: draft.repasseProof || undefined,
         pixProofs: (draft.pixProofs || []).slice(),
@@ -7013,6 +7110,12 @@ function renderPrestacaoPanel() {
         </div>
       </div>
       ${proofsHtml}
+      <div class="form-group" style="margin-top:10px;">
+        <label class="form-label" style="font-size:12px;">Valor enviado para quitação à sede / enviado a mais (R$)</label>
+        <input type="number" step="0.01" class="form-input" id="prestAmountSentToSede" value="${Number(draft.amountSentToSede || 0).toFixed(2)}" oninput="onPrestValueInput('amountSentToSede', this.value)" style="padding:10px; font-size:14px;">
+        <div style="font-size:11px; margin-top:4px; color:var(--text-muted); line-height:1.4;">Registre o valor enviado para quitação de despesas (inclusive valor enviado a mais). Se o valor não for enviado/confirmado pela sede, o saldo devedor fica negativo e acumulado para as próximas semanas.</div>
+        ${existing && (Number(existing.carryOverPrev||0) !== 0 || Number(existing.carryOverBalance||0) !== 0) ? `<div style="margin-top:6px; font-size:12px; padding:8px 10px; border-radius:8px; background:#FFF8E1; border:1px solid #F0D48A; color:#7a5a00;">Saldo acumulado anterior: <strong>${fmtMoney(existing.carryOverPrev||0)}</strong> • Saldo acumulado desta semana: <strong style="color:${Number(existing.carryOverBalance||0)>0?'var(--error)':'var(--success)'};">${fmtMoney(existing.carryOverBalance||0)}</strong></div>` : ''}
+      </div>
       <div class="form-group">
         <label class="form-label" style="font-size:12px;">Justificativa de divergência (obrigatória se houver diferença)</label>
         <textarea id="prestNote" rows="2" class="form-input" style="padding:10px; font-size:13px;" oninput="onPrestValueInput('note', this.value)" placeholder="Ex.: diferença por troco, taxa da maquininha...">${draft.note || ''}</textarea>
@@ -7360,42 +7463,171 @@ function resolveWeekRef(weekRef) {
 }
 
 // Fecha a semana de uma congregação a partir do painel do setor/sede (semana exibida)
+function _closingMoney(v) { return fmtMoney(Number(v) || 0); }
+
+function closingExpenseBreakdown(scopeFilter, weekRef) {
+  const { start, end } = weekBounds(weekStartDate(weekRef));
+  const list = Storage.getExpenses().filter(e => {
+    const t = new Date(e.date).getTime();
+    return t >= start.getTime() && t <= end.getTime() && scopeFilter(e) && !isCanceledExpense(e);
+  });
+  const sum = arr => arr.reduce((s, e) => s + (Number(e.value) || 0), 0);
+  const paid = list.filter(e => expenseReviewState(e) === 'paid');
+  const aQuitar = list.filter(e => expenseReviewState(e) === 'approved'); // aprovadas, ainda não marcadas como pagas
+  const pending = list.filter(e => ['pending', 'flagged'].includes(expenseReviewState(e)));
+  const sentToSede = list.filter(e => !!e.sentToSede);
+  return {
+    list,
+    total: sum(list.filter(e => isExpenseApproved(e) || expenseReviewState(e) === 'paid')),
+    paidTotal: sum(paid),
+    paidCount: paid.length,
+    aQuitarTotal: sum(aQuitar),
+    aQuitarCount: aQuitar.length,
+    pendingTotal: sum(pending),
+    pendingCount: pending.length,
+    sentToSedeTotal: sum(sentToSede),
+    sentToSedeCount: sentToSede.length,
+  };
+}
+
+async function fetchSettlementSummarySafe(sectorId, weekRef) {
+  if (!HAS_FETCH_MODE() || !sectorId) return null;
+  try {
+    const wk = weekKeyFromAny(resolveWeekRef(weekRef));
+    const out = await Api.get('/api/acerto/items?week=' + encodeURIComponent(wk) + '&sectorId=' + encodeURIComponent(sectorId));
+    return out && out.summary ? out.summary : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function closingSummaryHtml({ title, periodLabel, income, expense, paidTotal, aQuitarTotal, sentToSedeTotal, pendingCount, pendingTotal, balance, settlement, extraNoteFieldId, showRemittanceField }) {
+  const saldo = Number(balance);
+  const saldoColor = saldo < 0 ? 'var(--error)' : 'var(--success)';
+  const rows = [
+    ['Recebimentos (entradas)', _closingMoney(income), 'var(--success)'],
+    ['Saídas/despesas (total)', _closingMoney(expense), 'var(--error)'],
+    ['Despesas pagas/quitadas', _closingMoney(paidTotal), ''],
+    ['Despesas a quitar (não pagas)', _closingMoney(aQuitarTotal), aQuitarTotal > 0 ? 'var(--warning)' : ''],
+  ];
+  if (sentToSedeTotal > 0) rows.push(['Despesas enviadas à sede', _closingMoney(sentToSedeTotal), 'var(--primary)']);
+  rows.push(['Saldo do período', _closingMoney(saldo), saldoColor]);
+
+  let settlementHtml = '';
+  if (settlement) {
+    const toProvision = Number(settlement.toProvision || 0);
+    const quitRem = Number(settlement.quitadasRemaining || 0);
+    const enviada = Number(settlement.enviadaSede || 0);
+    const aQuitar = Number(settlement.aQuitarAmount || 0);
+    const provisioned = Number(settlement.aQuitarProvisioned || 0);
+    settlementHtml = `
+      <div style="margin-top:12px; padding:12px; border-radius:10px; background:#F7F9FC; border:1px solid #D9E2EF;">
+        <div style="font-weight:700; margin-bottom:8px; color:var(--primary);">Acerto de contas (setor/sede)</div>
+        <div style="display:grid; gap:6px; font-size:13px;">
+          <div style="display:flex; justify-content:space-between; gap:10px;"><span>Quitadas (pagas)</span><strong>${_closingMoney(settlement.quitadasPaid || 0)}</strong></div>
+          <div style="display:flex; justify-content:space-between; gap:10px;"><span>Quitadas com remanescente a prestar contas</span><strong style="color:${quitRem>0?'var(--warning)':''};">${_closingMoney(quitRem)}</strong></div>
+          <div style="display:flex; justify-content:space-between; gap:10px;"><span>A quitar (valor total)</span><strong style="color:${aQuitar>0?'var(--warning)':''};">${_closingMoney(aQuitar)}</strong></div>
+          <div style="display:flex; justify-content:space-between; gap:10px;"><span>Provisionado para quitar</span><strong>${_closingMoney(provisioned)}</strong></div>
+          <div style="display:flex; justify-content:space-between; gap:10px;"><span>Falta provisionar / quitar</span><strong style="color:${toProvision>0?'var(--error)':'var(--success)'};">${_closingMoney(toProvision)}</strong></div>
+          <div style="display:flex; justify-content:space-between; gap:10px;"><span>Enviadas à sede para quitação</span><strong style="color:${enviada>0?'var(--primary)':''};">${_closingMoney(enviada)}</strong></div>
+        </div>
+        ${(aQuitar > 0 || enviada > 0 || toProvision > 0) ? `<div style="margin-top:10px; font-size:12px; color:#7a4a00; line-height:1.45; background:#FFF8E1; border:1px solid #F0D48A; padding:10px; border-radius:8px;">
+          <strong>Atenção:</strong> valores <strong>a quitar/enviados à sede</strong> devem ser provisionados e enviados para quitação. Se o valor não for enviado, o fechamento fica <strong>negativo/devedor</strong> e o saldo pendente fica <strong>acumulado para as próximas semanas</strong> até a quitação.
+        </div>` : ''}
+      </div>`;
+  }
+
+  const pendingWarn = pendingCount > 0
+    ? `<div style="margin-top:10px; padding:10px; border-radius:8px; background:#FDECEA; border:1px solid #F5C6C6; color:#8a1f1f; font-size:12px; line-height:1.45;"><strong>Bloqueio:</strong> há ${pendingCount} despesa(s) aguardando aprovação (${_closingMoney(pendingTotal)}). Aprove antes de fechar.</div>`
+    : '';
+
+  const remittanceField = showRemittanceField ? `
+    <div style="margin-top:12px; padding:12px; border-radius:10px; background:#F8FAF8; border:1px solid #D7E7D8;">
+      <label style="display:block; font-size:12px; font-weight:700; color:var(--text); margin-bottom:6px;">Valor enviado para quitação / enviado a mais (R$)</label>
+      <input id="${extraNoteFieldId || 'closeRemittanceAmount'}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" style="width:100%; padding:10px 12px; border:1px solid #cfd8dc; border-radius:8px; font-size:14px;" />
+      <div style="margin-top:6px; font-size:11px; color:var(--text-muted); line-height:1.4;">Informe o valor que está sendo enviado agora para quitação (inclusive valor a mais). O recebedor deve conferir: se não foi enviado, o saldo fica negativo e acumulado para a próxima semana.</div>
+    </div>` : '';
+
+  return `
+    <div style="text-align:left;">
+      <div style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">${esc(title)}<br><strong style="color:var(--text);">${esc(periodLabel)}</strong></div>
+      <div style="display:grid; gap:6px; font-size:13px;">
+        ${rows.map(([label, val, color]) => `<div style="display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px solid #f0f0f0;"><span>${esc(label)}</span><strong style="color:${color || 'var(--text)'};">${val}</strong></div>`).join('')}
+      </div>
+      ${pendingWarn}
+      ${settlementHtml}
+      ${remittanceField}
+      <div style="margin-top:12px; font-size:12px; color:var(--text-muted); line-height:1.45;">Confira os valores antes de confirmar. Após fechar, a semana fica registrada para prestação de contas.</div>
+    </div>`;
+}
+
 async function closeCongregationFor(sectorId, congregationId, weekRef) {
-  if (!canManageClosureScope(sectorId)) return showToast('Sem permissão para fechar esta congregação', 'error');
+  if (!canManageClosureScope(sectorId)) return showToast('Sem permiss?o para fechar esta congrega??o', 'error');
   const wk = resolveWeekRef(weekRef);
   const existing = getClosureFor('congregacao', sectorId, congregationId, wk);
-  if (existing) return showToast('Esta semana já foi fechada.', 'warning');
+  if (existing) return showToast('Esta semana j? foi fechada.', 'warning');
 
   const pendingExp = pendingExpensesInWeek(scopeCong(sectorId, congregationId), wk);
   if (pendingExp.length && currentUser?.role !== 'sede') {
-    return showToast(`Existem ${pendingExp.length} despesa(s) aguardando aprovação do setor. Aprove antes de fechar a semana.`, 'error');
+    return showToast(`Existem ${pendingExp.length} despesa(s) aguardando aprova??o do setor. Aprove antes de fechar a semana.`, 'error');
   }
 
   const sums = weekSumsFor(scopeCong(sectorId, congregationId), wk);
-  let justification = ($('weekJustification')?.value || '').trim();
-  if (sums.exceeded && !justification) {
-    justification = promptJustification('Despesas excederam 40% das receitas. Justifique o excedente:');
-    if (!justification) return showToast('Justificativa obrigatória para fechar o excedente', 'error');
-  }
+  const brk = closingExpenseBreakdown(scopeCong(sectorId, congregationId), wk);
+  const cong = (sectorsData.find(s=>s.id===sectorId)?.congregations||[]).find(c=>c.id===congregationId);
+  const sector = sectorsData.find(s=>s.id===sectorId);
+  const label = cong ? (cong.code + ' - ' + cong.name) : ('Congrega??o ' + congregationId);
+  const periodLabel = isoWeekInfo(wk).label + (sector ? ' ? ' + sector.name : '');
+  const settlement = await fetchSettlementSummarySafe(sectorId, wk);
 
-  if (HAS_FETCH_MODE()) {
-    try {
-      const out = await Api.post('/api/closures/close', {
-        scope: 'congregacao',
-        week: weekKeyFromAny(wk),
-        congregationId,
-        justification,
-      });
-      Storage.saveWeekClosure(mapClosure(out.closure));
-      await refreshAlerts().catch(() => {});
-    } catch (e) { return apiErrorToast(e); }
-  } else {
-    Storage.saveWeekClosure(buildClosure('congregacao', sectorId, congregationId, sums, justification, wk));
-    if (sums.exceeded) registerExcessAlert('congregacao', sectorId, congregationId, wk, sums, justification);
-  }
-  showToast('Semana da congregação fechada!', 'success');
-  renderWeeklyClose();
-  if ($('screenDashboard')?.classList.contains('active')) renderDashboard();
+  const html = closingSummaryHtml({
+    title: 'Confer?ncia antes de fechar a semana da congrega??o: ' + label,
+    periodLabel,
+    income: sums.income,
+    expense: sums.expense,
+    paidTotal: brk.paidTotal,
+    aQuitarTotal: brk.aQuitarTotal,
+    sentToSedeTotal: brk.sentToSedeTotal,
+    pendingCount: brk.pendingCount,
+    pendingTotal: brk.pendingTotal,
+    balance: sums.balance,
+    settlement,
+    extraNoteFieldId: 'closeRemittanceAmountCong',
+    showRemittanceField: (brk.aQuitarTotal > 0 || brk.sentToSedeTotal > 0 || (settlement && (Number(settlement.toProvision||0) > 0 || Number(settlement.enviadaSede||0) > 0 || Number(settlement.aQuitarAmount||0) > 0)))
+  });
+
+  showModalHtml('Confirmar fechamento da semana', html, async () => {
+    let justification = ($('weekJustification')?.value || '').trim();
+    const remEl = $('closeRemittanceAmountCong');
+    const remAmt = remEl ? Number(remEl.value || 0) : 0;
+    if (remAmt > 0) {
+      const remNote = '[Remessa para quita??o: ' + fmtMoney(remAmt) + ']';
+      justification = justification ? (justification + ' ' + remNote) : remNote;
+    }
+    if (sums.exceeded && !justification.replace(/\[Remessa.*?\]/g,'').trim()) {
+      const j2 = promptJustification('Despesas excederam 40% das receitas. Justifique o excedente:');
+      if (!j2) return showToast('Justificativa obrigat?ria para fechar o excedente', 'error');
+      justification = j2 + (remAmt > 0 ? ' [Remessa para quita??o: ' + fmtMoney(remAmt) + ']' : '');
+    }
+    if (HAS_FETCH_MODE()) {
+      try {
+        const out = await Api.post('/api/closures/close', {
+          scope: 'congregacao',
+          week: weekKeyFromAny(wk),
+          congregationId,
+          justification,
+        });
+        Storage.saveWeekClosure(mapClosure(out.closure));
+        await refreshAlerts().catch(() => {});
+      } catch (e) { return apiErrorToast(e); }
+    } else {
+      Storage.saveWeekClosure(buildClosure('congregacao', sectorId, congregationId, sums, justification, wk));
+      if (sums.exceeded) registerExcessAlert('congregacao', sectorId, congregationId, wk, sums, justification);
+    }
+    showToast('Semana da congrega??o fechada!', 'success');
+    renderWeeklyClose();
+    if ($('screenDashboard')?.classList.contains('active')) renderDashboard();
+  }, { confirmLabel: 'Conferi e fechar semana', confirmClass: 'btn-primary' });
 }
 
 // Fecha uma congregação numa semana explícita (usado pelo card do painel do setor)
@@ -7448,42 +7680,70 @@ function validateCongregationClosureForWeek(sectorId, congregationId, weekKey) {
   return validateCongregationClosure(sectorId, congregationId, weekKey);
 }
 
-async function closeSectorWeek(sectorId) {
+async function closeSectorWeek(sectorId, weekRef) {
   if (sectorId == null) sectorId = currentUser?.sectorId;
-  if (!canManageClosureScope(sectorId)) return showToast('Sem permissão para fechar este setor', 'error');
+  if (!canManageClosureScope(sectorId)) return showToast('Sem permiss?o para fechar este setor', 'error');
   const sector = sectorsData.find(s => s.id === sectorId);
-  if (!sector) return showToast('Setor não encontrado', 'error');
-  const wk = displayedWeekStart();
+  if (!sector) return showToast('Setor n?o encontrado', 'error');
+  const wk = resolveWeekRef(weekRef || displayedWeekStart());
 
   const pending = sector.congregations
     .map(c => getClosureFor('congregacao', sector.id, c.id, wk))
     .filter(cl => !cl || cl.status !== 'validated');
   if (pending.length > 0) {
-    return showToast(`Ainda faltam ${pending.length} congregação(ões) validar(em) o fechamento`, 'error');
+    return showToast(`Ainda faltam ${pending.length} congrega??o(?es) validar(em) o fechamento`, 'error');
   }
-  if (getClosureFor('setor', sector.id, null, wk)) return showToast('Semana do setor já fechada', 'warning');
+  if (getClosureFor('setor', sector.id, null, wk)) return showToast('Semana do setor j? fechada', 'warning');
 
   const sums = weekSumsFor(scopeSector(sector.id), wk);
-  let justification = ($('weekJustification')?.value || '').trim();
-  if (sums.exceeded && !justification) {
-    justification = promptJustification('Despesas do setor excederam 40% das receitas. Justifique o excedente autorizado:');
-    if (!justification) return showToast('Justificativa obrigatória para fechar o setor', 'error');
-  }
+  const brk = closingExpenseBreakdown(scopeSector(sector.id), wk);
+  const settlement = await fetchSettlementSummarySafe(sector.id, wk);
+  const periodLabel = isoWeekInfo(wk).label + ' ? ' + sector.name;
+  const html = closingSummaryHtml({
+    title: 'Confer?ncia antes de fechar a semana do setor: ' + sector.name,
+    periodLabel,
+    income: sums.income,
+    expense: sums.expense,
+    paidTotal: brk.paidTotal,
+    aQuitarTotal: brk.aQuitarTotal,
+    sentToSedeTotal: brk.sentToSedeTotal,
+    pendingCount: brk.pendingCount,
+    pendingTotal: brk.pendingTotal,
+    balance: sums.balance,
+    settlement,
+    extraNoteFieldId: 'closeRemittanceAmountSector',
+    showRemittanceField: true
+  });
 
-  if (HAS_FETCH_MODE()) {
-    try {
-      const out = await Api.post('/api/closures/close', { scope: 'setor', week: weekKeyFromAny(wk), sectorId: sector.id, justification });
-      Storage.saveWeekClosure(mapClosure(out.closure));
-      await refreshAlerts().catch(() => {});
-    } catch (e) { return apiErrorToast(e); }
-  } else {
-    Storage.saveWeekClosure(buildClosure('setor', sector.id, null, sums, justification));
-    if (sums.exceeded) {
-      registerExcessAlert('setor', sector.id, null, wk, sums, justification);
+  showModalHtml('Confirmar fechamento do setor', html, async () => {
+    let justification = ($('weekJustification')?.value || '').trim();
+    const remEl = $('closeRemittanceAmountSector');
+    const remAmt = remEl ? Number(remEl.value || 0) : 0;
+    if (remAmt > 0) {
+      const remNote = '[Remessa para quita??o: ' + fmtMoney(remAmt) + ']';
+      justification = justification ? (justification + ' ' + remNote) : remNote;
     }
-  }
-  showToast('Semana do setor fechada com sucesso', 'success');
-  renderWeeklyClose();
+    if (sums.exceeded && !justification.replace(/\[Remessa.*?\]/g,'').trim()) {
+      const j2 = promptJustification('Despesas do setor excederam 40% das receitas. Justifique o excedente autorizado:');
+      if (!j2) return showToast('Justificativa obrigat?ria para fechar o setor', 'error');
+      justification = j2 + (remAmt > 0 ? ' [Remessa para quita??o: ' + fmtMoney(remAmt) + ']' : '');
+    }
+    if (HAS_FETCH_MODE()) {
+      try {
+        const out = await Api.post('/api/closures/close', { scope: 'setor', week: weekKeyFromAny(wk), sectorId: sector.id, justification });
+        Storage.saveWeekClosure(mapClosure(out.closure));
+        await refreshAlerts().catch(() => {});
+      } catch (e) { return apiErrorToast(e); }
+    } else {
+      Storage.saveWeekClosure(buildClosure('setor', sector.id, null, sums, justification, wk));
+      if (sums.exceeded) {
+        registerExcessAlert('setor', sector.id, null, wk, sums, justification);
+      }
+    }
+    showToast('Semana do setor fechada com sucesso', 'success');
+    renderWeeklyClose();
+    if ($('screenConsultas')?.classList.contains('active')) await refreshConsultas().catch(()=>{});
+  }, { confirmLabel: 'Conferi e fechar setor', confirmClass: 'btn-primary' });
 }
 
 // Reabrir fechamentos (sede ou tesoureiro de setor responsável)
@@ -7622,21 +7882,55 @@ async function dismissAlert(id) {
 
 // ============ ENTRIES SCREEN (Lançamentos) ============
 let currentFilter = 'all';
+let currentEntriesStatus = 'all'; // 'all' | 'pending'
+
+function openPendingPixConfirmations() {
+  currentFilter = 'all';
+  currentEntriesStatus = 'pending';
+  navigate('screenEntries');
+}
+
+function pendingPixReceiptsInScope() {
+  return getScopedReceipts()
+    .filter(r => isPendingReceipt(r) && canConfirmReceipt(r))
+    .sort((a,b) => new Date(b.date) - new Date(a.date));
+}
 
 function renderEntriesScreen() {
   const allReceipts = getScopedReceipts().sort((a,b) => new Date(b.date) - new Date(a.date));
-  const filtered = currentFilter === 'all' ? allReceipts : allReceipts.filter(r => r.type === currentFilter);
+  const pendingCount = allReceipts.filter(isPendingReceipt).length;
+  const typeFiltered = currentFilter === 'all' ? allReceipts : allReceipts.filter(r => r.type === currentFilter);
+  const filtered = currentEntriesStatus === 'pending' ? typeFiltered.filter(isPendingReceipt) : typeFiltered;
   const list = $('entriesList');
   const summaryEl = $('entriesSummary');
   const summaryGrid = $('entriesSummaryGrid');
   const filterChips = $('filterChips');
 
-  // Filtros (tipos únicos)
+  // Filtros (status + tipos)
   const types = [...new Set(allReceipts.map(r => r.type))];
   filterChips.innerHTML = `
-    <button class="btn ${currentFilter==='all'?'btn-primary':'btn-outline'}" onclick="filterEntries('all')" style="font-size:12px; padding:6px 12px;">Todos</button>
-    ${types.map(t => `<button class="btn ${currentFilter===t?'btn-primary':'btn-outline'}" onclick="filterEntries('${t}')" style="font-size:12px; padding:6px 12px;">${t}</button>`).join('')}
+    <button class="btn ${currentEntriesStatus==='pending'?'btn-primary':'btn-outline'}" onclick="filterEntriesStatus('pending')" style="font-size:12px; padding:6px 12px; ${pendingCount ? 'border-color:var(--warning);' : ''}">⏳ Aguardando confirmação PIX${pendingCount ? ' ('+pendingCount+')' : ''}</button>
+    <button class="btn ${currentEntriesStatus==='all' && currentFilter==='all'?'btn-primary':'btn-outline'}" onclick="currentEntriesStatus='all'; filterEntries('all');" style="font-size:12px; padding:6px 12px;">Todos</button>
+    ${types.map(t => `<button class="btn ${currentEntriesStatus!=='pending' && currentFilter===t?'btn-primary':'btn-outline'}" onclick="filterEntries('${t}')" style="font-size:12px; padding:6px 12px;">${t}</button>`).join('')}
   `;
+
+  const noteId = 'entriesPendingNote';
+  let note = $(noteId);
+  if (!note && filterChips && filterChips.parentNode) {
+    note = document.createElement('div');
+    note.id = noteId;
+    filterChips.parentNode.insertBefore(note, filterChips.nextSibling);
+  }
+  if (note) {
+    if (currentEntriesStatus === 'pending') {
+      note.style.display = 'block';
+      note.style.cssText = 'display:block; margin:10px 0 0; padding:12px 14px; border-radius:10px; background:#FFF8E1; border:1px solid #F0D48A; color:#7a5a00; font-size:13px; line-height:1.45;';
+      note.innerHTML = '<strong>Confirme somente depois que o PIX cair na conta da igreja.</strong><br>Ao confirmar, o valor entra no saldo/fechamento da congregação. Se ainda não caiu, deixe pendente.';
+    } else {
+      note.style.display = 'none';
+      note.innerHTML = '';
+    }
+  }
 
   if (filtered.length === 0) {
     list.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Nenhum recebimento encontrado</div>';
@@ -7691,6 +7985,7 @@ async function confirmReceiptPix(id) {
   const r = Storage.getReceipts().find(x => String(x.id) === String(id));
   if (!r) return;
   if (!isOnline() || !HAS_FETCH_MODE()) return showToast('Sem internet — confirme quando estiver online', 'warning');
+  if (!confirm('Confirmar que este PIX já caiu na conta da igreja?\n\n' + (r.person?.name || 'Membro') + ' — ' + (r.type || 'Contribuição') + ' — ' + fmtMoney(r.value || 0) + '\n\nSó confirme se o valor já estiver no extrato/conta da igreja.')) return;
   try {
     const out = await Api.put('/api/receipts/' + encodeURIComponent(id) + '/confirm', {});
     const upd = mapReceipt(out.receipt);
@@ -7699,7 +7994,9 @@ async function confirmReceiptPix(id) {
   } catch (e) {
     return apiErrorToast(e);
   }
-  renderEntriesScreen();
+  if ($('screenEntries')?.classList.contains('active')) renderEntriesScreen();
+  if ($('screenModule')?.classList.contains('active') && typeof renderModuleHome === 'function') renderModuleHome();
+  if ($('screenDay')?.classList.contains('active') && typeof renderDayMovement === 'function') renderDayMovement();
   if (typeof renderDashboard === 'function' && $('screenDashboard')?.classList.contains('active')) renderDashboard();
   if (typeof renderWeeklyClose === 'function' && $('screenWeeklyClose')?.classList.contains('active')) renderWeeklyClose();
 }
@@ -7712,6 +8009,12 @@ async function confirmReceiptPixAndReload(id) {
 
 function filterEntries(type) {
   currentFilter = type;
+  if (currentEntriesStatus === 'pending') currentEntriesStatus = 'all';
+  renderEntriesScreen();
+}
+function filterEntriesStatus(status) {
+  currentEntriesStatus = status;
+  if (status === 'pending') currentFilter = 'all';
   renderEntriesScreen();
 }
 
@@ -8545,17 +8848,8 @@ function _cqWeekKey(){
 }
 
 async function cqCloseCong(sectorId, congregationId){
-  var cong=(consultasResumo&&consultasResumo.congregations||[]).filter(function(c){ return Number(c.id)===Number(congregationId); })[0];
-  var justification='';
-  if(cong&&cong.exceeded) {
-    justification=promptJustification('Despesas acima de 40% das entradas. Informe a justificativa:');
-    if(!justification) return showToast('Justificativa obrigatória para fechar com excedente','error');
-  }
-  try {
-    await Api.post('/api/closures/close',{ scope:'congregacao', week:_cqWeekKey(), congregationId:Number(congregationId), justification:justification });
-    showToast('Semana da congregação fechada','success');
-    await refreshConsultas();
-  } catch(e){ apiErrorToast(e); }
+  await closeCongregationFor(sectorId, congregationId, consultasWeekStart());
+  if ($('screenConsultas')?.classList.contains('active')) await refreshConsultas().catch(()=>{});
 }
 
 async function cqValidateCong(closureId){
@@ -8574,17 +8868,8 @@ async function cqValidateCong(closureId){
 }
 
 async function cqCloseSector(sectorId){
-  var sec=(consultasResumo&&consultasResumo.sectors||[]).filter(function(s){ return Number(s.id)===Number(sectorId); })[0];
-  var justification='';
-  if(sec&&sec.closure&&sec.closure.exceeded) {
-    justification=promptJustification('Despesas acima de 40% das entradas. Informe a justificativa:');
-    if(!justification) return showToast('Justificativa obrigatória para fechar com excedente','error');
-  }
-  try {
-    await Api.post('/api/closures/close',{ scope:'setor', week:_cqWeekKey(), sectorId:Number(sectorId), justification:justification });
-    showToast('Semana do setor fechada','success');
-    await refreshConsultas();
-  } catch(e){ apiErrorToast(e); }
+  await closeSectorWeek(sectorId, consultasWeekStart());
+  if ($('screenConsultas')?.classList.contains('active')) await refreshConsultas().catch(()=>{});
 }
 
 function cqReopenCong(closureId){

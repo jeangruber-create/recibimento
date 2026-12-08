@@ -238,27 +238,31 @@ model WeekClosure {
 }
 
 model Prestacao {
-  id            String          @id @default(cuid())
-  sectorId      Int
-  weekStart     DateTime
-  status        PrestacaoStatus @default(open)
-  declaredCash  Decimal         @default(0) @db.Decimal(12, 2)
-  declaredPix   Decimal         @default(0) @db.Decimal(12, 2)
-  incomeBy      Json?
-  expenseBy     Json?
-  note          String?
-  repasseProof  Json?
-  pixProofs     Json?
-  submittedById Int?
-  submittedAt   DateTime?
-  reviewedBy    String?
-  reviewedAt    DateTime?
-  reviewNote    String?
-  receivedById  Int?
-  receivedAt    DateTime?
-  receivedNote  String?
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
+  id                   String          @id @default(cuid())
+  sectorId             Int
+  weekStart            DateTime
+  status               PrestacaoStatus @default(open)
+  declaredCash         Decimal         @default(0) @db.Decimal(12, 2)
+  declaredPix          Decimal         @default(0) @db.Decimal(12, 2)
+  amountSentToSede     Decimal         @default(0) @db.Decimal(12, 2) // valor enviado para quitação (inclui "a mais")
+  amountReceivedBySede Decimal         @default(0) @db.Decimal(12, 2) // valor confirmado como recebido pela sede
+  carryOverPrev        Decimal         @default(0) @db.Decimal(12, 2) // saldo devedor acumulado vindo de semanas anteriores
+  carryOverBalance     Decimal         @default(0) @db.Decimal(12, 2) // saldo devedor acumulado após esta semana
+  incomeBy             Json?
+  expenseBy            Json?
+  note                 String?
+  repasseProof         Json?
+  pixProofs            Json?
+  submittedById        Int?
+  submittedAt          DateTime?
+  reviewedBy           String?
+  reviewedAt           DateTime?
+  reviewNote           String?
+  receivedById         Int?
+  receivedAt           DateTime?
+  receivedNote         String?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
 
   sector          Sector           @relation(fields: [sectorId], references: [id])
   settlementItems SettlementItem[]

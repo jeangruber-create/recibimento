@@ -1,0 +1,5 @@
+﻿-- AlterTable
+ALTER TABLE "Prestacao" ADD COLUMN     "amountSentToSede" DECIMAL(12,2) NOT NULL DEFAULT 0,
+ADD COLUMN     "amountReceivedBySede" DECIMAL(12,2) NOT NULL DEFAULT 0,
+ADD COLUMN     "carryOverPrev" DECIMAL(12,2) NOT NULL DEFAULT 0,
+ADD COLUMN     "carryOverBalance" DECIMAL(12,2) NOT NULL DEFAULT 0;
