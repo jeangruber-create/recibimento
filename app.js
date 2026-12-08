@@ -3121,7 +3121,7 @@ $('btnCloseService').onclick = () => {
   const msg = list.length === 0
     ? 'Nenhum recebimento registrado neste culto. Confirmar fechamento zerado?'
     : `Confirmar fechamento do culto com ${list.length} recebimentos (${fmtMoney(total)})?`;
-  showModal('Fechar Culto', msg, () => {
+  showModal('Tem certeza que deseja fechar o culto?', msg, () => {
     // Registra o fechamento (mesmo zerado) para auditoria
     const closure = {
       id: Date.now(),
@@ -7557,7 +7557,7 @@ function closingSummaryHtml({ title, periodLabel, income, expense, paidTotal, aQ
       ${pendingWarn}
       ${settlementHtml}
       ${remittanceField}
-      <div style="margin-top:12px; font-size:12px; color:var(--text-muted); line-height:1.45;">Confira os valores antes de confirmar. Após fechar, a semana fica registrada para prestação de contas.</div>
+      <div style="margin-top:12px; padding:10px 12px; border-radius:8px; background:#FFF8E1; border:1px solid #F0D48A; color:#7a5a00; font-size:13px; line-height:1.45;"><strong>Tem certeza que deseja fechar?</strong> Confira os valores acima. Após fechar, a semana fica registrada para prestação de contas.</div>
     </div>`;
 }
 
@@ -7596,7 +7596,7 @@ async function closeCongregationFor(sectorId, congregationId, weekRef) {
     showRemittanceField: (brk.aQuitarTotal > 0 || brk.sentToSedeTotal > 0 || (settlement && (Number(settlement.toProvision||0) > 0 || Number(settlement.enviadaSede||0) > 0 || Number(settlement.aQuitarAmount||0) > 0)))
   });
 
-  showModalHtml('Confirmar fechamento da semana', html, async () => {
+  showModalHtml('Tem certeza que deseja fechar a semana?', html, async () => {
     let justification = ($('weekJustification')?.value || '').trim();
     const remEl = $('closeRemittanceAmountCong');
     const remAmt = remEl ? Number(remEl.value || 0) : 0;
@@ -7627,7 +7627,7 @@ async function closeCongregationFor(sectorId, congregationId, weekRef) {
     showToast('Semana da congrega??o fechada!', 'success');
     renderWeeklyClose();
     if ($('screenDashboard')?.classList.contains('active')) renderDashboard();
-  }, { confirmLabel: 'Conferi e fechar semana', confirmClass: 'btn-primary' });
+  }, { confirmLabel: 'Sim, fechar semana', confirmClass: 'btn-primary' });
 }
 
 // Fecha uma congregação numa semana explícita (usado pelo card do painel do setor)
@@ -7715,7 +7715,7 @@ async function closeSectorWeek(sectorId, weekRef) {
     showRemittanceField: true
   });
 
-  showModalHtml('Confirmar fechamento do setor', html, async () => {
+  showModalHtml('Tem certeza que deseja fechar o setor?', html, async () => {
     let justification = ($('weekJustification')?.value || '').trim();
     const remEl = $('closeRemittanceAmountSector');
     const remAmt = remEl ? Number(remEl.value || 0) : 0;
@@ -7743,7 +7743,7 @@ async function closeSectorWeek(sectorId, weekRef) {
     showToast('Semana do setor fechada com sucesso', 'success');
     renderWeeklyClose();
     if ($('screenConsultas')?.classList.contains('active')) await refreshConsultas().catch(()=>{});
-  }, { confirmLabel: 'Conferi e fechar setor', confirmClass: 'btn-primary' });
+  }, { confirmLabel: 'Sim, fechar setor', confirmClass: 'btn-primary' });
 }
 
 // Reabrir fechamentos (sede ou tesoureiro de setor responsável)
