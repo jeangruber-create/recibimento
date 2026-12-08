@@ -7556,7 +7556,20 @@ async function closeCongregationFor(sectorId, congregationId, weekRef) {
 
   const pendingExp = pendingExpensesInWeek(scopeCong(sectorId, congregationId), wk);
   if (pendingExp.length && currentUser?.role !== 'sede') {
-    return showToast(`Existem ${pendingExp.length} despesa(s) aguardando aprova??o do setor. Aprove antes de fechar a semana.`, 'error');
+    const listHtml = pendingExp.map(e => `<li style="margin:6px 0;">${esc(e.category || 'Despesa')} — ${fmtMoney(e.value || 0)} <span style="color:#8a6d00;">(aguardando aprovação do setor)</span></li>`).join('');
+    return showModalHtml('Não é possível fechar a semana', `
+      <div style="text-align:left; font-size:13px; line-height:1.5;">
+        <div style="padding:10px 12px; background:#FFF8E1; border:1px solid #F0D48A; border-radius:8px; color:#7a5a00; margin-bottom:10px;">
+          <strong>Existem ${pendingExp.length} despesa(s) pendente(s) de aprovação pelo setor.</strong>
+        </div>
+        <p>Para fechar a semana, é necessário:</p>
+        <ul style="margin:6px 0 10px 18px;">
+          <li><strong>Aprovação do setor</strong> (o setor deve aprovar/rejeitar as despesas), <strong>ou</strong></li>
+          <li><strong>Excluir/cancelar a despesa</strong> do movimento (se foi lançada errada) enquanto o movimento estiver aberto.</li>
+        </ul>
+        <div style="font-weight:700; margin-bottom:4px;">Despesas pendentes:</div>
+        <ul style="margin:0 0 0 18px; padding:0;">${listHtml}</ul>
+      </div>`, () => {}, { confirmLabel: 'Entendi', confirmClass: 'btn-primary' });
   }
 
   const sums = weekSumsFor(scopeCong(sectorId, congregationId), wk);
