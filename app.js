@@ -2414,6 +2414,7 @@ function renderReceipt(r) {
   const cong = (typeof selectedCongregation !== 'undefined' && selectedCongregation) ? selectedCongregation : (sec?.congregations.find(c => c.id === r.congregationId));
   const pend = isPendingReceipt(r);
   const canConfirm = pend && canConfirmReceipt(r);
+  const canDelete = canDeleteReceipt(r);
   const statusRow = pend
     ? `<div class="receipt-row"><span>Situação:</span><strong style="color:var(--warning);">Aguardando confirmação do PIX</strong></div>`
     : `<div class="receipt-row"><span>Situação:</span><strong style="color:var(--success);">Confirmado</strong></div>`;
@@ -2437,6 +2438,7 @@ function renderReceipt(r) {
       <span>Total</span><strong>${fmtMoney(r.value)}</strong>
     </div>
     ${canConfirm ? `<button class="btn btn-primary" style="width:100%; margin:12px 0 8px;" onclick="confirmReceiptPixAndReload('${r.id}')">Confirmar recebimento do PIX</button>` : ''}
+    ${canDelete ? `<button class="btn btn-outline" style="width:100%; margin:0 0 8px; color:var(--error); border-color:#f1caca;" onclick="deleteReceiptEntry('${r.id}')">Excluir lançamento</button>` : ''}
     <div class="receipt-footer">
       Agradecemos sua contribuição.<br>
       Este recibo poderá ser consultado posteriormente.
@@ -7415,37 +7417,8 @@ function promptJustification(msg) {
 }
 
 async function closeCongregationWeek() {
-  if (currentUser.role !== 'tesoureiro_congregacao') return showToast('Apenas o tesoureiro da congregação fecha a semana local', 'error');
-  const week = displayedWeekStart();
-  const existing = getClosureFor('congregacao', currentUser.sectorId, currentUser.congregationId, week);
-  if (existing) return showToast('Esta semana já foi fechada.', 'warning');
-
-  const pendingExp = pendingExpensesInWeek(scopeCong(currentUser.sectorId, currentUser.congregationId), week);
-  if (pendingExp.length) {
-    return showToast(`Existem ${pendingExp.length} despesa(s) aguardando aprovação do setor. O fechamento será liberado após a aprovação.`, 'error');
-  }
-
-  const sums = weekSumsFor(scopeCong(currentUser.sectorId, currentUser.congregationId), week);
-  let just = ($('weekJustification')?.value || '').trim();
-  if (sums.exceeded && !just) return showToast('Justifique o excedente antes de fechar a semana', 'error');
-
-  if (HAS_FETCH_MODE()) {
-    try {
-      const out = await Api.post('/api/closures/close', {
-        scope: 'congregacao',
-        week: weekKeyFromAny(week),
-        congregationId: currentUser.congregationId,
-        justification: just,
-      });
-      Storage.saveWeekClosure(mapClosure(out.closure));
-      await refreshAlerts().catch(() => {});
-    } catch (e) { return apiErrorToast(e); }
-  } else {
-    Storage.saveWeekClosure(buildClosure('congregacao', currentUser.sectorId, currentUser.congregationId, sums, just));
-    if (sums.exceeded) registerExcessAlert('congregacao', currentUser.sectorId, currentUser.congregationId, week, sums, just);
-  }
-  showToast('Semana da congregação fechada!', 'success');
-  renderWeeklyClose();
+  if (!currentUser || currentUser.role !== 'tesoureiro_congregacao') return showToast('Apenas o tesoureiro da congrega??o fecha a semana local', 'error');
+  return closeCongregationFor(currentUser.sectorId, currentUser.congregationId, displayedWeekStart());
 }
 
 // Converte uma chave de semana "YYYY-MM-DD" em Date local (sem deslocamento de fuso)
@@ -7561,8 +7534,16 @@ function closingSummaryHtml({ title, periodLabel, income, expense, paidTotal, aQ
     </div>`;
 }
 
+function canCloseCongregationScope(sectorId, congregationId) {
+  if (!currentUser) return false;
+  if (currentUser.role === 'sede') return true;
+  if (currentUser.role === 'tesoureiro_setor') return currentUser.sectorId === sectorId;
+  if (currentUser.role === 'tesoureiro_congregacao') return currentUser.sectorId === sectorId && currentUser.congregationId === congregationId;
+  return false;
+}
+
 async function closeCongregationFor(sectorId, congregationId, weekRef) {
-  if (!canManageClosureScope(sectorId)) return showToast('Sem permiss?o para fechar esta congrega??o', 'error');
+  if (!canCloseCongregationScope(sectorId, congregationId)) return showToast('Sem permiss?o para fechar esta congrega??o', 'error');
   const wk = resolveWeekRef(weekRef);
   const existing = getClosureFor('congregacao', sectorId, congregationId, wk);
   if (existing) return showToast('Esta semana j? foi fechada.', 'warning');
@@ -7941,6 +7922,7 @@ function renderEntriesScreen() {
   list.innerHTML = filtered.map(r => {
     const pend = isPendingReceipt(r);
     const canConfirm = pend && canConfirmReceipt(r);
+    const canDelete = canDeleteReceipt(r);
     const badge = pend
       ? '<span class="list-item-badge" style="background:#FFF3CD; color:#8a6d00; border:1px solid #F0D48A;">Pendente</span>'
       : '<span class="list-item-badge">' + fmtMoney(r.value) + '</span>';
@@ -7951,6 +7933,7 @@ function renderEntriesScreen() {
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
         ${canConfirm ? `<button class="btn btn-primary" style="padding:6px 10px; font-size:12px;" onclick="confirmReceiptPix('${r.id}')">Confirmar PIX</button>` : ''}
+        ${canDelete ? `<button class="btn btn-ghost" style="padding:6px 8px; font-size:12px; color:var(--error);" title="Excluir" onclick="deleteReceiptEntry('${r.id}')">Excluir</button>` : ''}
         ${badge}
       </div>
     </div>`;
@@ -7979,6 +7962,40 @@ function canConfirmReceipt(r) {
   if (u.role === 'tesoureiro_setor') return r.sectorId === u.sectorId;
   if (u.role === 'tesoureiro_congregacao') return r.congregationId === u.congregationId;
   return false;
+}
+
+function canDeleteReceipt(r) {
+  const u = currentUser;
+  if (!u || !r) return false;
+  const roleOk = (u.role === 'sede') || (u.role === 'tesoureiro_setor' && r.sectorId === u.sectorId) || (u.role === 'tesoureiro_congregacao' && r.congregationId === u.congregationId) || (u.role === 'coletor' && String(r.createdBy) === String(u.name));
+  if (!roleOk) return false;
+  // enquanto movimento estiver aberto (semana da congregação não fechada)
+  if (u.role !== 'sede') {
+    const wk = startOfWeekMonday(new Date(r.date || new Date()));
+    const cl = getClosureFor('congregacao', r.sectorId, r.congregationId, wk);
+    if (cl) return false;
+  }
+  return true;
+}
+
+async function deleteReceiptEntry(id) {
+  const r = Storage.getReceipts().find(x => String(x.id) === String(id));
+  if (!r) return showToast('Lançamento não encontrado', 'error');
+  if (!canDeleteReceipt(r)) return showToast('Movimento fechado ou sem permissão para excluir este lançamento.', 'error');
+  if (!confirm('Tem certeza que deseja excluir este lançamento?\n\n' + (r.person?.name || '—') + ' • ' + (r.type || '') + ' • ' + fmtMoney(r.value || 0) + '\n\nEsta ação não pode ser desfeita.')) return;
+  if (HAS_FETCH_MODE() && isOnline()) {
+    try {
+      await Api.delete('/api/receipts/' + encodeURIComponent(id));
+    } catch (e) { return apiErrorToast(e); }
+  }
+  Storage.set('adm_receipts', Storage.getReceipts().filter(x => String(x.id) !== String(id)));
+  showToast('Lançamento excluído.', 'success');
+  if ($('screenReceipt')?.classList.contains('active')) { if (history.length > 1) goBack(); else navigate('screenModule'); }
+  if ($('screenEntries')?.classList.contains('active')) renderEntriesScreen();
+  if ($('screenDay')?.classList.contains('active') && typeof renderDayMovement === 'function') renderDayMovement();
+  if ($('screenModule')?.classList.contains('active') && typeof renderModuleHome === 'function') renderModuleHome();
+  if (typeof renderDashboard === 'function' && $('screenDashboard')?.classList.contains('active')) renderDashboard();
+  if (typeof renderWeeklyClose === 'function' && $('screenWeeklyClose')?.classList.contains('active')) renderWeeklyClose();
 }
 
 async function confirmReceiptPix(id) {
