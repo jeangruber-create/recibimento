@@ -250,6 +250,16 @@ function showModalHtml(title, html, onConfirm, opts) {
   $('modalCancel').onclick = () => { $('modalOverlay').classList.remove('show'); if (opts && opts.onCancel) opts.onCancel(); };
 }
 
+function confirmModalHtml(title, html, opts) {
+  return new Promise((resolve) => {
+    showModalHtml(title, html, () => resolve(true), {
+      confirmLabel: (opts && opts.confirmLabel) || 'Confirmar',
+      confirmClass: (opts && opts.confirmClass) || 'btn-primary',
+      onCancel: () => resolve(false),
+    });
+  });
+}
+
 function updateNav(activeScreen) {
   document.querySelectorAll('.nav-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.screen === activeScreen);
@@ -4480,6 +4490,23 @@ $('btnAddExpense')?.addEventListener('click', async () => {
   await refreshWeekClosures(expDate).catch(()=>{});
   if (!assertMovementOpenForEntry(sectorId, congregationId, expDate, 'despesa')) return;
 
+  // Confirmação antes de salvar (evita retrabalho/reabertura)
+  const _sec = (sectorsData||[]).find(s => String(s.id) === String(sectorId));
+  const _cong = _sec ? (_sec.congregations||[]).find(c => String(c.id) === String(congregationId)) : null;
+  const _dest = _cong ? (_cong.code + ' - ' + _cong.name) : (_sec ? _sec.name : '—');
+  const _ok = await confirmModalHtml('Confirmar lançamento de despesa', `
+    <div style="text-align:left; font-size:13px; line-height:1.55;">
+      <p style="margin:0 0 10px; color:var(--text-muted);">Confira os dados antes de salvar. Isso evita lançamento errado e retrabalho.</p>
+      <div style="display:grid; gap:8px;">
+        <div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Tipo/Categoria</span><strong>${esc(category)}</strong></div>
+        <div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Valor</span><strong style="color:var(--primary);">${fmtMoney(value)}</strong></div>
+        <div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Data</span><strong>${fmtDate(expDate)}</strong></div>
+        <div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Congregação/Setor</span><strong>${esc(_dest)}</strong></div>
+        ${description ? `<div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Descrição</span><strong>${esc(description)}</strong></div>` : ''}
+      </div>
+    </div>`, { confirmLabel: 'Confirmar lançamento', confirmClass: 'btn-primary' });
+  if (!_ok) return;
+
   let exp;
   let queued = false;
   // Congregação lança como pendente; setor/sede já lançam aprovado.
@@ -8473,6 +8500,23 @@ async function createPayable(){
   const payDate = new Date(dueDate + 'T12:00:00');
   await refreshWeekClosures(payDate).catch(()=>{});
   if (!assertMovementOpenForEntry(sectorId, congregationId, payDate, 'conta a pagar/despesa')) return;
+
+  // Confirmação antes de salvar (evita retrabalho/reabertura)
+  const _secP = (sectorsData||[]).find(s => String(s.id) === String(sectorId));
+  const _congP = _secP ? (_secP.congregations||[]).find(c => String(c.id) === String(congregationId)) : null;
+  const _destP = _congP ? (_congP.code + ' - ' + _congP.name) : (_secP ? _secP.name : '—');
+  const _okP = await confirmModalHtml('Confirmar lançamento de conta a pagar', `
+    <div style="text-align:left; font-size:13px; line-height:1.55;">
+      <p style="margin:0 0 10px; color:var(--text-muted);">Confira os dados antes de salvar. Isso evita lançamento errado e retrabalho.</p>
+      <div style="display:grid; gap:8px;">
+        <div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Tipo/Categoria</span><strong>${esc(category)}</strong></div>
+        <div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Valor</span><strong style="color:var(--primary);">${fmtMoney(amount)}</strong></div>
+        <div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Vencimento/Data</span><strong>${fmtDate(payDate)}</strong></div>
+        <div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Congregação/Setor</span><strong>${esc(_destP)}</strong></div>
+        ${(($('payPayee')||{}).value||'').trim() ? `<div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Favorecido</span><strong>${esc((($('payPayee')||{}).value||'').trim())}</strong></div>` : ''}
+      </div>
+    </div>`, { confirmLabel: 'Confirmar lançamento', confirmClass: 'btn-primary' });
+  if (!_okP) return;
 
   try {
     await Api.post('/api/payables', {
