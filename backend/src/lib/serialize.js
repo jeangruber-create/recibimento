@@ -36,7 +36,12 @@ function publicUser(u) {
   };
 }
 
-function receipt(r) {
+function receipt(r, withData = false) {
+  let comprovante = null;
+  if (r.proofData) {
+    comprovante = { name: r.proofName, type: r.proofType, size: r.proofSize };
+    if (withData) comprovante.data = r.proofData;
+  }
   return {
     id: r.id,
     number: r.number,
@@ -63,6 +68,8 @@ function receipt(r) {
     source: r.source ?? null,
     confirmedAt: r.confirmedAt ? iso(r.confirmedAt) : null,
     confirmedByEmail: r.confirmedByEmail ?? null,
+    proofPending: !!r.proofPending,
+    comprovante,
   };
 }
 

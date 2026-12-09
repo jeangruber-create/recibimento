@@ -12,6 +12,13 @@ const { ensureThankYou } = require('../lib/thanks');
 const router = express.Router();
 router.use(authRequired);
 
+const proofSchema = z.object({
+  name: z.string().min(1).max(255).optional().nullable(),
+  type: z.string().min(1).max(120).optional().nullable(),
+  size: z.number().int().nonnegative().optional().nullable(),
+  data: z.string().min(1).optional().nullable(),
+}).optional().nullable();
+
 const createSchema = z.object({
   number: z.string().min(1).optional(),
   person: z.object({
@@ -26,6 +33,8 @@ const createSchema = z.object({
   congregationId: z.number().int().positive().optional().nullable(),
   date: z.string().optional(),
   status: z.string().optional(),
+  comprovante: proofSchema,
+  proofPending: z.boolean().optional(),
 });
 
 const updateSchema = z.object({
@@ -42,6 +51,8 @@ const updateSchema = z.object({
   date: z.string().optional(),
   status: z.string().optional(),
   number: z.string().min(1).optional(),
+  comprovante: proofSchema,
+  proofPending: z.boolean().optional(),
 });
 
 function generateNumber() {
@@ -81,7 +92,7 @@ router.get('/:id', async (req, res, next) => {
   try {
     const receipt = await prisma.receipt.findFirst({ where: receiptWhere(req.user, { id: req.params.id }) });
     if (!receipt) throw httpError(404, 'Recebimento não encontrado');
-    res.json({ receipt: serializeReceipt(receipt) });
+    res.json({ receipt: serializeReceipt(receipt, true) });
   } catch (e) {
     next(e);
   }
@@ -113,16 +124,28 @@ router.post('/', async (req, res, next) => {
     let status = data.status || 'confirmado';
     let source = null;
     let createdById = req.user.sub;
+    let personName = data.person?.name;
+    let personMemberCode = data.person?.memberCode ?? null;
+    let personUserId = data.person?.userId ?? null;
+    let payment = data.payment || 'dinheiro';
+
     if (req.user.role === 'membro') {
       if (!req.user.memberCode) throw httpError(400, 'Membro sem código de identificação');
       const self = memberSelfReceipt(req.user);
       personName = self.person.name;
       personMemberCode = self.person.memberCode;
       personUserId = req.user.sub;
-      payment = self.payment;
+      payment = self.payment || 'pix';
       // Dízimo/oferta de casa entra como pendente até a tesouraria confirmar o PIX.
       status = 'pendente';
       source = 'membro';
+    }
+
+    const proof = data.comprovante || null;
+    const proofPending = !!data.proofPending && !(proof && proof.data);
+    const needsProof = payment === 'pix' || payment === 'cartao';
+    if (needsProof && (!proof || !proof.data) && !proofPending) {
+      throw httpError(400, 'Comprovante (foto) é obrigatório para recebimentos em PIX ou cartão. Se não for possível, marque para anexar depois.');
     }
 
     const receipt = await prisma.$transaction(async (tx) => {
@@ -137,6 +160,11 @@ router.post('/', async (req, res, next) => {
           payment,
           status,
           source,
+          proofName: proof?.name || null,
+          proofType: proof?.type || null,
+          proofSize: proof?.size != null ? Number(proof.size) : null,
+          proofData: proof?.data || null,
+          proofPending: proofPending,
           date: data.date ? new Date(data.date) : new Date(),
           sectorId: scope.sectorId,
           congregationId: scope.congregationId,
@@ -153,11 +181,11 @@ router.post('/', async (req, res, next) => {
         sectorId: created.sectorId,
         congregationId: created.congregationId,
         summary: `${created.type}: ${created.personName}`,
-        after: { number: created.number, personName: created.personName, type: created.type, value: Number(created.value), payment: created.payment, status: created.status },
+        after: { number: created.number, personName: created.personName, type: created.type, value: Number(created.value), payment: created.payment, status: created.status, hasProof: !!created.proofData },
       });
       return created;
     });
-    res.status(201).json({ receipt: serializeReceipt(receipt) });
+    res.status(201).json({ receipt: serializeReceipt(receipt, true) });
   } catch (e) {
     next(e);
   }
@@ -259,6 +287,15 @@ router.put('/:id', async (req, res, next) => {
     if (!existing) throw httpError(404, 'Recebimento não encontrado');
     if (!canWriteReceipt(req.user, existing)) throw httpError(403, 'Sem permissão para alterar este recebimento');
 
+    const nextPayment = data.payment ?? existing.payment;
+    const nextProof = (data.comprovante !== undefined) ? data.comprovante : null;
+    const effectiveProofData = (data.comprovante !== undefined) ? (nextProof?.data || null) : (existing.proofData || null);
+    const nextProofPending = (data.proofPending !== undefined) ? !!data.proofPending : !!existing.proofPending;
+    const effectiveProofPending = !!nextProofPending && !effectiveProofData;
+    if ((nextPayment === 'pix' || nextPayment === 'cartao') && !effectiveProofData && !effectiveProofPending) {
+      throw httpError(400, 'Comprovante (foto) é obrigatório para recebimentos em PIX ou cartão. Se não for possível, marque para anexar depois.');
+    }
+
     const receipt = await prisma.$transaction(async (tx) => {
       const updated = await tx.receipt.update({
         where: { id: req.params.id },
@@ -269,9 +306,16 @@ router.put('/:id', async (req, res, next) => {
           personUserId: data.person ? data.person.userId ?? null : existing.personUserId,
           type: data.type ?? existing.type,
           value: data.value ?? existing.value,
-          payment: data.payment ?? existing.payment,
+          payment: nextPayment,
           status: data.status ?? existing.status,
           date: data.date ? new Date(data.date) : existing.date,
+          ...(data.comprovante !== undefined ? {
+            proofName: nextProof?.name || null,
+            proofType: nextProof?.type || null,
+            proofSize: nextProof?.size != null ? Number(nextProof.size) : null,
+            proofData: nextProof?.data || null,
+          } : {}),
+          ...((data.proofPending !== undefined || data.comprovante !== undefined) ? { proofPending: effectiveProofPending } : {}),
         },
       });
       await logAudit(tx, {
@@ -283,11 +327,11 @@ router.put('/:id', async (req, res, next) => {
         congregationId: existing.congregationId,
         summary: `Alteração de ${existing.type}`,
         before: { number: existing.number, personName: existing.personName, type: existing.type, value: Number(existing.value), payment: existing.payment, status: existing.status },
-        after: { number: updated.number, personName: updated.personName, type: updated.type, value: Number(updated.value), payment: updated.payment, status: updated.status },
+        after: { number: updated.number, personName: updated.personName, type: updated.type, value: Number(updated.value), payment: updated.payment, status: updated.status, hasProof: !!updated.proofData },
       });
       return updated;
     });
-    res.json({ receipt: serializeReceipt(receipt) });
+    res.json({ receipt: serializeReceipt(receipt, true) });
   } catch (e) {
     next(e);
   }

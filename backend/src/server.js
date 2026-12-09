@@ -25,6 +25,7 @@ const payableRoutes = require('./routes/payables.routes');
 const acertoRoutes = require('./routes/acerto.routes');
 const consultasRoutes = require('./routes/consultas.routes');
 const thanksRoutes = require('./routes/thanks.routes');
+const settingsRoutes = require('./routes/settings.routes');
 
 const app = express();
 
@@ -108,6 +109,7 @@ app.use('/api/payables', payableRoutes);
 app.use('/api/acerto', acertoRoutes);
 app.use('/api/consultas', consultasRoutes);
 app.use('/api/thanks', thanksRoutes);
+app.use('/api/settings', settingsRoutes);
 
 // Serve arquivo externo para seleção em lote WhatsApp (sempre disponível)
 app.get('/mbwa.js', (req, res) => {

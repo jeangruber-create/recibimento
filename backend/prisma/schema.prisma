@@ -124,6 +124,11 @@ model Receipt {
   source           String?
   confirmedAt      DateTime?
   confirmedByEmail String?
+  proofName        String?
+  proofType        String?
+  proofSize        Int?
+  proofData        String?   @db.Text
+  proofPending     Boolean   @default(false)
   date             DateTime  @default(now())
   sectorId         Int
   congregationId   Int
@@ -444,4 +449,13 @@ model SedeFunding {
   @@index([sectorId, status])
   @@index([settlementItemId])
   @@index([payableId])
+}
+
+model SystemSetting {
+  id              Int      @id @default(autoincrement())
+  key             String   @unique
+  value           String
+  updatedByUserId Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
