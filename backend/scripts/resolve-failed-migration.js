@@ -12,7 +12,7 @@ function run(cmd) {
   }
 
   // Ensure prisma client is generated (postinstall may run before explicit generate)
-  try { run('npx prisma generate'); } catch (e) { console.log('[resolve-failed-migration] prisma generate warning:', e.message); }
+  try { run('npx prisma generate'); } catch (e) { console.log('[resolve-failed-migration] prisma generate warning:', (e && e.message) || e); }
 
   const { PrismaClient } = require('@prisma/client');
   const prisma = new PrismaClient();
@@ -31,10 +31,12 @@ function run(cmd) {
       return;
     }
 
-    const tblRows = await prisma.$queryRawUnsafe("SELECT to_regclass('public.\"SystemSetting\"') as tbl");
-    const tbl = tblRows && tblRows[0] ? Object.values(tblRows[0])[0] : null;
-    console.log('[resolve-failed-migration] SystemSetting table:', tbl);
-    action = tbl ? 'applied' : 'rolled-back';
+    const tblRows = await prisma.$queryRawUnsafe(
+      "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'SystemSetting') AS exists"
+    );
+    const exists = !!(tblRows && tblRows[0] && (tblRows[0].exists === true || tblRows[0].exists === 't' || tblRows[0].exists === 1));
+    console.log('[resolve-failed-migration] SystemSetting table exists:', exists);
+    action = exists ? 'applied' : 'rolled-back';
   } finally {
     await prisma.$disconnect().catch(() => {});
   }
