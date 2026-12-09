@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "adm-recebimentos-backend",
   "version": "0.1.0",
   "private": true,
@@ -8,6 +8,7 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "build": "prisma generate",
+    "postinstall": "node scripts/resolve-failed-migration.js 20261208000000_system_settings || node -e \"process.exit(0)\""
     "prisma:generate": "prisma generate",
     "migrate": "prisma migrate dev",
     "migrate:deploy": "prisma migrate deploy",
@@ -38,3 +39,4 @@
     "node": ">=18"
   }
 }
+
