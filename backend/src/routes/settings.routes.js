@@ -1,6 +1,6 @@
 const express = require('express');
 const { z } = require('zod');
-const { prisma } = require('../lib/prisma');
+const { prisma } = require('../prisma');
 const { authRequired, requireRoles } = require('../middleware/auth');
 const { httpError } = require('../lib/httpError');
 
@@ -34,12 +34,12 @@ router.put('/', requireRoles('sede', 'admin_sede', 'tesoureiro_sede'), async (re
     const body = putSchema.parse(req.body || {});
     // whitelist keys
     const allowed = new Set(['expense_alert_ratio']);
-    if (!allowed.has(body.key)) throw httpError(400, 'Configuração inválida');
+    if (!allowed.has(body.key)) throw httpError(400, 'ConfiguraÃ§Ã£o invÃ¡lida');
 
     if (body.key === 'expense_alert_ratio') {
       const n = parseFloat(String(body.value).replace(',', '.'));
       const ratio = (n > 1 && n <= 100) ? (n / 100) : n;
-      if (!isFinite(ratio) || ratio <= 0 || ratio > 1) throw httpError(400, 'Percentual inválido (use 1 a 100)');
+      if (!isFinite(ratio) || ratio <= 0 || ratio > 1) throw httpError(400, 'Percentual invÃ¡lido (use 1 a 100)');
       body.value = String(ratio);
     }
 
