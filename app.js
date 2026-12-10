@@ -1,4 +1,4 @@
-﻿
+
 // ============ BADGE DE VERSAO (discreto) ============
 function showVersionBadge() {
   let badge = document.getElementById('versionBadge');
@@ -22,13 +22,13 @@ const SECTORS = Array.from({length: 20}, (_, i) => ({
   congregations: Array.from({length: 6}, (_, j) => ({
     id: (i * 6) + j + 1,
     code: String((i * 6) + j + 1).padStart(3, '0'),
-    name: `CongregaÃ§Ã£o ${String((i * 6) + j + 1).padStart(3, '0')}`,
+    name: `Congregação ${String((i * 6) + j + 1).padStart(3, '0')}`,
     address: `Rua ${String.fromCharCode(65 + j)} ${100 + i * 10}, Bairro ${i + 1}`
   }))
 }));
 
 const MOCK_PEOPLE = [
-  { id: 1, name: "JoÃ£o da Silva", congregationId: 1, phone: "(11) 99999-1111", type: "Membro", memberCode: "ADM100001" },
+  { id: 1, name: "João da Silva", congregationId: 1, phone: "(11) 99999-1111", type: "Membro", memberCode: "ADM100001" },
   { id: 2, name: "Maria Santos", congregationId: 1, phone: "(11) 99999-2222", type: "Membro", memberCode: "ADM100002" },
   { id: 3, name: "Pedro Oliveira", congregationId: 1, phone: "(11) 99999-3333", type: "Visitante", memberCode: null },
   { id: 4, name: "Ana Costa", congregationId: 2, phone: "(11) 99999-4444", type: "Membro", memberCode: "ADM100004" },
@@ -38,25 +38,25 @@ const MOCK_PEOPLE = [
 
 // ============ PERFIS / HIERARQUIA ============
 // Hierarquia (maior = mais poder):
-//   sede (Tesouraria ADM Sede)            â†’ tudo, todos os cadastros
-//   tesoureiro_setor (Tesoureiro de Setor)â†’ visÃ£o do seu setor, cadastra tesoureiro de congregaÃ§Ã£o
-//   tesoureiro_congregacao                â†’ visÃ£o da sua congregaÃ§Ã£o, cadastra coletores locais
-//   coletor                               â†’ coleta na sua congregaÃ§Ã£o (travado)
-//   membro                                â†’ vÃª seus prÃ³prios dÃ­zimos/ofertas + QR
+//   sede (Tesouraria ADM Sede)            �  tudo, todos os cadastros
+//   tesoureiro_setor (Tesoureiro de Setor)�  visão do seu setor, cadastra tesoureiro de congregação
+//   tesoureiro_congregacao                �  visão da sua congregação, cadastra coletores locais
+//   coletor                               �  coleta na sua congregação (travado)
+//   membro                                �  vê seus próprios dízimos/ofertas + QR
 const ROLE_HIERARCHY = { sede: 5, tesoureiro_setor: 4, tesoureiro_congregacao: 3, coletor: 2, membro: 1 };
 const ROLE_LABELS = {
   sede: 'Tesouraria ADM Sede',
   tesoureiro_setor: 'Tesoureiro de Setor',
-  tesoureiro_congregacao: 'Tesoureiro de CongregaÃ§Ã£o',
+  tesoureiro_congregacao: 'Tesoureiro de Congregação',
   coletor: 'Coletor',
   membro: 'Membro'
 };
 const ROLE_DESC = {
   sede: 'Recebe os setores, confere valores e comprovantes e acompanha o financeiro geral.',
-  tesoureiro_setor: 'Aprova despesas e valida os fechamentos das congregaÃ§Ãµes do seu setor.',
-  tesoureiro_congregacao: 'Registra recebimentos, lanÃ§a despesas e fecha a semana da congregaÃ§Ã£o.',
+  tesoureiro_setor: 'Aprova despesas e valida os fechamentos das congregações do seu setor.',
+  tesoureiro_congregacao: 'Registra recebimentos, lança despesas e fecha a semana da congregação.',
   coletor: 'Somente registra os recebimentos do culto e consulta o movimento do dia.',
-  membro: 'VÃª seus dÃ­zimos e ofertas e possui QR code Ãºnico.'
+  membro: 'Vê seus dízimos e ofertas e possui QR code único.'
 };
 const ROLE_CREATES = {
   sede: ['sede', 'tesoureiro_setor', 'tesoureiro_congregacao', 'coletor', 'membro'],
@@ -66,38 +66,38 @@ const ROLE_CREATES = {
   membro: []
 };
 
-// ============ MÃ“DULO SIMPLIFICADO POR PERFIL ============
-// Cada perfil vÃª uma tela inicial com o propÃ³sito do seu mÃ³dulo e apenas os
-// botÃµes necessÃ¡rios para a sua funÃ§Ã£o. A linguagem Ã© a mais direta possÃ­vel.
+// ============ M�DULO SIMPLIFICADO POR PERFIL ============
+// Cada perfil vê uma tela inicial com o propósito do seu módulo e apenas os
+// botões necessários para a sua função. A linguagem é a mais direta possível.
 const ROLE_MODULE = {
   coletor: {
     label: 'Coletor',
     title: 'Registrar o culto de hoje',
-    purpose: 'VocÃª registra os dÃ­zimos e ofertas do culto. O fechamento do movimento Ã© feito pela tesouraria da congregaÃ§Ã£o.',
+    purpose: 'Você registra os dízimos e ofertas do culto. O fechamento do movimento é feito pela tesouraria da congregação.',
     color: '#2E7D32',
     actions: [
-      { icon: 'âž•', label: 'Novo recebimento', desc: 'Registrar um dÃ­zimo ou oferta', screen: 'screenNewReceipt', handler: 'startCollection', primary: true },
-      { icon: 'ðŸ“‹', label: 'Movimento do dia', desc: 'Ver o que vocÃª registrou hoje', screen: 'screenDay' },
+      { icon: '�~"', label: 'Novo recebimento', desc: 'Registrar um dízimo ou oferta', screen: 'screenNewReceipt', handler: 'startCollection', primary: true },
+      { icon: '�x9', label: 'Movimento do dia', desc: 'Ver o que você registrou hoje', screen: 'screenDay' },
     ],
     steps: [
       'Toque em "Novo recebimento".',
       'Dite os dados ou preencha manualmente.',
       'Confirme a pessoa e o valor.',
-      'No fim do culto, a congregaÃ§Ã£o fecha o movimento.',
+      'No fim do culto, a congregação fecha o movimento.',
     ],
   },
   tesoureiro_congregacao: {
-    label: 'Tesouraria da CongregaÃ§Ã£o',
-    title: 'Cuidar do movimento da congregaÃ§Ã£o',
-    purpose: 'Registre recebimentos, acompanhe o dia, feche o culto e, ao fim da semana, envie o movimento ao setor. As despesas precisam da aprovaÃ§Ã£o do setor.',
+    label: 'Tesouraria da Congregação',
+    title: 'Cuidar do movimento da congregação',
+    purpose: 'Registre recebimentos, acompanhe o dia, feche o culto e, ao fim da semana, envie o movimento ao setor. As despesas precisam da aprovação do setor.',
     color: '#1B3A5C',
     actions: [
-      { icon: 'âž•', label: 'Novo recebimento', desc: 'Registrar um dÃ­zimo ou oferta', screen: 'screenNewReceipt', handler: 'startCollection', primary: true },
-      { icon: 'ðŸ“‹', label: 'Movimento do dia', desc: 'Ver todos os lanÃ§amentos de hoje', screen: 'screenDay' },
-      { icon: 'âœ…', label: 'Confirmar PIX recebido', desc: 'Conferir dÃ­zimos/ofertas PIX e confirmar quando cair na conta', screen: 'screenEntries', handler: 'openPendingPixConfirmations', primary: false },
-      { icon: 'ðŸ“…', label: 'Fechar a semana', desc: 'Fechar o movimento e enviar ao setor', screen: 'screenWeeklyClose' },
-      { icon: 'ðŸ’¸', label: 'Despesas e contas', desc: 'LanÃ§ar despesas e ver o que estÃ¡ a pagar', screen: 'screenFinanceControl' },
-      { icon: 'ðŸ‘¥', label: 'Cadastros da congregaÃ§Ã£o', desc: 'Cadastrar coletores e membros', screen: 'screenAdmin' },
+      { icon: '�~"', label: 'Novo recebimento', desc: 'Registrar um dízimo ou oferta', screen: 'screenNewReceipt', handler: 'startCollection', primary: true },
+      { icon: '�x9', label: 'Movimento do dia', desc: 'Ver todos os lançamentos de hoje', screen: 'screenDay' },
+      { icon: '�S&', label: 'Confirmar PIX recebido', desc: 'Conferir dízimos/ofertas PIX e confirmar quando cair na conta', screen: 'screenEntries', handler: 'openPendingPixConfirmations', primary: false },
+      { icon: '�x&', label: 'Fechar a semana', desc: 'Fechar o movimento e enviar ao setor', screen: 'screenWeeklyClose' },
+      { icon: '�x�', label: 'Despesas e contas', desc: 'Lançar despesas e ver o que está a pagar', screen: 'screenFinanceControl' },
+      { icon: '�x�', label: 'Cadastros da congregação', desc: 'Cadastrar coletores e membros', screen: 'screenAdmin' },
     ],
     steps: [
       'Registre os recebimentos do culto.',
@@ -109,18 +109,18 @@ const ROLE_MODULE = {
   },
   tesoureiro_setor: {
     label: 'Tesouraria do Setor',
-    title: 'Acompanhar e validar as congregaÃ§Ãµes',
-    purpose: 'Veja o que cada congregaÃ§Ã£o do seu setor registrou, aprove despesas e valide os fechamentos da semana.',
+    title: 'Acompanhar e validar as congregações',
+    purpose: 'Veja o que cada congregação do seu setor registrou, aprove despesas e valide os fechamentos da semana.',
     color: '#B8923A',
     actions: [
-      { icon: 'ðŸ“…', label: 'PendÃªncias da semana', desc: 'CongregaÃ§Ãµes em aberto, fechadas e validadas', screen: 'screenWeeklyClose', primary: true },
-      { icon: 'âœ…', label: 'Aprovar despesas', desc: 'Revisar despesas aguardando aprovaÃ§Ã£o', screen: 'screenFinanceControl' },
-      { icon: 'ðŸ“Š', label: 'Painel do setor', desc: 'Ver totais, grÃ¡ficos e movimentos', screen: 'screenDashboard' },
-      { icon: 'ðŸ‘¥', label: 'CongregaÃ§Ãµes e cadastros', desc: 'Cadastrar congregaÃ§Ãµes, coletores e membros', screen: 'screenAdmin' },
+      { icon: '�x&', label: 'Pendências da semana', desc: 'Congregações em aberto, fechadas e validadas', screen: 'screenWeeklyClose', primary: true },
+      { icon: '�S&', label: 'Aprovar despesas', desc: 'Revisar despesas aguardando aprovação', screen: 'screenFinanceControl' },
+      { icon: '�x`', label: 'Painel do setor', desc: 'Ver totais, gráficos e movimentos', screen: 'screenDashboard' },
+      { icon: '�x�', label: 'Congregações e cadastros', desc: 'Cadastrar congregações, coletores e membros', screen: 'screenAdmin' },
     ],
     steps: [
-      'Aprove as despesas pendentes das congregaÃ§Ãµes.',
-      'Acompanhe quem ainda nÃ£o fechou a semana.',
+      'Aprove as despesas pendentes das congregações.',
+      'Acompanhe quem ainda não fechou a semana.',
       'Valide os fechamentos enviados.',
       'Feche a semana do setor quando todas estiverem validadas.',
     ],
@@ -128,42 +128,42 @@ const ROLE_MODULE = {
   sede: {
     label: 'Tesouraria Sede',
     title: 'Receber e conferir os setores',
-    purpose: 'Receba os setores da semana, confira valores e comprovantes, aprove prestaÃ§Ãµes e acompanhe o financeiro geral.',
+    purpose: 'Receba os setores da semana, confira valores e comprovantes, aprove prestações e acompanhe o financeiro geral.',
     color: '#1B3A5C',
     actions: [
-            { icon: 'âš ï¸', label: 'Percentual de alerta', desc: 'Definir limite de despesas (semana/mÃªs) para alerta', screen: 'screenModule', handler: 'openExpenseAlertConfig' },
-{ icon: 'ðŸ¦', label: 'Receber setores', desc: 'Conferir e receber o fechamento de cada setor', screen: 'screenSede', primary: true },
-      { icon: 'ðŸ’¬', label: 'Agradecimentos', desc: 'Revisar e enviar o agradecimento aos dizimistas', screen: 'screenThanks' },
-      { icon: 'ðŸ“…', label: 'VisÃ£o geral da semana', desc: 'Acompanhar congregaÃ§Ãµes e setores', screen: 'screenWeeklyClose' },
-      { icon: 'ðŸ’°', label: 'Controle financeiro', desc: 'Entradas, saÃ­das, saldo e contas a pagar', screen: 'screenFinanceControl' },
-      { icon: 'ðŸ‘¥', label: 'Membros & Contatos', desc: 'Base de membros, cadastros e agradecimentos manuais', screen: 'screenMembers' },
-      { icon: 'âš™ï¸', label: 'GestÃ£o e cadastros', desc: 'Setores, congregaÃ§Ãµes, usuÃ¡rios e membros', screen: 'screenAdmin' },
-      { icon: 'ðŸ“Š', label: 'Painel geral', desc: 'Indicadores e movimentos consolidados', screen: 'screenDashboard' },
+            { icon: '�a�️', label: 'Percentual de alerta', desc: 'Definir limite de despesas (semana/mês) para alerta', screen: 'screenModule', handler: 'openExpenseAlertConfig' },
+{ icon: '�x��', label: 'Receber setores', desc: 'Conferir e receber o fechamento de cada setor', screen: 'screenSede', primary: true },
+      { icon: '�x�', label: 'Agradecimentos', desc: 'Revisar e enviar o agradecimento aos dizimistas', screen: 'screenThanks' },
+      { icon: '�x&', label: 'Visão geral da semana', desc: 'Acompanhar congregações e setores', screen: 'screenWeeklyClose' },
+      { icon: '�x�', label: 'Controle financeiro', desc: 'Entradas, saídas, saldo e contas a pagar', screen: 'screenFinanceControl' },
+      { icon: '�x�', label: 'Membros & Contatos', desc: 'Base de membros, cadastros e agradecimentos manuais', screen: 'screenMembers' },
+      { icon: '�a"️', label: 'Gestão e cadastros', desc: 'Setores, congregações, usuários e membros', screen: 'screenAdmin' },
+      { icon: '�x`', label: 'Painel geral', desc: 'Indicadores e movimentos consolidados', screen: 'screenDashboard' },
     ],
     steps: [
       'Abra "Receber setores" e escolha o setor.',
       'Confira os valores e os comprovantes.',
-      'Aprove a prestaÃ§Ã£o e confirme o recebimento.',
-      'Devolva ao setor quando houver divergÃªncia.',
+      'Aprove a prestação e confirme o recebimento.',
+      'Devolva ao setor quando houver divergência.',
     ],
   },
 };
-// Perfis que precisam de setor/congregaÃ§Ã£o vinculados
+// Perfis que precisam de setor/congregação vinculados
 const ROLE_NEEDS_SECTOR = ['tesoureiro_setor', 'tesoureiro_congregacao', 'coletor', 'membro'];
 const ROLE_NEEDS_CONG = ['tesoureiro_congregacao', 'coletor', 'membro'];
 
-// ============ USUÃRIOS ============
+// ============ USUÁRIOS ============
 const DEFAULT_USERS = [
   { email: 'admin@adm.org.br',       password: '123456', name: 'Administrador Sede',  role: 'sede',                 sectorId: null, congregationId: null, memberCode: null },
   { email: 'sede@admin.org.br',      password: '123456', name: 'Tesouraria Sede',     role: 'sede',                 sectorId: null, congregationId: null, memberCode: null },
-  { email: 'setor@adm.org.br',       password: '123456', name: 'JosÃ© Tes. Setor',     role: 'tesoureiro_setor',     sectorId: 8,    congregationId: null, memberCode: null },
-  { email: 'cong@adm.org.br',        password: '123456', name: 'Ana Tes. CongregaÃ§Ã£o',role: 'tesoureiro_congregacao', sectorId: 8,  congregationId: 45,   memberCode: null },
+  { email: 'setor@adm.org.br',       password: '123456', name: 'José Tes. Setor',     role: 'tesoureiro_setor',     sectorId: 8,    congregationId: null, memberCode: null },
+  { email: 'cong@adm.org.br',        password: '123456', name: 'Ana Tes. Congregação',role: 'tesoureiro_congregacao', sectorId: 8,  congregationId: 45,   memberCode: null },
   { email: 'coletor@adm.org.br',     password: '123456', name: 'Maria Coletora',      role: 'coletor',              sectorId: 8,    congregationId: 45,   memberCode: null },
   { email: 'coletor2@adm.org.br',    password: '123456', name: 'Pedro Coletor',       role: 'coletor',              sectorId: 3,    congregationId: 14,   memberCode: null },
-  { email: 'membro@adm.org.br',      password: '123456', name: 'JoÃ£o da Silva',       role: 'membro',               sectorId: 8,    congregationId: 45,   memberCode: 'ADM100001' },
+  { email: 'membro@adm.org.br',      password: '123456', name: 'João da Silva',       role: 'membro',               sectorId: 8,    congregationId: 45,   memberCode: 'ADM100001' },
 ];
 
-// Gera cÃ³digo Ãºnico de membro
+// Gera código único de membro
 function generateMemberCode() {
   let code;
   const existing = new Set([
@@ -177,11 +177,11 @@ function generateMemberCode() {
   return code;
 }
 
-// Pessoas recÃ©m-cadastradas no balcÃ£o (banco) â€” mantidas em cache para busca
-// imediata antes do prÃ³ximo refresh da lista de membros.
+// Pessoas recém-cadastradas no balcão (banco) � mantidas em cache para busca
+// imediata antes do próximo refresh da lista de membros.
 let membersExtra = [];
 
-// Todas as pessoas (mock + membros cadastrados como usuÃ¡rio + balcÃ£o no banco)
+// Todas as pessoas (mock + membros cadastrados como usuário + balcão no banco)
 function getAllPeople() {
   const members = USERS.filter(u => u.role === 'membro').map(u => {
     const prof = Storage.getMemberProfile(u.memberCode ? String(u.memberCode) : ('email:' + u.email));
@@ -269,7 +269,7 @@ function updateNav(activeScreen) {
     const m = (b.getAttribute('onclick')||'').match(/navigate\('(screen[^']+)'\)/);
     b.classList.toggle('active', !!(m && m[1] === activeScreen));
   });
-  // Show receipt nav only after first receipt (elementos podem nÃ£o existir em layouts novos)
+  // Show receipt nav only after first receipt (elementos podem não existir em layouts novos)
   const navReceipt = $('navReceipt');
   if (navReceipt) navReceipt.style.display = serviceReceipts.length > 0 ? 'flex' : 'none';
 }
@@ -287,7 +287,7 @@ const Storage = {
   saveClosure(c) { const arr = this.getClosures(); arr.push(c); this.set('adm_closures', arr) },
   getExpenses() { return this.get('adm_expenses', []) },
   saveExpense(e) { const arr = this.getExpenses(); arr.push(e); this.set('adm_expenses', arr) },
-  // Cancelamento lÃ³gico: o lanÃ§amento permanece como CANCELADO para auditoria.
+  // Cancelamento lógico: o lançamento permanece como CANCELADO para auditoria.
   cancelExpense(id, note) {
     const reason = (note || '').trim() || 'Cancelada pelo tesoureiro';
     this.set('adm_expenses', this.getExpenses().map(e => String(e.id) === String(id)
@@ -295,13 +295,13 @@ const Storage = {
           ...e,
           status: 'voided',
           reviewStatus: 'voided',
-          reviewNote: e.reviewNote ? e.reviewNote + ' â€¢ ' + reason : reason,
+          reviewNote: e.reviewNote ? e.reviewNote + ' ⬢ ' + reason : reason,
           canceledAt: new Date().toISOString(),
           canceledBy: (typeof currentUser !== 'undefined' && currentUser?.name) || '',
         }
       : e));
   },
-  // Fechamentos semanais (congregaÃ§Ã£o/setor) e alertas de extrapolo
+  // Fechamentos semanais (congregação/setor) e alertas de extrapolo
   getWeekClosures() { return this.get('adm_week_closures', []) },
   saveWeekClosure(c) {
     const arr = this.getWeekClosures().filter(x => x.id !== c.id);
@@ -314,17 +314,17 @@ const Storage = {
     arr.push(a); this.set('adm_alerts', arr);
   },
   deleteAlert(id) { this.set('adm_alerts', this.getAlerts().filter(a => String(a.id) !== String(id))) },
-  // Pessoas criadas no balcÃ£o (cadastro parcial, aguardando o membro completar no app)
+  // Pessoas criadas no balcão (cadastro parcial, aguardando o membro completar no app)
   getLocalPeople() { return this.get('adm_local_people', []) },
   saveLocalPeople(arr) { this.set('adm_local_people', arr) },
-  // PrestaÃ§Ãµes de contas semanais do setor (dinheiro x PIX/POS)
+  // Prestações de contas semanais do setor (dinheiro x PIX/POS)
   getPrestacoes() { return this.get('adm_prestacoes', []) },
   savePrestacao(p) {
     const arr = this.getPrestacoes().filter(x => x.id !== p.id);
     arr.push(p); this.set('adm_prestacoes', arr);
   },
   deletePrestacao(id) { this.set('adm_prestacoes', this.getPrestacoes().filter(x => String(x.id) !== String(id))) },
-  // Cadastro obrigatÃ³rio do membro (base para os demais mÃ³dulos / WhatsApp)
+  // Cadastro obrigatório do membro (base para os demais módulos / WhatsApp)
   getMemberProfiles() { return this.get('adm_member_profiles', {}) },
   getMemberProfile(key) { return this.getMemberProfiles()[key] || null },
   saveMemberProfile(key, data) { const m = this.getMemberProfiles(); m[key] = data; this.set('adm_member_profiles', m) },
@@ -338,14 +338,14 @@ const Storage = {
   remove(key) { localStorage.removeItem(key) }
 };
 
-// VariÃ¡veis mutÃ¡veis carregadas do Storage
+// Variáveis mutáveis carregadas do Storage
 let USERS = Storage.getUsers();
 let sectorsData = Storage.getSectors();
 
 // ============ API (servidor = fonte de verdade) ============
-// O localStorage permanece como cache de renderizaÃ§Ã£o; o servidor Ã© a fonte autoritativa.
-// Em produÃ§Ã£o o front Ã© servido pelo prÃ³prio backend â†’ mesma origem (window.ADM_API_BASE='').
-// Em desenvolvimento com servidor estÃ¡tico (porta 8080) aponta para a API em 4000.
+// O localStorage permanece como cache de renderização; o servidor é a fonte autoritativa.
+// Em produção o front é servido pelo próprio backend �  mesma origem (window.ADM_API_BASE='').
+// Em desenvolvimento com servidor estático (porta 8080) aponta para a API em 4000.
 function resolveApiBase() {
   if (typeof window !== 'undefined' && typeof window.ADM_API_BASE === 'string') return window.ADM_API_BASE;
   try {
@@ -373,7 +373,7 @@ const Api = {
     let data = null;
     if (text) { try { data = JSON.parse(text) } catch { data = text } }
     if (!res.ok) {
-      const err = new Error((data && data.error) || `Falha na requisiÃ§Ã£o (${res.status})`);
+      const err = new Error((data && data.error) || `Falha na requisição (${res.status})`);
       err.status = res.status;
       throw err;
     }
@@ -386,18 +386,18 @@ const Api = {
 };
 
 function apiErrorToast(e) {
-  const msg = (e && e.message) ? e.message : 'Falha de comunicaÃ§Ã£o com o servidor';
+  const msg = (e && e.message) ? e.message : 'Falha de comunicação com o servidor';
   const isClosed = /movimento fechado|semana fechada|dia fechado/i.test(msg);
   if (isClosed) {
-    showModalHtml('LanÃ§amento nÃ£o permitido', `<div style="text-align:left; font-size:13px; line-height:1.55;"><div style="padding:10px 12px; background:#FDECEA; border:1px solid #F5C6C6; border-radius:8px; color:#8a1f1f; margin-bottom:10px;"><strong>Movimento fechado.</strong></div><p style="margin:0;">${esc(msg)}</p></div>`, () => {}, { confirmLabel: 'Entendi', confirmClass: 'btn-primary' });
+    showModalHtml('Lançamento não permitido', `<div style="text-align:left; font-size:13px; line-height:1.55;"><div style="padding:10px 12px; background:#FDECEA; border:1px solid #F5C6C6; border-radius:8px; color:#8a1f1f; margin-bottom:10px;"><strong>Movimento fechado.</strong></div><p style="margin:0;">${esc(msg)}</p></div>`, () => {}, { confirmLabel: 'Entendi', confirmClass: 'btn-primary' });
     return;
   }
   showToast(msg, 'error');
 }
 
-// ============ OFFLINE: fila de sincronizaÃ§Ã£o ============
-// Guarda recibos e despesas lanÃ§ados sem internet e reenvia ao servidor
-// automaticamente quando a conexÃ£o voltar. Usa localStorage (mesmo Storage).
+// ============ OFFLINE: fila de sincronização ============
+// Guarda recibos e despesas lançados sem internet e reenvia ao servidor
+// automaticamente quando a conexão voltar. Usa localStorage (mesmo Storage).
 const SyncQueue = {
   KEY: 'adm_sync_queue',
   get() { try { return JSON.parse(localStorage.getItem(this.KEY) || '[]') } catch { return [] } },
@@ -420,8 +420,8 @@ const SyncQueue = {
   clear() { this.save([]); updateSyncBadge(); },
 };
 
-// Chamado apÃ³s gravar um item com sucesso no servidor, para trocar o id local
-// pelo id real em todos os caches de renderizaÃ§Ã£o.
+// Chamado após gravar um item com sucesso no servidor, para trocar o id local
+// pelo id real em todos os caches de renderização.
 function syncReplaceLocalId(localId, realId) {
   try {
     ['adm_receipts', 'adm_expenses', 'adm_service_receipts'].forEach(k => {
@@ -460,8 +460,8 @@ async function syncQueue() {
         ok++;
       }
     } catch (e) {
-      // 4xx = dado invÃ¡lido/duplicado â†’ descarta para nÃ£o travar a fila.
-      // 5xx/rede â†’ mantÃ©m para tentar de novo.
+      // 4xx = dado inválido/duplicado �  descarta para não travar a fila.
+      // 5xx/rede �  mantém para tentar de novo.
       const status = e && e.status;
       if (status && status >= 400 && status < 500) {
         console.warn('[SyncQueue] Item rejeitado pelo servidor (descartado):', status, e.message);
@@ -476,7 +476,7 @@ async function syncQueue() {
   syncInProgress = false;
   updateSyncBadge();
   if (ok > 0) {
-    showToast(ok + (ok === 1 ? ' lanÃ§amento sincronizado' : ' lanÃ§amentos sincronizados') + (fail ? ` (${fail} pendente(s))` : ''), 'success');
+    showToast(ok + (ok === 1 ? ' lançamento sincronizado' : ' lançamentos sincronizados') + (fail ? ` (${fail} pendente(s))` : ''), 'success');
     try { await syncFinancialData(); } catch (e) { /* ignore */ }
   }
   return { ok, fail };
@@ -492,19 +492,19 @@ function updateSyncBadge(forceBusy) {
   el.classList.remove('offline', 'pending', 'busy');
   if (!isOnline()) {
     el.classList.add('offline');
-    el.textContent = 'ðŸ“´ Offline' + (n ? ` (${n})` : '');
-    el.title = 'Sem internet. Os lanÃ§amentos serÃ£o enviados automaticamente quando a conexÃ£o voltar.';
+    el.textContent = '�x� Offline' + (n ? ` (${n})` : '');
+    el.title = 'Sem internet. Os lançamentos serão enviados automaticamente quando a conexão voltar.';
   } else if (busy) {
     el.classList.add('busy');
-    el.textContent = 'ðŸ”„ Sincronizando...';
-    el.title = 'Enviando lanÃ§amentos pendentes ao servidor.';
+    el.textContent = '�x Sincronizando...';
+    el.title = 'Enviando lançamentos pendentes ao servidor.';
   } else if (n > 0) {
     el.classList.add('pending');
-    el.textContent = `â³ ${n} pendente` + (n === 1 ? '' : 's');
-    el.title = 'Toque para enviar os lanÃ§amentos pendentes agora.';
+    el.textContent = `⏳ ${n} pendente` + (n === 1 ? '' : 's');
+    el.title = 'Toque para enviar os lançamentos pendentes agora.';
   } else {
-    el.textContent = 'ðŸŸ¢ Online';
-    el.title = 'Conectado. Todos os lanÃ§amentos estÃ£o sincronizados.';
+    el.textContent = '�xx� Online';
+    el.title = 'Conectado. Todos os lançamentos estão sincronizados.';
   }
 }
 
@@ -513,10 +513,10 @@ function initOfflineSync() {
   if (badge) badge.onclick = () => { if (isOnline()) syncQueue(); else showToast('Sem internet no momento', 'warning'); };
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
     window.addEventListener('online', () => { updateSyncBadge(); syncQueue(); });
-    window.addEventListener('offline', () => { updateSyncBadge(); showToast('Sem internet â€” modo offline ativo', 'warning'); });
+    window.addEventListener('offline', () => { updateSyncBadge(); showToast('Sem internet � modo offline ativo', 'warning'); });
   }
   updateSyncBadge();
-  // Tenta sincronizar pendÃªncias que ficaram de sessÃµes anteriores.
+  // Tenta sincronizar pendências que ficaram de sessões anteriores.
   if (isOnline() && SyncQueue.count() > 0) setTimeout(syncQueue, 1500);
 }
 
@@ -527,7 +527,7 @@ function registerServiceWorker() {
   if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').then((reg) => {
-      reg.addEventListener('updatefound', () => { /* nova versÃ£o em cache */ });
+      reg.addEventListener('updatefound', () => { /* nova versão em cache */ });
     }).catch((e) => { console.warn('[SW] falha ao registrar:', e && e.message); });
   });
 }
@@ -579,7 +579,7 @@ function mapExpense(e) {
   };
 }
 
-// Estado de aprovaÃ§Ã£o da despesa: aprovada somente depois do setor/sede revisar.
+// Estado de aprovação da despesa: aprovada somente depois do setor/sede revisar.
 function expenseReviewState(e) {
   const st = (e && e.status) || 'approved';
   const rs = (e && e.reviewStatus) || 'approved';
@@ -598,7 +598,7 @@ function isExpenseApproved(e) {
 
 function expenseReviewBadge(e) {
   const s = expenseReviewState(e);
-  if (s === 'pending') return '<span style="background:var(--gold,#D4A843); color:#1A1A1A; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600;">Aguardando aprovaÃ§Ã£o do setor</span>';
+  if (s === 'pending') return '<span style="background:var(--gold,#D4A843); color:#1A1A1A; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600;">Aguardando aprovação do setor</span>';
   if (s === 'flagged') return '<span style="background:#fff3cd; color:#8a6d3b; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600;">Sinalizada pelo setor</span>';
   if (s === 'rejected') return '<span style="background:var(--error); color:white; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600;">Rejeitada pelo setor</span>';
   if (s === 'voided') return '<span style="background:#6b7280; color:#fff; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600;">Cancelada</span>';
@@ -610,7 +610,7 @@ function canReviewExpenses(user) {
   return !!user && (user.role === 'sede' || user.role === 'tesoureiro_setor');
 }
 
-// Canceladas continuam visÃ­veis, mas nÃ£o sÃ£o pendÃªncia nem gasto realizado.
+// Canceladas continuam visíveis, mas não são pendência nem gasto realizado.
 function isCanceledExpense(e) {
   return expenseReviewState(e) === 'voided';
 }
@@ -618,7 +618,7 @@ function countableExpenses(list) {
   return (list || []).filter(e => !['voided', 'rejected'].includes(expenseReviewState(e)));
 }
 
-// Despesas da semana que ainda dependem de aprovaÃ§Ã£o do setor.
+// Despesas da semana que ainda dependem de aprovação do setor.
 function pendingExpensesInWeek(scopeFilter, week) {
   const { start, end } = weekBounds(weekStartDate(week));
   return Storage.getExpenses().filter(e => {
@@ -628,13 +628,13 @@ function pendingExpensesInWeek(scopeFilter, week) {
   });
 }
 
-// Bloco compacto com as despesas pendentes e as aÃ§Ãµes de aprovaÃ§Ã£o do setor.
+// Bloco compacto com as despesas pendentes e as ações de aprovação do setor.
 function pendingExpensesBlock(list) {
   if (!list || !list.length) return '';
   return `<div style="margin-top:6px; padding:6px 8px; background:#fff8e1; border-radius:8px;">
-    <div style="font-size:11px; color:#8a6d3b; font-weight:700;">${list.length} despesa(s) aguardando aprovaÃ§Ã£o do setor</div>
+    <div style="font-size:11px; color:#8a6d3b; font-weight:700;">${list.length} despesa(s) aguardando aprovação do setor</div>
     ${list.map(e => `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:11px; margin-top:4px;">
-      <span>${esc(e.category)} â€” ${fmtMoney(e.value)}</span>
+      <span>${esc(e.category)} � ${fmtMoney(e.value)}</span>
       <button class="btn btn-primary" style="padding:2px 8px; font-size:10px;" onclick="reviewExpenseItem('${e.id}','approve')">Aprovar</button>
       <button class="btn btn-outline" style="padding:2px 8px; font-size:10px; color:var(--error);" onclick="reviewExpenseItem('${e.id}','reject')">Rejeitar</button>
     </div>`).join('')}
@@ -642,7 +642,7 @@ function pendingExpensesBlock(list) {
 }
 
 // Chave da semana (segunda) a partir de uma data vinda do servidor.
-// O backend grava a segunda-feira Ã  meia-noite do fuso do servidor; usar a
+// O backend grava a segunda-feira à meia-noite do fuso do servidor; usar a
 // parte UTC evita deslocar a semana em clientes a oeste de UTC (ex.: Brasil).
 function weekKeyFromServer(value) {
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value)) {
@@ -781,7 +781,7 @@ function mapUser(u) {
   };
 }
 
-// Carrega a lista de usuÃ¡rios do servidor (escopo do perfil logado).
+// Carrega a lista de usuários do servidor (escopo do perfil logado).
 async function refreshUsers() {
   if (!HAS_FETCH_MODE()) return;
   const out = await Api.get('/api/users');
@@ -818,7 +818,7 @@ function normalizeReceiptPayment(p) {
   return RECEIPT_PAYMENTS.includes(p) ? p : 'dinheiro';
 }
 
-// Ativa o modo servidor (fonte de verdade) quando `fetch` estÃ¡ disponÃ­vel (navegador).
+// Ativa o modo servidor (fonte de verdade) quando `fetch` está disponível (navegador).
 // Sem fetch (ambientes de teste/legado) o app opera em modo local.
 function HAS_FETCH_MODE() {
   return typeof fetch === 'function';
@@ -845,15 +845,15 @@ async function afterLogin(user) {
   $('btnLogout').style.display = 'block';
   if ($('syncBadge')) $('syncBadge').style.display = 'inline-block';
   updateSyncBadge();
-  // RodapÃ©/bottombar removido (atalhos ficavam no menu superior/quickNav)
+  // Rodapé/bottombar removido (atalhos ficavam no menu superior/quickNav)
   var _bb = $('bottombar'); if (_bb) _bb.style.display = 'none';
   updateAdminNav();
 
   try { await syncFinancialData(); }
-  catch (e) { showToast('Servidor indisponÃ­vel â€” exibindo Ãºltimos dados locais.', 'warning'); }
-  try { await refreshSectors(); } catch (e) { /* setores sÃ£o opcionais por perfil */ }
+  catch (e) { showToast('Servidor indisponível � exibindo últimos dados locais.', 'warning'); }
+  try { await refreshSectors(); } catch (e) { /* setores são opcionais por perfil */ }
   if (canManage(user)) { try { await refreshUsers(); } catch (e) { /* idem */ } }
-  try { await refreshAlerts(); } catch (e) { /* alertas sÃ£o opcionais por perfil */ }
+  try { await refreshAlerts(); } catch (e) { /* alertas são opcionais por perfil */ }
   // Status de fechamento da semana precisa estar atualizado para liberar/bloquear a coleta.
   try { await refreshWeekClosures(new Date()); } catch (e) { /* opcional sem servidor */ }
 
@@ -875,7 +875,7 @@ async function afterLogin(user) {
   } else {
     showToast(`Bem-vindo, ${user.name}!`, 'success');
   }
-  // Todos os perfis de tesouraria comeÃ§am no "Meu mÃ³dulo", com o propÃ³sito e os botÃµes do perfil.
+  // Todos os perfis de tesouraria começam no "Meu módulo", com o propósito e os botões do perfil.
   navigate('screenModule');
 }
 
@@ -888,14 +888,14 @@ const SpeechService = {
   finalText: '',
   interimText: '',
   hasProcessed: false,
-  // Tempo de silÃªncio antes de encerrar a captura (ms). Ampliado para dar tempo
+  // Tempo de silêncio antes de encerrar a captura (ms). Ampliado para dar tempo
   // de ditar todos os dados sem que a escuta feche no meio da fala.
   silenceMs: 30000,
-  // Limite duro de duraÃ§Ã£o da gravaÃ§Ã£o (ms), evita sessÃ£o aberta para sempre.
+  // Limite duro de duração da gravação (ms), evita sessão aberta para sempre.
   maxMs: 300000,
   maxTimer: null,
   // Reinicia a escuta automaticamente quando o navegador encerra sozinho
-  // (o Chrome mobile fecha o reconhecimento com frequÃªncia).
+  // (o Chrome mobile fecha o reconhecimento com frequência).
   autoRestart: true,
   restartAttempts: 0,
   maxRestartAttempts: 50,
@@ -918,9 +918,9 @@ const SpeechService = {
     if (!SR) {
       this.isSupported = false;
       $('btnVoice').disabled = true;
-      $('voiceText').textContent = 'Voz nÃ£o suportada â€” use a Entrada Manual';
+      $('voiceText').textContent = 'Voz não suportada � use a Entrada Manual';
       this._fallbackActive = true;
-      setTimeout(()=>{ try{this._showVoiceNotice('<strong>Ditado por voz nÃ£o Ã© suportado neste navegador.</strong> Use a <strong>Entrada Manual</strong> para lanÃ§ar o recebimento.'); this._openManualForm();}catch(e){} }, 0);
+      setTimeout(()=>{ try{this._showVoiceNotice('<strong>Ditado por voz não é suportado neste navegador.</strong> Use a <strong>Entrada Manual</strong> para lançar o recebimento.'); this._openManualForm();}catch(e){} }, 0);
       return;
     }
     this.isSupported = true;
@@ -933,7 +933,7 @@ const SpeechService = {
       this._starting = false;
       this.isRecording = true;
       if (!this._isRestart) {
-        // InÃ­cio novo pelo usuÃ¡rio: limpa tudo
+        // Início novo pelo usuário: limpa tudo
         this.finalText = '';
         this.interimText = '';
         this.hasProcessed = false;
@@ -943,7 +943,7 @@ const SpeechService = {
         $('voiceText').textContent = 'Ouvindo... diga "finalizar" ou toque para encerrar';
         this.resetMaxTimer();
       }
-      // ReinÃ­cio automÃ¡tico: preserva texto acumulado
+      // Reinício automático: preserva texto acumulado
       this._isRestart = false;
       this.resetSilenceTimer();
       this._startWatchdog();
@@ -955,14 +955,14 @@ const SpeechService = {
       this.clearSilenceTimer();
       console.log('[Speech onend] final:', JSON.stringify(this.finalText), '| interim:', JSON.stringify(this.interimText), '| stopped:', this.stoppedByUser);
 
-      // UsuÃ¡rio parou explicitamente: processa (pequeno defer p/ resultado final pendente do Web Speech)
+      // Usuário parou explicitamente: processa (pequeno defer p/ resultado final pendente do Web Speech)
       if (this.stoppedByUser) {
-        // MantÃ©m isRecording/_finalizing atÃ© concluir, para evitar que um toque extra limpe o texto capturado
+        // Mantém isRecording/_finalizing até concluir, para evitar que um toque extra limpe o texto capturado
         this.isRecording = true;
         this._finalizing = true;
         this.clearMaxTimer();
         if ($('voiceText')) $('voiceText').textContent = 'Finalizando...';
-        // Incorpora interim ao final para nÃ£o perder o Ãºltimo trecho
+        // Incorpora interim ao final para não perder o último trecho
         if (this.interimText && this.interimText.trim()) {
           const t = this.interimText.trim();
           const f = (this.finalText || '').trim();
@@ -982,7 +982,7 @@ const SpeechService = {
       if (this.autoRestart && !this.hasProcessed && this.restartAttempts < this.maxRestartAttempts) {
         this.restartAttempts++;
         this._isRestart = true;
-        // Incorpora interim ao final para nÃ£o perder
+        // Incorpora interim ao final para não perder
         if (this.interimText.trim()) {
           const t = this.interimText.trim();
           const f = this.finalText.trim();
@@ -991,9 +991,9 @@ const SpeechService = {
           }
           this.interimText = '';
         }
-        // MantÃ©m visual de gravaÃ§Ã£o ativo
+        // Mantém visual de gravação ativo
         $('btnVoice').classList.add('recording');
-        $('voiceText').textContent = 'ðŸŽ¤ ' + (this.finalText.trim() || 'Ouvindo...');
+        $('voiceText').textContent = '�x}� ' + (this.finalText.trim() || 'Ouvindo...');
         setTimeout(() => this._doRestart(), 100);
         return;
       }
@@ -1021,21 +1021,21 @@ const SpeechService = {
             console.log('[Speech final] Duplicado ignorado:', JSON.stringify(transcript));
           } else if (t && t.toLowerCase().includes(f.toLowerCase())) {
             this.finalText = ' ' + t;
-            console.log('[Speech final] SubstituÃ­do (mobile acumulativo):', JSON.stringify(transcript), '| finalText:', JSON.stringify(this.finalText));
+            console.log('[Speech final] Substituído (mobile acumulativo):', JSON.stringify(transcript), '| finalText:', JSON.stringify(this.finalText));
           } else {
             this.finalText += ' ' + transcript;
             console.log('[Speech final]', JSON.stringify(transcript), '| finalText:', JSON.stringify(this.finalText));
           }
           this.resetSilenceTimer();
 
-          // Comando de voz: "corrigir" â€” zera tudo e reinicia
+          // Comando de voz: "corrigir" � zera tudo e reinicia
           if (/\bcorrigir\b/i.test(this.finalText)) {
             console.log('[Speech] Comando "corrigir" detectado');
             this.corrigir();
             return;
           }
 
-          // Comando de voz: "finalizar" â€” encerra e transfere o que foi ditado
+          // Comando de voz: "finalizar" � encerra e transfere o que foi ditado
           if (this._hasFinalizeCommand(this.finalText)) {
             console.log('[Speech] Comando "finalizar" detectado (final)');
             this.finalizarPorComando();
@@ -1071,18 +1071,18 @@ const SpeechService = {
       this._starting = false;
       console.log('[Speech error]', e.error);
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-        this.triggerFallback('PermissÃ£o do microfone negada ou serviÃ§o de voz bloqueado. Verifique as permissÃµes do site no navegador.');
+        this.triggerFallback('Permissão do microfone negada ou serviço de voz bloqueado. Verifique as permissões do site no navegador.');
         return;
       }
       if (e.error === 'network' || e.error === 'audio-capture') {
         this._failCount++;
         if (this._failCount >= this._maxFails) {
-          this.triggerFallback('Falha de rede/Ã¡udio no ditado (' + e.error + ').');
+          this.triggerFallback('Falha de rede/áudio no ditado (' + e.error + ').');
           return;
         }
       }
       if (e.error !== 'no-speech' && e.error !== 'aborted') {
-        showToast('Ditado: ' + e.error + ' â€” tentando novamente ou use Entrada Manual', 'warning');
+        showToast('Ditado: ' + e.error + ' � tentando novamente ou use Entrada Manual', 'warning');
       }
     };
   },
@@ -1090,7 +1090,7 @@ const SpeechService = {
   // Checagem STT em background
   _initSttCheck() { if(!this.sttChecked) this._checkStt(); },
 
-  // Timer de silÃªncio: encerra a captura sÃ³ depois de uma pausa longa (padrÃ£o 20s)
+  // Timer de silêncio: encerra a captura só depois de uma pausa longa (padrão 20s)
   resetSilenceTimer() {
     this.clearSilenceTimer();
     this.silenceTimer = setTimeout(() => {
@@ -1108,7 +1108,7 @@ const SpeechService = {
     }
   },
 
-  // Limite duro de duraÃ§Ã£o da sessÃ£o de voz (padrÃ£o 3 minutos)
+  // Limite duro de duração da sessão de voz (padrão 3 minutos)
   resetMaxTimer() {
     this.clearMaxTimer();
     this.maxTimer = setTimeout(() => {
@@ -1152,12 +1152,12 @@ const SpeechService = {
     opts = opts || {};
     if (this.isRecording) return this.stop();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
-      return this._fallbackToManualOnly(opts.reason || 'GravaÃ§Ã£o de Ã¡udio nÃ£o suportada neste navegador.');
+      return this._fallbackToManualOnly(opts.reason || 'Gravação de áudio não suportada neste navegador.');
     }
     try {
       this._mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch(e) {
-      return this._fallbackToManualOnly('PermissÃ£o do microfone negada ou indisponÃ­vel.');
+      return this._fallbackToManualOnly('Permissão do microfone negada ou indisponível.');
     }
     this._audioChunks = [];
     this._mediaMode = true;
@@ -1166,7 +1166,7 @@ const SpeechService = {
     this.stoppedByUser = false;
     this.hasProcessed = false;
     $('btnVoice') && $('btnVoice').classList.add('recording');
-    if ($('voiceText')) $('voiceText').textContent = opts.asFallback ? 'Gravando (modo compatÃ­vel)... toque para finalizar' : 'Gravando... toque para finalizar';
+    if ($('voiceText')) $('voiceText').textContent = opts.asFallback ? 'Gravando (modo compatível)... toque para finalizar' : 'Gravando... toque para finalizar';
     this._hideVoiceNotice();
     const mime = (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) ? 'audio/webm;codecs=opus'
       : (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm')) ? 'audio/webm'
@@ -1174,7 +1174,7 @@ const SpeechService = {
     try {
       this._mediaRecorder = mime ? new MediaRecorder(this._mediaStream, { mimeType: mime }) : new MediaRecorder(this._mediaStream);
     } catch(e) {
-      try { this._mediaRecorder = new MediaRecorder(this._mediaStream); } catch(e2) { return this._fallbackToManualOnly('NÃ£o foi possÃ­vel iniciar a gravaÃ§Ã£o.'); }
+      try { this._mediaRecorder = new MediaRecorder(this._mediaStream); } catch(e2) { return this._fallbackToManualOnly('Não foi possível iniciar a gravação.'); }
     }
     this._mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) this._audioChunks.push(e.data); };
     this._mediaRecorder.onstop = async () => {
@@ -1186,19 +1186,19 @@ const SpeechService = {
       this.isRecording = false;
       $('btnVoice') && $('btnVoice').classList.remove('recording');
       if (this.stoppedByUser && blob.size < 1024) {
-        if ($('voiceText')) $('voiceText').textContent = 'Toque e fale â€” ao terminar, diga "finalizar"';
+        if ($('voiceText')) $('voiceText').textContent = 'Toque e fale � ao terminar, diga "finalizar"';
         return;
       }
-      if ($('voiceText')) $('voiceText').textContent = 'Transcrevendo Ã¡udio...';
+      if ($('voiceText')) $('voiceText').textContent = 'Transcrevendo áudio...';
       const text = await this._transcribeBlob(blob, type);
       if (text && text.trim()) {
         this.processTranscript(text.trim());
       } else {
-        this._fallbackToManualOnly('NÃ£o foi possÃ­vel transcrever o Ã¡udio. Tente falar mais perto do microfone ou use a Entrada Manual.');
+        this._fallbackToManualOnly('Não foi possível transcrever o áudio. Tente falar mais perto do microfone ou use a Entrada Manual.');
       }
     };
     this._mediaRecorder.start(250);
-    // limite de seguranÃ§a
+    // limite de segurança
     this._mediaMaxTimer = setTimeout(() => { if (this._mediaMode && this.isRecording) this.stopMediaRecording(); }, 120000);
   },
 
@@ -1240,7 +1240,7 @@ const SpeechService = {
     this._releaseMediaStream();
     $('btnVoice') && $('btnVoice').classList.remove('recording');
     if ($('voiceText')) $('voiceText').textContent = 'Use a Entrada Manual';
-    this._showVoiceNotice('<strong>NÃ£o foi possÃ­vel usar o ditado neste aparelho.</strong> ' + (reason||'') + ' Use a <strong>Entrada Manual</strong> abaixo.');
+    this._showVoiceNotice('<strong>Não foi possível usar o ditado neste aparelho.</strong> ' + (reason||'') + ' Use a <strong>Entrada Manual</strong> abaixo.');
     this._openManualForm();
     showToast('Use a Entrada Manual para continuar', 'warning');
   },
@@ -1248,7 +1248,7 @@ const SpeechService = {
   async triggerFallback(reason) {
     if (this._fallbackActive && this._sttTriedAsFallback) return;
     if (!this.sttChecked) { try { await this._checkStt(); } catch(e){} }
-    // Se STT (gravaÃ§Ã£o compatÃ­vel) estiver disponÃ­vel, tenta antes do manual
+    // Se STT (gravação compatível) estiver disponível, tenta antes do manual
     if (this.sttEnabled && !this._sttTriedAsFallback) {
       this._sttTriedAsFallback = true;
       this.stoppedByUser = true;
@@ -1256,12 +1256,12 @@ const SpeechService = {
       this.isRecording = false;
       try { if (this.recognition) this.recognition.abort(); } catch(e) {}
       $('btnVoice') && $('btnVoice').classList.remove('recording');
-      if ($('voiceText')) $('voiceText').textContent = 'Iniciando modo compatÃ­vel...';
-      showToast('Tentando gravaÃ§Ã£o compatÃ­vel de Ã¡udio', 'info');
+      if ($('voiceText')) $('voiceText').textContent = 'Iniciando modo compatível...';
+      showToast('Tentando gravação compatível de áudio', 'info');
       this.startMediaRecording({ asFallback: true, reason: reason });
       return;
     }
-    this._fallbackToManualOnly(reason || 'O ditado por voz nÃ£o estÃ¡ disponÃ­vel neste navegador/celular.');
+    this._fallbackToManualOnly(reason || 'O ditado por voz não está disponível neste navegador/celular.');
   },
 
   _doRestart() {
@@ -1284,7 +1284,7 @@ const SpeechService = {
         this._failCount++;
         this.isRecording = false;
         this.clearMaxTimer();
-        if (this._failCount >= this._maxFails) { this.triggerFallback('NÃ£o foi possÃ­vel manter o ditado ativo neste aparelho.'); return; }
+        if (this._failCount >= this._maxFails) { this.triggerFallback('Não foi possível manter o ditado ativo neste aparelho.'); return; }
         this._finalize();
       }
     }
@@ -1292,7 +1292,7 @@ const SpeechService = {
 
   _startWatchdog() {
     this._clearWatchdog();
-    // No mobile, Ã s vezes onend nÃ£o dispara - forÃ§a verificaÃ§Ã£o
+    // No mobile, às vezes onend não dispara - força verificação
     this._watchdog = setTimeout(() => {
       if (this.isRecording && !this.stoppedByUser && !this.hasProcessed) {
         console.log('[Speech watchdog] reiniciando por inatividade');
@@ -1316,23 +1316,23 @@ const SpeechService = {
         window.__lastVoiceTranscript = textToProcess;
         this.processTranscript(textToProcess);
       } else if (this.stoppedByUser) {
-        // UsuÃ¡rio fechou sem capturar fala â€” evita "retorno zerado" silencioso
+        // Usuário fechou sem capturar fala � evita "retorno zerado" silencioso
         $('btnVoice') && $('btnVoice').classList.remove('recording');
-        if ($('voiceText')) $('voiceText').textContent = 'Toque e fale â€” ao terminar, diga "finalizar"';
-        showToast('Nenhuma fala capturada. Toque no microfone, dite novamente e diga "finalizar" (ou toque para encerrar) â€” ou use a Entrada Manual.', 'warning');
+        if ($('voiceText')) $('voiceText').textContent = 'Toque e fale � ao terminar, diga "finalizar"';
+        showToast('Nenhuma fala capturada. Toque no microfone, dite novamente e diga "finalizar" (ou toque para encerrar) � ou use a Entrada Manual.', 'warning');
       }
     }
     $('btnVoice') && $('btnVoice').classList.remove('recording');
-    if ($('voiceText')) $('voiceText').textContent = 'Toque e fale â€” ao terminar, diga "finalizar"';
+    if ($('voiceText')) $('voiceText').textContent = 'Toque e fale � ao terminar, diga "finalizar"';
   },
 
-  // Interface pÃºblica
+  // Interface pública
   _isMobile() {
     try { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.userAgent)); } catch(e){ return false; }
   },
   async start() {
     if (this.isRecording) {
-      // Se jÃ¡ estÃ¡ finalizando (parada do usuÃ¡rio em curso), conclui agora sem perder o texto
+      // Se já está finalizando (parada do usuário em curso), conclui agora sem perder o texto
       if (this._finalizing || (this.stoppedByUser && !this.hasProcessed)) {
         if (this._finalizeTimer) { clearTimeout(this._finalizeTimer); this._finalizeTimer = null; }
         if (!this.hasProcessed) this._finalize();
@@ -1340,16 +1340,16 @@ const SpeechService = {
       }
       return this.stop();
     }
-    // Ignora toque duplicado enquanto o microfone ainda estÃ¡ iniciando
+    // Ignora toque duplicado enquanto o microfone ainda está iniciando
     if (this._starting) return;
     if (this._finalizeTimer) { clearTimeout(this._finalizeTimer); this._finalizeTimer = null; }
     this._finalizing = false;
-    // Checa o STT do servidor em background (nÃ£o bloqueia o ditado; evita duplo toque/atraso no mobile)
+    // Checa o STT do servidor em background (não bloqueia o ditado; evita duplo toque/atraso no mobile)
     if (!this.sttChecked) { try { this._checkStt(); } catch(e){} }
-    // Prioriza sempre o ditado nativo (Web Speech), que Ã© o fluxo que transfere os valores.
-    // A gravaÃ§Ã£o + STT do servidor fica apenas como fallback quando o navegador nÃ£o tem Web Speech.
+    // Prioriza sempre o ditado nativo (Web Speech), que é o fluxo que transfere os valores.
+    // A gravação + STT do servidor fica apenas como fallback quando o navegador não tem Web Speech.
     if (!this.isSupported) {
-      if (this.sttEnabled) return this.startMediaRecording({ reason: 'Navegador sem Web Speech; usando gravaÃ§Ã£o compatÃ­vel.' });
+      if (this.sttEnabled) return this.startMediaRecording({ reason: 'Navegador sem Web Speech; usando gravação compatível.' });
       return this.triggerFallback('Navegador sem suporte ao ditado por voz.');
     }
     this._isRestart = false;
@@ -1373,7 +1373,7 @@ const SpeechService = {
         r.onstart = old.onstart; r.onend = old.onend; r.onresult = old.onresult; r.onerror = old.onerror;
         this.recognition = r;
         r.start();
-      } catch(e2) { this._starting = false; console.log('[Speech start]', e2.message); this._failCount++; if(this._failCount>=this._maxFails) return this.triggerFallback('NÃ£o foi possÃ­vel iniciar o microfone neste aparelho.'); }
+      } catch(e2) { this._starting = false; console.log('[Speech start]', e2.message); this._failCount++; if(this._failCount>=this._maxFails) return this.triggerFallback('Não foi possível iniciar o microfone neste aparelho.'); }
     }
   },
 
@@ -1388,10 +1388,10 @@ const SpeechService = {
     if (this._mediaMaxTimer) { clearTimeout(this._mediaMaxTimer); this._mediaMaxTimer = null; }
     if (this._mediaMode) { this.stopMediaRecording(); return; }
     if (this.recognition) {
-      // SeguranÃ§a: se o navegador nÃ£o disparar onend, forÃ§a a transferÃªncia do que foi ditado
+      // Segurança: se o navegador não disparar onend, força a transferência do que foi ditado
       if (this._forceFinalizeTimer) clearTimeout(this._forceFinalizeTimer);
       this._forceFinalizeTimer = setTimeout(() => {
-        if (!this.hasProcessed) { console.log('[Speech] onend nÃ£o veio (stop) â€” forÃ§ando finalizaÃ§Ã£o'); this._finalize(); }
+        if (!this.hasProcessed) { console.log('[Speech] onend não veio (stop) � forçando finalização'); this._finalize(); }
       }, 1800);
       try { this.recognition.stop(); } catch(e) { this._finalize(); }
     }
@@ -1402,7 +1402,7 @@ const SpeechService = {
     return /\b(finalizar|finaliza|finalize|encerrar|encerra|encerre|concluir|conclui)\b/i.test(text || '');
   },
 
-  // Remove o comando de encerramento do texto transcrito (para nÃ£o virar nome/valor)
+  // Remove o comando de encerramento do texto transcrito (para não virar nome/valor)
   _stripFinalizeCommand(text) {
     return String(text || '')
       .replace(/\b(finalizar|finaliza|finalize|encerrar|encerra|encerre|concluir|conclui)\b/gi, ' ')
@@ -1410,7 +1410,7 @@ const SpeechService = {
       .trim();
   },
 
-  // Comando de voz: "finalizar" â€” encerra o ditado e transfere os valores para o formulÃ¡rio
+  // Comando de voz: "finalizar" � encerra o ditado e transfere os valores para o formulário
   finalizarPorComando() {
     if (!this.isRecording && !this._finalizing) return;
     this.finalText = this._stripFinalizeCommand(this.finalText);
@@ -1423,9 +1423,9 @@ const SpeechService = {
         if (!fl) {
           this.finalText = t;
         } else if (fl.includes(tl)) {
-          // interim jÃ¡ estÃ¡ contido no final â€” nÃ£o duplica
+          // interim já está contido no final � não duplica
         } else if (tl.includes(fl)) {
-          // interim Ã© mais completo (acumulativo no mobile)
+          // interim é mais completo (acumulativo no mobile)
           this.finalText = t;
         } else {
           this.finalText = f + ' ' + t;
@@ -1439,17 +1439,17 @@ const SpeechService = {
     this.stoppedByUser = true;
     if ($('btnVoice')) $('btnVoice').classList.remove('recording');
     if ($('voiceText')) $('voiceText').textContent = 'Finalizando...';
-    showToast('Comando "finalizar" reconhecido â€” transferindo os valores.', 'success');
+    showToast('Comando "finalizar" reconhecido � transferindo os valores.', 'success');
     if (this._mediaMode) { this.stopMediaRecording(); return; }
-    // SeguranÃ§a: se o navegador nÃ£o disparar onend, forÃ§a a transferÃªncia
+    // Segurança: se o navegador não disparar onend, força a transferência
     if (this._forceFinalizeTimer) clearTimeout(this._forceFinalizeTimer);
     this._forceFinalizeTimer = setTimeout(() => {
-      if (!this.hasProcessed) { console.log('[Speech] onend nÃ£o veio â€” forÃ§ando finalizaÃ§Ã£o'); this._finalize(); }
+      if (!this.hasProcessed) { console.log('[Speech] onend não veio � forçando finalização'); this._finalize(); }
     }, 1500);
     try { this.recognition.stop(); } catch (e) { this._finalize(); }
   },
 
-  // Comando de voz: "corrigir" â€” zera dados e reinicia gravaÃ§Ã£o
+  // Comando de voz: "corrigir" � zera dados e reinicia gravação
   corrigir() {
     this.clearSilenceTimer();
     this.clearMaxTimer();
@@ -1464,7 +1464,7 @@ const SpeechService = {
     this.interimText = '';
     this.hasProcessed = false;
 
-    // Zera formulÃ¡rio e dados
+    // Zera formulário e dados
     $('inputPersonName').value = '';
     $('inputType').value = '';
     $('inputValue').value = '';
@@ -1475,10 +1475,10 @@ const SpeechService = {
 
     // Feedback visual
     $('btnVoice').classList.remove('recording');
-    $('voiceText').textContent = 'Toque e fale â€” ao terminar, diga "finalizar"';
+    $('voiceText').textContent = 'Toque e fale � ao terminar, diga "finalizar"';
     showToast('Dados zerados. Fale novamente.', 'success');
 
-    // Reinicia gravaÃ§Ã£o automaticamente apÃ³s 1 segundo
+    // Reinicia gravação automaticamente após 1 segundo
     setTimeout(() => {
       if (!this.isRecording) {
         this.stoppedByUser = false;
@@ -1487,10 +1487,10 @@ const SpeechService = {
     }, 1000);
   },
 
-  // Processamento do transcript â€” AQUI entra a IA no V3
+  // Processamento do transcript � AQUI entra a IA no V3
   async processTranscript(text) {
     try {
-      // Remove o comando "finalizar" (pode vir da transcriÃ§Ã£o por gravaÃ§Ã£o/STT)
+      // Remove o comando "finalizar" (pode vir da transcrição por gravação/STT)
       const raw = this._stripFinalizeCommand(text);
       console.log('[processTranscript] Texto recebido:', JSON.stringify(raw));
       window.__lastVoiceTranscript = raw;
@@ -1507,15 +1507,15 @@ const SpeechService = {
       navigate('screenVoiceConfirm');
       renderVoiceConfirm(parsed);
       if (!parsed.value && !parsed.name && !parsed.type) {
-        showToast('Texto capturado, mas nÃ£o foi possÃ­vel identificar os campos. Confira o texto transcrito e preencha.', 'warning');
+        showToast('Texto capturado, mas não foi possível identificar os campos. Confira o texto transcrito e preencha.', 'warning');
       }
     } catch (e) {
       console.log('[processTranscript err]', e);
-      showToast('NÃ£o foi possÃ­vel transferir o ditado. Use a Entrada Manual.', 'error');
+      showToast('Não foi possível transferir o ditado. Use a Entrada Manual.', 'error');
     }
   },
 
-  // Parser baseado em regras (substituÃ­vel por IA)
+  // Parser baseado em regras (substituível por IA)
   parseWithRules(text) {
     const lower = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     let name = '', type = '', value = 0, confidence = 0;
@@ -1538,7 +1538,7 @@ const SpeechService = {
     // Normaliza: remove "R$", "$", "reais", "real", "BRL", "USD"
     let clean = text.replace(/\bBRL\b/gi, '').replace(/\bUSD\b/gi, '').replace(/[rR]?\$\s*/g, '').replace(/\b(reais?|real)\b/gi, '').replace(/\s+/g, ' ').trim();
 
-    // 1. "57 e 50" â†’ 57.50 (reais e centavos em dÃ­gitos)
+    // 1. "57 e 50" �  57.50 (reais e centavos em dígitos)
     let m = clean.match(/(\d+)\s*e\s*(\d{1,2})(?!\d)/);
     if (m) {
       const r = parseInt(m[1]), c = parseInt(m[2]);
@@ -1549,7 +1549,7 @@ const SpeechService = {
       }
     }
 
-    // 2. "1.500,50" â†’ 1500.50 (milhar + decimal brasileiro)
+    // 2. "1.500,50" �  1500.50 (milhar + decimal brasileiro)
     m = clean.match(/(\d{1,3}(?:\.\d{3})+,\d{1,2})/);
     if (m) {
       const result = parseFloat(m[1].replace(/\./g, '').replace(',', '.'));
@@ -1557,15 +1557,15 @@ const SpeechService = {
       return result;
     }
 
-    // 3. "1500,50" â†’ 1500.50 (vÃ­rgula decimal)
+    // 3. "1500,50" �  1500.50 (vírgula decimal)
     m = clean.match(/(\d+),(\d{1,2})(?!\d)/);
     if (m) {
       const result = parseFloat(m[1] + '.' + m[2]);
-      console.log('[extractValue] Result (vÃ­rgula):', result);
+      console.log('[extractValue] Result (vírgula):', result);
       return result;
     }
 
-    // 4. "1.500" â†’ 1500 (ponto de milhar brasileiro)
+    // 4. "1.500" �  1500 (ponto de milhar brasileiro)
     m = clean.match(/(\d{1,3}(?:\.\d{3})+)(?!\d)/);
     if (m) {
       const result = parseFloat(m[1].replace(/\./g, ''));
@@ -1573,7 +1573,7 @@ const SpeechService = {
       return result;
     }
 
-    // 5. "1500.50" â†’ 1500.50 (ponto decimal inglÃªs)
+    // 5. "1500.50" �  1500.50 (ponto decimal inglês)
     m = clean.match(/(\d+)\.(\d{1,2})(?!\d)/);
     if (m) {
       const result = parseFloat(m[1] + '.' + m[2]);
@@ -1581,23 +1581,23 @@ const SpeechService = {
       return result;
     }
 
-    // 5.5 "20 55 centavos" â†’ 20.55 (dois nÃºmeros, segundo = centavos)
+    // 5.5 "20 55 centavos" �  20.55 (dois números, segundo = centavos)
     m = clean.match(/(\d+)\s+(\d{1,2})\s*centavos?/);
     if (m) {
       const result = parseInt(m[1]) + parseInt(m[2]) / 100;
-      console.log('[extractValue] Result (dois nÃºmeros + centavos):', result);
+      console.log('[extractValue] Result (dois números + centavos):', result);
       return result;
     }
 
-    // 5.6 "20 55" â†’ 20.55 (dois nÃºmeros, segundo 1-2 dÃ­gitos = centavos implÃ­citos)
+    // 5.6 "20 55" �  20.55 (dois números, segundo 1-2 dígitos = centavos implícitos)
     m = clean.match(/(\d+)\s+(\d{1,2})(?!\d)/);
     if (m) {
       const result = parseInt(m[1]) + parseInt(m[2]) / 100;
-      console.log('[extractValue] Result (dois nÃºmeros):', result);
+      console.log('[extractValue] Result (dois números):', result);
       return result;
     }
 
-    // 6. "1000" â†’ 1000 (inteiro simples â€” pega primeiro nÃºmero)
+    // 6. "1000" �  1000 (inteiro simples � pega primeiro número)
     m = clean.match(/(\d+)/);
     if (m) {
       const result = parseFloat(m[1]);
@@ -1605,7 +1605,7 @@ const SpeechService = {
       return result;
     }
 
-    // 7. NÃºmeros por extenso (portuguÃªs BR)
+    // 7. Números por extenso (português BR)
     const units = { 'um':1,'uma':1,'dois':2,'duas':2,'tres':3,'quatro':4,'cinco':5,'seis':6,'sete':7,'oito':8,'nove':9,'dez':10,'onze':11,'doze':12,'treze':13,'catorze':14,'quinze':15,'dezesseis':16,'dezessete':17,'dezoito':18,'dezenove':19 };
     const tens = { 'vinte':20,'trinta':30,'quarenta':40,'cinquenta':50,'sessenta':60,'setenta':70,'oitenta':80,'noventa':90 };
     const hundreds = { 'cem':100,'cento':100,'duzentos':200,'trezentos':300,'quatrocentos':400,'quinhentos':500,'seiscentos':600,'setecentos':700,'oitocentos':800,'novecentos':900 };
@@ -1613,7 +1613,7 @@ const SpeechService = {
 
     let wordText = clean.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-    // Extrai centavos explÃ­citos: "X centavos"
+    // Extrai centavos explícitos: "X centavos"
     let cents = 0;
     const centsMatch = wordText.match(/(\w+)\s*centavos?/);
     if (centsMatch) {
@@ -1625,7 +1625,7 @@ const SpeechService = {
       wordText = wordText.replace(centsMatch[0], '');
     }
 
-    // "mil" â†’ 1000+
+    // "mil" �  1000+
     let total = 0;
     if (wordText.includes('mil')) {
       const parts = wordText.split('mil');
@@ -1653,7 +1653,7 @@ const SpeechService = {
     }
 
     if (total === 0 && cents === 0) {
-      console.log('[extractValue] Result: 0 (sem correspondÃªncia)');
+      console.log('[extractValue] Result: 0 (sem correspondência)');
       return 0;
     }
     const result = total + cents / 100;
@@ -1663,12 +1663,12 @@ const SpeechService = {
 
   extractType(text) {
     const patterns = [
-      { k: 'dizimo', v: 'DÃ­zimo' },
-      { k: 'oferta missionaria', v: 'Oferta MissionÃ¡ria' },
-      { k: 'oferta missoes', v: 'Oferta MissionÃ¡ria' },
-      { k: 'missoes', v: 'Oferta MissionÃ¡ria' },
-      { k: 'oferta de construcao', v: 'Oferta de ConstruÃ§Ã£o' },
-      { k: 'construcao', v: 'Oferta de ConstruÃ§Ã£o' },
+      { k: 'dizimo', v: 'Dízimo' },
+      { k: 'oferta missionaria', v: 'Oferta Missionária' },
+      { k: 'oferta missoes', v: 'Oferta Missionária' },
+      { k: 'missoes', v: 'Oferta Missionária' },
+      { k: 'oferta de construcao', v: 'Oferta de Construção' },
+      { k: 'construcao', v: 'Oferta de Construção' },
       { k: 'oferta', v: 'Oferta' },
       { k: 'outros', v: 'Outros' },
       { k: 'outro', v: 'Outros' },
@@ -1678,22 +1678,22 @@ const SpeechService = {
   },
 
   extractName(original, lower, detectedType) {
-    // 1. Corta no primeiro ponto final â€” nome termina ali
+    // 1. Corta no primeiro ponto final � nome termina ali
     const beforePeriod = lower.split(/[.!?]/)[0];
 
-    // 2. Remove nÃºmeros, moedas e palavras-chave (tipo/valor)
+    // 2. Remove números, moedas e palavras-chave (tipo/valor)
     let clean = beforePeriod
       .replace(/\bBRL\b/gi, '')
       .replace(/[rR]?\$\s*/g, '')
       .replace(/\b\d+(?:[.,]\d{3})*(?:[.,]\d{2})?\b/g, '')
       .replace(/\b(dizimo|oferta|missionaria|missoes|construcao|reais?|real|outros?|centavos?|centesimos?|BRL|USD|EUR)\b/gi, '')
-      // NÃºmeros por extenso e forma de pagamento nÃ£o fazem parte do nome
+      // Números por extenso e forma de pagamento não fazem parte do nome
       .replace(/\b(um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|catorze|quatorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|cento|duzentos|trezentos|quatrocentos|quinhentos|seiscentos|setecentos|oitocentos|novecentos|mil|milhao|milhoes|bilhao|bilhoes|dinheiro|especie|pix|cartao|credito|debito|transferencia|boleto|cheque|valor|irmao|irma|senhor|senhora)\b/gi, '')
       .replace(/[,\.]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
 
-    // 3. Mapeia para palavras originais (mantendo capitalizaÃ§Ã£o do original)
+    // 3. Mapeia para palavras originais (mantendo capitalização do original)
     const cleanWords = clean.split(' ').filter(w => w.length > 1);
     const originalWords = original.split(/[\s,\.]+/).filter(w => w.length > 1);
 
@@ -1728,13 +1728,13 @@ const SpeechService = {
     });
   },
 
-  // --- V3: ImplementaÃ§Ã£o com IA (exemplo de assinatura) ---
+  // --- V3: Implementação com IA (exemplo de assinatura) ---
   /*
   async parseWithAI(text) {
     const response = await fetch('/api/voice/parse', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, context: { types: ['DÃ­zimo','Oferta','Oferta MissionÃ¡ria','Oferta de ConstruÃ§Ã£o'] } })
+      body: JSON.stringify({ text, context: { types: ['Dízimo','Oferta','Oferta Missionária','Oferta de Construção'] } })
     });
     return response.json(); // { name, type, value, confidence }
   }
@@ -1748,20 +1748,20 @@ function initSpeech() {
 
 // ============ VOICE CONFIRMATION ============
 function renderVoiceConfirm(parsed) {
-  // Preenche campos editÃ¡veis
+  // Preenche campos editáveis
   $('vcName').value = parsed.name || '';
   $('vcType').value = parsed.type || '';
   $('vcValue').value = parsed.value ? parsed.value.toFixed(2) : '';
   $('vcPayment').value = (parsed.payment && PAYMENT_LABELS_IN[parsed.payment]) ? parsed.payment : 'dinheiro';
 
-  // Contexto (setor, congregaÃ§Ã£o, data) â€” somente leitura
+  // Contexto (setor, congregação, data) � somente leitura
   const dateStr = fmtDate();
   const timeStr = fmtTime();
-  const sectorStr = selectedSector ? `${String(selectedSector.id).padStart(2,'0')} â€” ${selectedSector.name}` : 'NÃ£o selecionado';
-  const congStr = selectedCongregation ? `${selectedCongregation.code} â€” ${selectedCongregation.name}` : 'NÃ£o selecionada';
-  $('vcContext').textContent = `${sectorStr} â€¢ ${congStr} â€¢ ${dateStr} ${timeStr}`;
+  const sectorStr = selectedSector ? `${String(selectedSector.id).padStart(2,'0')} � ${selectedSector.name}` : 'Não selecionado';
+  const congStr = selectedCongregation ? `${selectedCongregation.code} � ${selectedCongregation.name}` : 'Não selecionada';
+  $('vcContext').textContent = `${sectorStr} ⬢ ${congStr} ⬢ ${dateStr} ${timeStr}`;
 
-  // Texto transcrito (diagnÃ³stico) â€” ajuda quando o preenchimento vier vazio/zerado
+  // Texto transcrito (diagnóstico) � ajuda quando o preenchimento vier vazio/zerado
   const raw = (parsed && (parsed.rawText || parsed.transcript || parsed.text)) ? String(parsed.rawText || parsed.transcript || parsed.text).trim() : '';
   const rawWrap = $('vcRawWrap');
   const rawEl = $('vcRawText');
@@ -1797,30 +1797,30 @@ function cancelVoiceConfirm() {
 }
 
 async function confirmVoiceData() {
-  // LÃª dos campos editÃ¡veis (usuÃ¡rio pode ter corrigido)
+  // Lê dos campos editáveis (usuário pode ter corrigido)
   const name = $('vcName').value.trim();
   const type = $('vcType').value;
   const value = parseFloat($('vcValue').value);
   const payment = $('vcPayment').value || 'dinheiro';
 
-  // ValidaÃ§Ãµes
+  // Validações
   if (!name) return showToast('Preencha o nome.', 'error');
   if (!type) return showToast('Selecione o tipo.', 'error');
-  if (!value || value <= 0) return showToast('Informe um valor vÃ¡lido.', 'error');
+  if (!value || value <= 0) return showToast('Informe um valor válido.', 'error');
 
   let proofPending = false;
   if ((payment === 'pix' || payment === 'cartao')) {
     const inp = $('vcReceiptProof');
     const file = inp?.files?.[0];
     proofPending = !!$('vcReceiptProofPending')?.checked;
-    if (!file && !currentReceiptProof && !proofPending) return showToast('Anexe a foto do comprovante para PIX/cartÃ£o, ou marque para anexar depois.', 'error');
+    if (!file && !currentReceiptProof && !proofPending) return showToast('Anexe a foto do comprovante para PIX/cartão, ou marque para anexar depois.', 'error');
     try { if (file) await captureReceiptProofFromInput('vcReceiptProof'); } catch (e) { return showToast(e.message || 'Falha ao ler comprovante', 'error'); }
     if (proofPending && !file && !$('vcReceiptProof')?.files?.[0]) currentReceiptProof = null;
   } else {
     currentReceiptProof = null;
   }
 
-  // Salva e vai para identificaÃ§Ã£o de pessoa
+  // Salva e vai para identificação de pessoa
   currentReceipt = { person: null, name, type, value, payment, comprovante: currentReceiptProof, proofPending };
   window.voiceParsedData = null;
   navigate('screenPerson');
@@ -1886,7 +1886,7 @@ async function loadPublicSectors() {
     list = (out.sectors || []).map(mapSector);
   } catch (e) { list = sectorsData || []; }
   const selSec = $('regSector');
-  selSec.innerHTML = '<option value="">â€”</option>' + list.map(s => `<option value="${s.id}">${String(s.id).padStart(2,'0')} â€” ${s.name}</option>`).join('');
+  selSec.innerHTML = '<option value="">�</option>' + list.map(s => `<option value="${s.id}">${String(s.id).padStart(2,'0')} � ${s.name}</option>`).join('');
   selSec.onchange = () => fillRegisterCongregations(list);
   fillRegisterCongregations(list);
 }
@@ -1896,7 +1896,7 @@ function fillRegisterCongregations(list) {
   const sec = (list || []).find(s => s.id === secId);
   const selCong = $('regCongregation');
   const congs = sec ? (sec.congregations || []) : [];
-  selCong.innerHTML = '<option value="">â€”</option>' + congs.map(c => `<option value="${c.id}">${c.code} â€” ${c.name}</option>`).join('');
+  selCong.innerHTML = '<option value="">�</option>' + congs.map(c => `<option value="${c.id}">${c.code} � ${c.name}</option>`).join('');
 }
 
 function registerFieldError(errs) {
@@ -1918,11 +1918,11 @@ async function submitMemberRegister() {
 
   const errs = [];
   if (name.length < 5 || !name.includes(' ')) errs.push('Informe o nome completo (nome e sobrenome).');
-  if (cpf.length !== 11 || !validCpf(cpf)) errs.push('CPF invÃ¡lido.');
-  if (phone.length < 10 || phone.length > 11) errs.push('Celular/WhatsApp invÃ¡lido (DDD + nÃºmero).');
-  if (cep.length !== 8) errs.push('CEP invÃ¡lido (8 dÃ­gitos).');
-  if (!addressNumber) errs.push('Informe o nÃºmero da residÃªncia.');
-  if (!email || !email.includes('@')) errs.push('Informe um e-mail vÃ¡lido.');
+  if (cpf.length !== 11 || !validCpf(cpf)) errs.push('CPF inválido.');
+  if (phone.length < 10 || phone.length > 11) errs.push('Celular/WhatsApp inválido (DDD + número).');
+  if (cep.length !== 8) errs.push('CEP inválido (8 dígitos).');
+  if (!addressNumber) errs.push('Informe o número da residência.');
+  if (!email || !email.includes('@')) errs.push('Informe um e-mail válido.');
   if (password.length < 6) errs.push('A senha deve ter ao menos 6 caracteres.');
   if (errs.length) return registerFieldError(errs);
   $('registerError').style.display = 'none';
@@ -1941,7 +1941,7 @@ async function submitMemberRegister() {
   $('registerCard').style.display = 'none';
   $('registerVerifyCard').style.display = 'block';
   if (out.verificationCode) {
-    showToast('CÃ³digo de verificaÃ§Ã£o: ' + out.verificationCode, 'success');
+    showToast('Código de verificação: ' + out.verificationCode, 'success');
   } else {
     showToast('Cadastro criado! Confirme seu celular.', 'success');
   }
@@ -1950,7 +1950,7 @@ async function submitMemberRegister() {
 async function submitPhoneVerify() {
   const code = onlyDigits($('regVerifyCode').value);
   if (code.length !== 6) {
-    $('registerVerifyError').innerHTML = 'Informe o cÃ³digo de 6 dÃ­gitos.';
+    $('registerVerifyError').innerHTML = 'Informe o código de 6 dígitos.';
     $('registerVerifyError').style.display = 'block';
     return;
   }
@@ -1958,7 +1958,7 @@ async function submitPhoneVerify() {
     const out = await Api.post('/api/auth/verify-phone', { code });
     if (out && out.user) { Storage.setUser(out.user); pendingRegisterUser = null; }
   } catch (e) {
-    $('registerVerifyError').innerHTML = e && e.message ? e.message : 'CÃ³digo incorreto';
+    $('registerVerifyError').innerHTML = e && e.message ? e.message : 'Código incorreto';
     $('registerVerifyError').style.display = 'block';
     return;
   }
@@ -1967,7 +1967,7 @@ async function submitPhoneVerify() {
 }
 
 async function finishRegisterLater() {
-  showToast('VocÃª pode confirmar o celular depois no seu painel.', 'warning');
+  showToast('Você pode confirmar o celular depois no seu painel.', 'warning');
   await afterLogin(pendingRegisterUser || Storage.getUser());
 }
 
@@ -1976,9 +1976,9 @@ function renderReceiptContext() {
   const sec = selectedSector;
   const cong = selectedCongregation;
   if (sec && cong) {
-    $('receiptContext').textContent = `${String(sec.id).padStart(2,'0')} â€” ${sec.name} â€¢ ${cong.code} â€” ${cong.name}`;
+    $('receiptContext').textContent = `${String(sec.id).padStart(2,'0')} � ${sec.name} ⬢ ${cong.code} � ${cong.name}`;
   }
-  // Coletor e congregaÃ§Ã£o nÃ£o escolhem outra instÃ¢ncia: o vÃ­nculo Ã© fixo.
+  // Coletor e congregação não escolhem outra instância: o vínculo é fixo.
   const fixed = ['coletor', 'tesoureiro_congregacao'].includes(currentUser?.role);
   if ($('lockBadge')) $('lockBadge').style.display = fixed ? 'inline-block' : 'none';
 
@@ -1994,7 +1994,7 @@ function renderCongregationScreen() {
   const sectorLocked = role === 'tesoureiro_setor';
 
   if (fullyLocked) {
-    // Totalmente travado: setor + congregaÃ§Ã£o do prÃ³prio usuÃ¡rio
+    // Totalmente travado: setor + congregação do próprio usuário
     $('cardLocked').style.display = 'block';
     $('cardSectorSelect').style.display = 'none';
     $('cardCongregations').style.display = 'none';
@@ -2002,16 +2002,16 @@ function renderCongregationScreen() {
     const sec = sectorsData.find(s => s.id === currentUser.sectorId);
     const cong = sec?.congregations.find(c => c.id === currentUser.congregationId);
     $('lockedInfo').textContent = sec && cong
-      ? `${String(sec.id).padStart(2,'0')} â€” ${sec.name} â€¢ ${cong.code} â€” ${cong.name}`
-      : 'Setor/congregaÃ§Ã£o nÃ£o configurado';
+      ? `${String(sec.id).padStart(2,'0')} � ${sec.name} ⬢ ${cong.code} � ${cong.name}`
+      : 'Setor/congregação não configurado';
   } else if (sectorLocked) {
-    // Setor travado, escolhe congregaÃ§Ã£o do prÃ³prio setor
+    // Setor travado, escolhe congregação do próprio setor
     $('cardLocked').style.display = 'block';
     $('cardSectorSelect').style.display = 'none';
     $('cardCongregations').style.display = 'block';
     $('congregationActions').style.display = 'flex';
     const sec = sectorsData.find(s => s.id === currentUser.sectorId);
-    $('lockedInfo').textContent = sec ? `Setor ${String(sec.id).padStart(2,'0')} â€” ${sec.name} (fixo)` : 'Setor nÃ£o configurado';
+    $('lockedInfo').textContent = sec ? `Setor ${String(sec.id).padStart(2,'0')} � ${sec.name} (fixo)` : 'Setor não configurado';
     if (sec) {
       selectedSector = sec;
       renderCongregations();
@@ -2077,7 +2077,7 @@ function selectCongregation(id) {
 
 $('btnConfirmCongregation').onclick = () => {
   if (!selectedCongregation) return;
-  showToast(`Setor ${selectedSector.id} â€¢ CongregaÃ§Ã£o ${selectedCongregation.code} selecionados`, 'success');
+  showToast(`Setor ${selectedSector.id} ⬢ Congregação ${selectedCongregation.code} selecionados`, 'success');
   navigate('screenNewReceipt');
 };
 
@@ -2146,7 +2146,7 @@ function readReceiptProofFile(file) {
           ctx.drawImage(img, 0, 0, w, h);
           let dataUrl = canvas.toDataURL('image/jpeg', 0.82);
           if (dataUrl.length > maxBytes * 1.37) dataUrl = canvas.toDataURL('image/jpeg', 0.68);
-          if (dataUrl.length > maxBytes * 1.37) return reject(new Error('Imagem do comprovante ficou grande demais (mÃ¡x. 2MB). Tente outra foto.'));
+          if (dataUrl.length > maxBytes * 1.37) return reject(new Error('Imagem do comprovante ficou grande demais (máx. 2MB). Tente outra foto.'));
           resolve({ name: file.name || 'comprovante.jpg', type: 'image/jpeg', size: Math.round(dataUrl.length * 0.75), data: dataUrl });
         } catch (err) { reject(err); }
       };
@@ -2177,7 +2177,7 @@ function hideManualForm() {
   $('cardManualForm').style.display = 'none';
   $('btnVoice').style.display = 'flex';
   $('btnManualEntry').style.display = 'flex';
-  // Limpa formulÃ¡rio
+  // Limpa formulário
   $('inputPersonName').value = '';
   $('inputType').value = '';
   $('inputValue').value = '';
@@ -2201,7 +2201,7 @@ $('btnNextPerson').onclick = async () => {
     const inp = $('inputReceiptProof');
     const file = inp?.files?.[0];
     proofPending = !!$('inputReceiptProofPending')?.checked;
-    if (!file && !currentReceiptProof && !proofPending) return showToast('Anexe a foto do comprovante para PIX/cartÃ£o, ou marque para anexar depois.', 'error');
+    if (!file && !currentReceiptProof && !proofPending) return showToast('Anexe a foto do comprovante para PIX/cartão, ou marque para anexar depois.', 'error');
     try {
       if (file) await captureReceiptProofFromInput('inputReceiptProof');
     } catch (e) { return showToast(e.message || 'Falha ao ler comprovante', 'error'); }
@@ -2243,7 +2243,7 @@ function searchPerson(query) {
         <div class="search-result-avatar">${p.name[0]}</div>
         <div class="search-result-info">
           <div class="search-result-name">${p.name}</div>
-          <div class="search-result-meta">${p.type} â€¢ ${p.phone || 'sem telefone'}${p.memberCode ? ' â€¢ ' + p.memberCode : ''}</div>
+          <div class="search-result-meta">${p.type} ⬢ ${p.phone || 'sem telefone'}${p.memberCode ? ' ⬢ ' + p.memberCode : ''}</div>
         </div>
       </div>
     `).join('');
@@ -2263,7 +2263,7 @@ function selectPerson(id) {
   currentReceipt.person = person;
   $('selectedAvatar').textContent = person.name[0];
   $('selectedName').textContent = person.name;
-  $('selectedMeta').textContent = `${person.type} â€¢ ${person.phone || 'sem telefone'}${person.memberCode ? ' â€¢ ' + person.memberCode : ''}`;
+  $('selectedMeta').textContent = `${person.type} ⬢ ${person.phone || 'sem telefone'}${person.memberCode ? ' ⬢ ' + person.memberCode : ''}`;
   $('searchResults').innerHTML = '';
   $('noResult').style.display = 'none';
   $('cardSelectedPerson').style.display = 'block';
@@ -2295,7 +2295,7 @@ function createNewPerson() {
   try { registerPendingRegistrationAlert(newPerson); } catch (e) { /* ignore */ }
   showToast('Cadastro criado com dados parciais', 'success');
 
-  // Sincroniza com o servidor em background (fica visÃ­vel na tela Membros & Contatos).
+  // Sincroniza com o servidor em background (fica visível na tela Membros & Contatos).
   if (HAS_FETCH_MODE() && isOnline()) {
     (async () => {
       try {
@@ -2319,7 +2319,7 @@ function createNewPerson() {
         };
         membersExtra = membersExtra.filter(p => p.memberCode !== person.memberCode);
         membersExtra.push(person);
-        // Substitui o cadastro local pelo servidor (mesmo cÃ³digo)
+        // Substitui o cadastro local pelo servidor (mesmo código)
         try {
           const locals = Storage.getLocalPeople().filter(p => p.memberCode !== person.memberCode);
           Storage.saveLocalPeople(locals.concat({ ...person, pendingRegistration: true }));
@@ -2329,7 +2329,7 @@ function createNewPerson() {
         }
         if (canManage(currentUser)) refreshMembersInBackground();
       } catch (e) {
-        // offline/erro: mantÃ©m o cadastro local
+        // offline/erro: mantém o cadastro local
       }
     })();
   }
@@ -2341,8 +2341,8 @@ function refreshMembersInBackground() {
 }
 
 // ============ QR CODE (coletor) ============
-// O leitor de QR (cÃ¢mera) fica FECHADO por padrÃ£o. SÃ³ abre quando o usuÃ¡rio
-// toca em "Escanear QR" e sempre pode ser fechado pelo botÃ£o "Fechar cÃ¢mera".
+// O leitor de QR (câmera) fica FECHADO por padrão. Só abre quando o usuário
+// toca em "Escanear QR" e sempre pode ser fechado pelo botão "Fechar câmera".
 let qrScanner = null;
 let qrStarting = false;
 
@@ -2357,7 +2357,7 @@ function stopQRScan() {
   qrScanner = null;
   qrStarting = false;
 
-  // Esconde imediatamente (a cÃ¢mera Ã© liberada em seguida)
+  // Esconde imediatamente (a câmera é liberada em seguida)
   if (reader) reader.style.display = 'none';
   setQRCloseButtonVisible(false);
 
@@ -2380,16 +2380,16 @@ function stopQRScan() {
 
 function findByMemberCode() {
   const code = $('memberCodeInput').value.trim().toUpperCase();
-  if (!code) return showToast('Digite o cÃ³digo do membro', 'error');
+  if (!code) return showToast('Digite o código do membro', 'error');
   const person = getAllPeople().find(p => (p.memberCode || '').toUpperCase() === code);
-  if (!person) { showToast('CÃ³digo nÃ£o encontrado', 'error'); return; }
+  if (!person) { showToast('Código não encontrado', 'error'); return; }
   handleScannedPerson(person);
 }
 
 function handleScannedPerson(person) {
-  // Se a pessoa pertence a outra congregaÃ§Ã£o, ajusta o contexto
+  // Se a pessoa pertence a outra congregação, ajusta o contexto
   if (selectedCongregation && person.congregationId !== selectedCongregation.id) {
-    showToast(`Pessoa pertence a outra congregaÃ§Ã£o`, 'error');
+    showToast(`Pessoa pertence a outra congregação`, 'error');
   }
   stopQRScan();
   selectPerson(person.id);
@@ -2397,9 +2397,9 @@ function handleScannedPerson(person) {
 }
 
 function startQRScan() {
-  // JÃ¡ aberto (ou abrindo) â†’ o toque funciona como "fechar"
+  // Já aberto (ou abrindo) �  o toque funciona como "fechar"
   if (qrScanner || qrStarting) { stopQRScan(); return; }
-  if (typeof Html5Qrcode === 'undefined') { showToast('Scanner indisponÃ­vel (precisa HTTPS/localhost)', 'error'); return; }
+  if (typeof Html5Qrcode === 'undefined') { showToast('Scanner indisponível (precisa HTTPS/localhost)', 'error'); return; }
   const reader = $('qrReader');
   if (!reader) return;
   qrStarting = true;
@@ -2416,7 +2416,7 @@ function startQRScan() {
       if (person) {
         handleScannedPerson(person);
       } else {
-        showToast('QR nÃ£o corresponde a um membro', 'error');
+        showToast('QR não corresponde a um membro', 'error');
         stopQRScan();
       }
     },
@@ -2426,11 +2426,11 @@ function startQRScan() {
   }).catch(() => {
     qrStarting = false;
     stopQRScan();
-    showToast('NÃ£o foi possÃ­vel abrir a cÃ¢mera', 'error');
+    showToast('Não foi possível abrir a câmera', 'error');
   });
 }
 
-// Fecha a cÃ¢mera se a aba/app perder o foco (evita cÃ¢mera "presa" aberta)
+// Fecha a câmera se a aba/app perder o foco (evita câmera "presa" aberta)
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopQRScan();
 });
@@ -2458,7 +2458,7 @@ function renderConfirm() {
   $('confirmType').textContent = currentReceipt.type;
   $('confirmValue').textContent = fmtMoney(currentReceipt.value);
   $('confirmPayment').textContent = paymentLabel(currentReceipt.payment || 'dinheiro');
-  $('confirmCongregation').textContent = `${selectedSector.name} â€¢ ${selectedCongregation.name}`;
+  $('confirmCongregation').textContent = `${selectedSector.name} ⬢ ${selectedCongregation.name}`;
 }
 
 $('btnRegister').onclick = async () => {
@@ -2466,10 +2466,10 @@ $('btnRegister').onclick = async () => {
   const proof = currentReceipt.comprovante || currentReceiptProof || null;
   const paymentNorm = normalizeReceiptPayment(currentReceipt.payment);
   if ((paymentNorm === 'pix' || paymentNorm === 'cartao') && !(proof && proof.data)) {
-    // Permite salvar sem foto se o tesoureiro marcar pendÃªncia (serÃ¡ anexado depois)
+    // Permite salvar sem foto se o tesoureiro marcar pendência (será anexado depois)
     const pending = currentReceipt.proofPending === true;
     if (!pending) {
-      showToast('Anexe a foto do comprovante para PIX/cartÃ£o, ou marque para anexar depois.', 'error');
+      showToast('Anexe a foto do comprovante para PIX/cartão, ou marque para anexar depois.', 'error');
       return;
     }
   }
@@ -2486,7 +2486,7 @@ $('btnRegister').onclick = async () => {
   };
   await refreshWeekClosures(payload.date).catch(()=>{});
   if (isCollectionLocked()) {
-    showToast('O movimento desta semana foi fechado pela congregaÃ§Ã£o. Se jÃ¡ foi reaberto, atualize a tela e tente novamente.', 'warning');
+    showToast('O movimento desta semana foi fechado pela congregação. Se já foi reaberto, atualize a tela e tente novamente.', 'warning');
     return navigate('screenDay');
   }
   if (!assertMovementOpenForEntry(selectedSector?.id, selectedCongregation?.id, payload.date, 'recebimento')) return;
@@ -2497,7 +2497,7 @@ $('btnRegister').onclick = async () => {
       const out = await Api.post('/api/receipts', payload);
       saved = mapReceipt(out.receipt);
     } catch (e) {
-      // Falha de rede (offline inesperado) â†’ enfileira em vez de perder o recibo.
+      // Falha de rede (offline inesperado) �  enfileira em vez de perder o recibo.
       if (!e || !e.status) { queued = true; } else { return apiErrorToast(e); }
     }
   } else if (HAS_FETCH_MODE()) {
@@ -2540,7 +2540,7 @@ $('btnRegister').onclick = async () => {
   Storage.saveReceipt(saved);
   Storage.saveServiceReceipt(saved);
   serviceReceipts.push(saved);
-  showToast(queued ? 'Sem internet â€” recibo salvo no aparelho e serÃ¡ enviado depois' : 'Recebimento registrado!', queued ? 'warning' : 'success');
+  showToast(queued ? 'Sem internet � recibo salvo no aparelho e será enviado depois' : 'Recebimento registrado!', queued ? 'warning' : 'success');
   navigate('screenReceipt');
   renderReceipt(saved);
 };
@@ -2553,20 +2553,20 @@ function renderReceipt(r) {
   const canConfirm = pend && canConfirmReceipt(r);
   const canDelete = canDeleteReceipt(r);
   const statusRow = pend
-    ? `<div class="receipt-row"><span>SituaÃ§Ã£o:</span><strong style="color:var(--warning);">Aguardando confirmaÃ§Ã£o do PIX</strong></div>`
-    : `<div class="receipt-row"><span>SituaÃ§Ã£o:</span><strong style="color:var(--success);">Confirmado</strong></div>`;
+    ? `<div class="receipt-row"><span>Situação:</span><strong style="color:var(--warning);">Aguardando confirmação do PIX</strong></div>`
+    : `<div class="receipt-row"><span>Situação:</span><strong style="color:var(--success);">Confirmado</strong></div>`;
   const html = `
     <div class="receipt-header">
-      <div class="receipt-title">ASSEMBLEIA DE DEUS MISSÃ•ES</div>
-      <div class="receipt-subtitle">RECIBO DE CONTRIBUIÃ‡ÃƒO</div>
+      <div class="receipt-title">ASSEMBLEIA DE DEUS MISS�"ES</div>
+      <div class="receipt-subtitle">RECIBO DE CONTRIBUI�!ÒO</div>
     </div>
     <div class="receipt-body">
-      <div class="receipt-row"><span>Recibo nÂº</span><strong>${r.number}</strong></div>
+      <div class="receipt-row"><span>Recibo nº</span><strong>${r.number}</strong></div>
       <div class="receipt-row"><span>Recebemos de:</span><strong>${r.person.name}</strong></div>
       <div class="receipt-row"><span>Referente a:</span><strong>${r.type}</strong></div>
       <div class="receipt-row"><span>Valor:</span><strong>${fmtMoney(r.value)}</strong></div>
-      <div class="receipt-row"><span>Setor:</span><strong>${sec ? String(sec.id).padStart(2,'0') : 'â€”'}</strong></div>
-      <div class="receipt-row"><span>CongregaÃ§Ã£o:</span><strong>${cong ? cong.code : 'â€”'}</strong></div>
+      <div class="receipt-row"><span>Setor:</span><strong>${sec ? String(sec.id).padStart(2,'0') : '�'}</strong></div>
+      <div class="receipt-row"><span>Congregação:</span><strong>${cong ? cong.code : '�'}</strong></div>
       <div class="receipt-row"><span>Data:</span><strong>${fmtDate(new Date(r.date))}</strong></div>
       <div class="receipt-row"><span>Hora:</span><strong>${fmtTime(new Date(r.date))}</strong></div>
       ${statusRow}
@@ -2575,10 +2575,10 @@ function renderReceipt(r) {
       <span>Total</span><strong>${fmtMoney(r.value)}</strong>
     </div>
     ${canConfirm ? `<button class="btn btn-primary" style="width:100%; margin:12px 0 8px;" onclick="confirmReceiptPixAndReload('${r.id}')">Confirmar recebimento do PIX</button>` : ''}
-    ${canDelete ? `<button class="btn btn-outline" style="width:100%; margin:0 0 8px; color:var(--error); border-color:#f1caca;" onclick="deleteReceiptEntry('${r.id}')">Excluir lanÃ§amento</button>` : ''}
+    ${canDelete ? `<button class="btn btn-outline" style="width:100%; margin:0 0 8px; color:var(--error); border-color:#f1caca;" onclick="deleteReceiptEntry('${r.id}')">Excluir lançamento</button>` : ''}
     <div class="receipt-footer">
-      Agradecemos sua contribuiÃ§Ã£o.<br>
-      Este recibo poderÃ¡ ser consultado posteriormente.
+      Agradecemos sua contribuição.<br>
+      Este recibo poderá ser consultado posteriormente.
     </div>
   `;
   $('receiptContent').innerHTML = html;
@@ -2587,7 +2587,7 @@ function renderReceipt(r) {
   if (btn) btn.style.display = thankPhoneFor(r) ? 'block' : 'none';
 }
 
-// Telefone do contribuinte para a mensagem de agradecimento (por cÃ³digo/CPF/telefone no recibo)
+// Telefone do contribuinte para a mensagem de agradecimento (por código/CPF/telefone no recibo)
 function thankPhoneFor(r) {
   if (!r || !r.person) return '';
   const people = getAllPeople();
@@ -2604,10 +2604,10 @@ function thankByWhatsApp() {
   const phone = onlyDigits(thankPhoneFor(lastReceipt));
   if (phone.length < 10) return showToast('Contribuinte sem celular cadastrado', 'warning');
   const intl = phone.length === 11 ? '55' + phone : '55' + phone;
-  const nome = String(lastReceipt.person?.name || '').split(' ')[0] || 'irmÃ£o(Ã£)';
+  const nome = String(lastReceipt.person?.name || '').split(' ')[0] || 'irmão(ã)';
   const valor = fmtMoney(lastReceipt.value);
-  const tipo = lastReceipt.type || 'contribuiÃ§Ã£o';
-  const msg = `A paz do Senhor, ${nome}! A Assembleia de Deus MissÃµes agradece de coraÃ§Ã£o pelo seu ${tipo} de ${valor}. "Cada um contribua segundo tiver proposto no coraÃ§Ã£o" (2 CorÃ­ntios 9:7). Deus te abenÃ§oe!`;
+  const tipo = lastReceipt.type || 'contribuição';
+  const msg = `A paz do Senhor, ${nome}! A Assembleia de Deus Missões agradece de coração pelo seu ${tipo} de ${valor}. "Cada um contribua segundo tiver proposto no coração" (2 Coríntios 9:7). Deus te abençoe!`;
   window.open('https://wa.me/' + intl + '?text=' + encodeURIComponent(msg), '_blank');
 }
 
@@ -2615,7 +2615,7 @@ function printReceipt() {
   window.print();
 }
 
-// ===== AGRADECIMENTOS POR WHATSAPP (fila diÃ¡ria da sede) =====
+// ===== AGRADECIMENTOS POR WHATSAPP (fila diária da sede) =====
 let thanksQueueState = { date: '', status: 'all', data: null, busy: false };
 
 function thanksLocalDate() {
@@ -2630,7 +2630,7 @@ function thanksStatusMeta(status) {
     failed: { label: 'Falhou', cls: 'failed' },
     skipped: { label: 'Dispensado', cls: 'skipped' },
   };
-  return map[status] || { label: status || 'â€”', cls: '' };
+  return map[status] || { label: status || '�', cls: '' };
 }
 
 function thanksVisibleItems() {
@@ -2651,8 +2651,8 @@ function renderThanksScreen() {
   hero.innerHTML = `<div class="module-hero" style="background:linear-gradient(135deg,#1B3A5C,var(--primary-light));">
     <div class="module-kicker">Tesouraria Sede</div>
     <h2>Agradecimentos por WhatsApp</h2>
-    <p>Revise os dÃ­zimos confirmados do dia e envie o agradecimento aos membros com celular cadastrado.</p>
-    <div class="module-scope">Visitantes e recebimentos sem cadastro nÃ£o entram nesta fila.</div>
+    <p>Revise os dízimos confirmados do dia e envie o agradecimento aos membros com celular cadastrado.</p>
+    <div class="module-scope">Visitantes e recebimentos sem cadastro não entram nesta fila.</div>
   </div>`;
   if ($('thanksDate')) $('thanksDate').value = thanksQueueState.date;
   if ($('thanksStatus')) $('thanksStatus').value = thanksQueueState.status;
@@ -2662,7 +2662,7 @@ function renderThanksScreen() {
 async function loadThanksQueue(prepare = false) {
   if (!HAS_FETCH_MODE()) {
     const list = $('thanksList');
-    if (list) list.innerHTML = '<div class="empty">A fila de agradecimentos exige conexÃ£o com o servidor.</div>';
+    if (list) list.innerHTML = '<div class="empty">A fila de agradecimentos exige conexão com o servidor.</div>';
     return;
   }
   try {
@@ -2673,7 +2673,7 @@ async function loadThanksQueue(prepare = false) {
     renderThanksList();
   } catch (e) {
     const list = $('thanksList');
-    if (list) list.innerHTML = '<div class="empty">NÃ£o foi possÃ­vel carregar a fila. Tente novamente.</div>';
+    if (list) list.innerHTML = '<div class="empty">Não foi possível carregar a fila. Tente novamente.</div>';
     apiErrorToast(e);
   }
 }
@@ -2692,8 +2692,8 @@ function renderThanksSummary(out) {
     const number = cfg.number ? String(cfg.number) : '';
     $('thanksConfig').innerHTML = cfg.configured
       ? `<span class="module-pill" style="background:var(--success); color:#fff;">API configurada</span>
-         <span class="module-note" style="display:inline; margin-left:8px;">${esc(cfg.provider || 'evolution')}${number ? ' â€¢ ' + esc(number) : ''}</span>`
-      : `<span class="module-pill" style="background:var(--error); color:#fff;">API nÃ£o configurada</span>
+         <span class="module-note" style="display:inline; margin-left:8px;">${esc(cfg.provider || 'evolution')}${number ? ' ⬢ ' + esc(number) : ''}</span>`
+      : `<span class="module-pill" style="background:var(--error); color:#fff;">API não configurada</span>
          <span class="module-note" style="display:inline; margin-left:8px;">Configure WHATSAPP_API_URL, WHATSAPP_API_KEY e WHATSAPP_INSTANCE no Render para enviar.</span>`;
   }
   const busy = thanksQueueState.busy;
@@ -2720,8 +2720,8 @@ function renderThanksList() {
       <div class="thanks-item">
         <div class="thanks-item-head">
           <div>
-            <div class="list-item-title">${esc(i.personName || 'â€”')}</div>
-            <div class="thanks-meta">${esc(i.type || 'DÃ­zimo')} â€¢ ${fmtMoney(Number(i.value || 0))} â€¢ ${esc(i.maskedPhone || i.phone || '')}${i.memberCode ? ' â€¢ ' + esc(i.memberCode) : ''}${i.attempts ? ' â€¢ ' + i.attempts + ' tentativa(s)' : ''}${i.sentAt ? ' â€¢ enviado ' + esc(fmtDate(new Date(i.sentAt)) + ' ' + fmtTime(new Date(i.sentAt))) : ''}</div>
+            <div class="list-item-title">${esc(i.personName || '�')}</div>
+            <div class="thanks-meta">${esc(i.type || 'Dízimo')} ⬢ ${fmtMoney(Number(i.value || 0))} ⬢ ${esc(i.maskedPhone || i.phone || '')}${i.memberCode ? ' ⬢ ' + esc(i.memberCode) : ''}${i.attempts ? ' ⬢ ' + i.attempts + ' tentativa(s)' : ''}${i.sentAt ? ' ⬢ enviado ' + esc(fmtDate(new Date(i.sentAt)) + ' ' + fmtTime(new Date(i.sentAt))) : ''}</div>
           </div>
           <span class="thanks-badge ${meta.cls}">${esc(meta.label)}</span>
         </div>
@@ -2742,7 +2742,7 @@ async function sendThanks(ids, force = false) {
   try {
     const out = await Api.post('/api/thanks/send', { ids, force: !!force });
     const s = out.summary || {};
-    showToast(`Enviados: ${s.sent || 0} â€¢ Falhas: ${s.failed || 0} â€¢ Ignorados: ${s.skipped || 0}`, s.failed ? 'warning' : 'success');
+    showToast(`Enviados: ${s.sent || 0} ⬢ Falhas: ${s.failed || 0} ⬢ Ignorados: ${s.skipped || 0}`, s.failed ? 'warning' : 'success');
     await loadThanksQueue();
   } catch (e) {
     apiErrorToast(e);
@@ -2754,7 +2754,7 @@ async function sendThanks(ids, force = false) {
 
 async function skipThanks(id) {
   if (!id || thanksQueueState.busy) return;
-  if (typeof confirm === 'function' && !confirm('Dispensar este agradecimento? Ele nÃ£o serÃ¡ enviado.')) return;
+  if (typeof confirm === 'function' && !confirm('Dispensar este agradecimento? Ele não será enviado.')) return;
   setThanksBusy(true);
   try {
     await Api.post('/api/thanks/skip', { ids: [id], reason: 'Dispensado pela sede' });
@@ -2769,7 +2769,7 @@ async function skipThanks(id) {
 }
 
 // CLOSE SERVICE
-// Tela inicial de cada perfil (destino do botÃ£o "InÃ­cio")
+// Tela inicial de cada perfil (destino do botão "Início")
 function getHomeScreen() {
   if (!currentUser) return 'screenLogin';
   if (currentUser.role === 'membro') return 'screenMember';
@@ -2780,26 +2780,26 @@ function goHome() {
   navigate(getHomeScreen());
 }
 
-// Inicia a coleta: se o setor/congregaÃ§Ã£o ainda nÃ£o foi escolhido, abre a seleÃ§Ã£o.
-// Depois do fechamento da semana pela congregaÃ§Ã£o, a coleta fica bloqueada.
+// Inicia a coleta: se o setor/congregação ainda não foi escolhido, abre a seleção.
+// Depois do fechamento da semana pela congregação, a coleta fica bloqueada.
 async function startCollection() {
   await refreshWeekClosures(new Date()).catch(()=>{});
   if (isCollectionLocked()) {
-    showToast('O movimento desta semana foi fechado pela congregaÃ§Ã£o. Se jÃ¡ foi reaberto, atualize e tente novamente.', 'warning');
+    showToast('O movimento desta semana foi fechado pela congregação. Se já foi reaberto, atualize e tente novamente.', 'warning');
     return navigate('screenDay');
   }
   if (!selectedSector || !selectedCongregation) return navigate('screenCongregation');
   navigate('screenNewReceipt');
 }
 
-// Fechamento da congregaÃ§Ã£o para a semana corrente (vindo do servidor).
+// Fechamento da congregação para a semana corrente (vindo do servidor).
 function currentCongregationClosure() {
   const u = currentUser;
   if (!u || !u.sectorId || !u.congregationId) return null;
   return getClosureFor('congregacao', u.sectorId, u.congregationId, new Date());
 }
 
-// Fechamento do culto registrado no aparelho para a congregaÃ§Ã£o do usuÃ¡rio.
+// Fechamento do culto registrado no aparelho para a congregação do usuário.
 function congregationServiceClosureToday() {
   const u = currentUser;
   if (!u || !u.congregationId) return null;
@@ -2809,7 +2809,7 @@ function congregationServiceClosureToday() {
   ) || null;
 }
 
-// Coleta bloqueada depois que a congregaÃ§Ã£o fecha o movimento da semana
+// Coleta bloqueada depois que a congregação fecha o movimento da semana
 // (ou registra o fechamento do culto no mesmo aparelho).
 function isCollectionLocked() {
   const u = currentUser;
@@ -2819,7 +2819,7 @@ function isCollectionLocked() {
   return !!congregationServiceClosureToday();
 }
 
-// Recebimentos de hoje no escopo do perfil (coletor vÃª os prÃ³prios).
+// Recebimentos de hoje no escopo do perfil (coletor vê os próprios).
 function todayReceipts() {
   const start = new Date(); start.setHours(0, 0, 0, 0);
   const end = new Date(); end.setHours(23, 59, 59, 999);
@@ -2834,19 +2834,19 @@ function moduleScopeLabel(u) {
   if (u.role === 'sede') return 'Todos os setores';
   const sec = sectorsData.find(s => s.id === u.sectorId);
   const cong = sec?.congregations.find(c => c.id === u.congregationId);
-  if (sec && cong) return `${sec.name} â€¢ ${cong.name}`;
+  if (sec && cong) return `${sec.name} ⬢ ${cong.name}`;
   if (sec) return sec.name;
   return '';
 }
 
-// NavegaÃ§Ã£o rÃ¡pida montada por perfil: sÃ³ aparece o que o usuÃ¡rio realmente usa.
+// Navegação rápida montada por perfil: só aparece o que o usuário realmente usa.
 function renderQuickNav() {
   const q = $('quickNav');
   if (!q) return;
   const u = currentUser;
   if (!u || u.role === 'membro') { q.style.display = 'none'; q.innerHTML = ''; return; }
 
-  const items = [{ label: 'InÃ­cio', screen: 'screenModule', id: 'qnavModule' }];
+  const items = [{ label: 'Início', screen: 'screenModule', id: 'qnavModule' }];
   if (u.role === 'coletor') {
     items.push({ label: 'Receber', screen: 'screenNewReceipt', id: 'qnavNewReceipt', handler: 'startCollection' });
     items.push({ label: 'Meu dia', screen: 'screenDay', id: 'qnavDay' });
@@ -2858,17 +2858,17 @@ function renderQuickNav() {
     items.push({ label: 'Despesas', screen: 'screenFinanceControl', id: 'qnavFinance' });
     items.push({ label: 'Cadastros', screen: 'screenAdmin', id: 'qnavAdmin' });
   } else if (u.role === 'tesoureiro_setor') {
-    items.push({ label: 'PendÃªncias', screen: 'screenWeeklyClose', id: 'qnavWeekly' });
+    items.push({ label: 'Pendências', screen: 'screenWeeklyClose', id: 'qnavWeekly' });
     items.push({ label: 'Despesas', screen: 'screenFinanceControl', id: 'qnavFinance' });
     items.push({ label: 'Painel', screen: 'screenDashboard', id: 'qnavDashboard' });
-    items.push({ label: 'CongregaÃ§Ãµes', screen: 'screenAdmin', id: 'qnavAdmin' });
+    items.push({ label: 'Congregações', screen: 'screenAdmin', id: 'qnavAdmin' });
   } else if (u.role === 'sede') {
     items.push({ label: 'Receber setores', screen: 'screenSede', id: 'qnavSede' });
     items.push({ label: 'Agradecimentos', screen: 'screenThanks', id: 'qnavThanks' });
     items.push({ label: 'Semana', screen: 'screenWeeklyClose', id: 'qnavWeekly' });
-    items.push({ label: 'FinanÃ§as', screen: 'screenFinanceControl', id: 'qnavFinance' });
+    items.push({ label: 'Finanças', screen: 'screenFinanceControl', id: 'qnavFinance' });
     items.push({ label: 'Painel', screen: 'screenDashboard', id: 'qnavDashboard' });
-    items.push({ label: 'GestÃ£o', screen: 'screenAdmin', id: 'qnavAdmin' });
+    items.push({ label: 'Gestão', screen: 'screenAdmin', id: 'qnavAdmin' });
   }
 
   q.innerHTML = items.map(it => {
@@ -2878,7 +2878,7 @@ function renderQuickNav() {
   q.style.display = 'flex';
 }
 
-// Tela inicial do mÃ³dulo: propÃ³sito + status + aÃ§Ãµes grandes e diretas.
+// Tela inicial do módulo: propósito + status + ações grandes e diretas.
 async function renderModuleHome() {
   const u = currentUser;
   const hero = $('moduleHero');
@@ -2891,7 +2891,7 @@ async function renderModuleHome() {
     <div class="module-kicker">${esc(cfg.label)}</div>
     <h2>${esc(cfg.title)}</h2>
     <p>${esc(cfg.purpose)}</p>
-    <div class="module-scope">${esc(u.name || '')}${scope ? ' â€¢ ' + esc(scope) : ''}</div>
+    <div class="module-scope">${esc(u.name || '')}${scope ? ' ⬢ ' + esc(scope) : ''}</div>
   </div>`;
 
   if ($('moduleActions')) {
@@ -2899,12 +2899,12 @@ async function renderModuleHome() {
       const click = a.handler ? `${a.handler}()` : `navigate('${a.screen}')`;
       return `
       <button type="button" class="module-action ${a.primary ? 'primary' : ''}" onclick="${click}">
-        <span class="module-action-icon">${a.icon || 'â€¢'}</span>
+        <span class="module-action-icon">${a.icon || '⬢'}</span>
         <span style="flex:1;">
           <span class="module-action-title">${esc(a.label)}</span>
           <span class="module-action-desc">${esc(a.desc)}</span>
         </span>
-        <span class="module-arrow">â€º</span>
+        <span class="module-arrow">⬺</span>
       </button>`;
     }).join('');
   }
@@ -2932,13 +2932,13 @@ async function renderModuleStatus(u) {
       </div>
       <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;">
         <div class="module-kpi"><div class="module-kpi-label">Recebido hoje</div><div class="module-kpi-value">${fmtMoney(total)}</div></div>
-        <div class="module-kpi"><div class="module-kpi-label">LanÃ§amentos</div><div class="module-kpi-value">${list.length}</div></div>
+        <div class="module-kpi"><div class="module-kpi-label">Lançamentos</div><div class="module-kpi-value">${list.length}</div></div>
       </div>
       <div class="module-note">${locked
         ? (currentCongregationClosure()
-          ? 'A congregaÃ§Ã£o jÃ¡ fechou o movimento da semana. VocÃª ainda pode consultar o movimento do dia.'
-          : 'O culto de hoje foi fechado. VocÃª ainda pode consultar o movimento; o fechamento da semana continua no Meu mÃ³dulo.')
-        : 'A coleta estÃ¡ liberada. Registre cada dÃ­zimo ou oferta e acompanhe o movimento do dia.'}</div>`;
+          ? 'A congregação já fechou o movimento da semana. Você ainda pode consultar o movimento do dia.'
+          : 'O culto de hoje foi fechado. Você ainda pode consultar o movimento; o fechamento da semana continua no Meu módulo.')
+        : 'A coleta está liberada. Registre cada dízimo ou oferta e acompanhe o movimento do dia.'}</div>`;
 
     if (u.role === 'tesoureiro_congregacao') {
       const sums = weekSumsFor(scopeCong(u.sectorId, u.congregationId), new Date());
@@ -2950,7 +2950,7 @@ async function renderModuleStatus(u) {
         <div class="module-kpi"><div class="module-kpi-label">Despesas pendentes</div><div class="module-kpi-value" style="color:${pend.length ? 'var(--warning)' : 'var(--success)'};">${pend.length}</div></div>
       </div>`;
       if (pend.length) {
-        html += `<div class="module-note" style="color:var(--warning);">${pend.length} despesa(s) aguardando aprovaÃ§Ã£o do setor. O fechamento da semana fica bloqueado atÃ© a aprovaÃ§Ã£o.</div>`;
+        html += `<div class="module-note" style="color:var(--warning);">${pend.length} despesa(s) aguardando aprovação do setor. O fechamento da semana fica bloqueado até a aprovação.</div>`;
       }
     }
     html += '</div>';
@@ -2961,14 +2961,14 @@ async function renderModuleStatus(u) {
       html += `<div class="card" style="margin-top:12px; border:1px solid ${pendingPix.length ? '#F0D48A' : 'var(--border,#e5e7eb)'}; ${pendingPix.length ? 'background:#FFFCF0;' : ''}">
         <div class="card-title-row" style="align-items:flex-start; gap:10px;">
           <div>
-            <h3 class="card-title" style="margin-bottom:4px;">ConfirmaÃ§Ã£o de PIX (dÃ­zimos/ofertas)</h3>
-            <div style="font-size:12px; color:var(--text-muted); line-height:1.45;">Quando o membro registra um dÃ­zimo/oferta por PIX, ele fica <strong>pendente</strong> atÃ© a tesouraria confirmar. Confirme <strong>somente apÃ³s o valor cair na conta corrente da igreja</strong>.</div>
+            <h3 class="card-title" style="margin-bottom:4px;">Confirmação de PIX (dízimos/ofertas)</h3>
+            <div style="font-size:12px; color:var(--text-muted); line-height:1.45;">Quando o membro registra um dízimo/oferta por PIX, ele fica <strong>pendente</strong> até a tesouraria confirmar. Confirme <strong>somente após o valor cair na conta corrente da igreja</strong>.</div>
           </div>
           <span class="module-pill" style="background:${pendingPix.length ? '#FFF3CD' : '#E8F5E9'}; color:${pendingPix.length ? '#8a6d00' : 'var(--success)'}; border:1px solid ${pendingPix.length ? '#F0D48A' : '#C8E6C9'};">${pendingPix.length ? (pendingPix.length + ' pendente' + (pendingPix.length===1?'':'s')) : 'Tudo confirmado'}</span>
         </div>
         ${pendingPix.length ? `
           <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px;">
-            <div class="module-kpi"><div class="module-kpi-label">Aguardando confirmaÃ§Ã£o</div><div class="module-kpi-value" style="color:var(--warning);">${pendingPix.length}</div></div>
+            <div class="module-kpi"><div class="module-kpi-label">Aguardando confirmação</div><div class="module-kpi-value" style="color:var(--warning);">${pendingPix.length}</div></div>
             <div class="module-kpi"><div class="module-kpi-label">Valor pendente</div><div class="module-kpi-value" style="color:var(--warning);">${fmtMoney(pendingPixTotal)}</div></div>
           </div>
           <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
@@ -2976,15 +2976,15 @@ async function renderModuleStatus(u) {
               <div style="display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #F0D48A; border-radius:10px; background:#fff;">
                 <div style="flex:1; min-width:0;">
                   <div style="font-weight:700; color:var(--text);">${esc(r.person?.name || 'Membro')}</div>
-                  <div style="font-size:12px; color:var(--text-muted);">${esc(r.type || 'ContribuiÃ§Ã£o')} â€¢ ${fmtDate(new Date(r.date))} ${fmtTime(new Date(r.date))} â€¢ ${fmtMoney(r.value || 0)}</div>
-                  <div style="font-size:11px; color:#8a6d00; margin-top:2px;">Aguardando confirmaÃ§Ã£o do crÃ©dito na conta</div>
+                  <div style="font-size:12px; color:var(--text-muted);">${esc(r.type || 'Contribuição')} ⬢ ${fmtDate(new Date(r.date))} ${fmtTime(new Date(r.date))} ⬢ ${fmtMoney(r.value || 0)}</div>
+                  <div style="font-size:11px; color:#8a6d00; margin-top:2px;">Aguardando confirmação do crédito na conta</div>
                 </div>
                 <button class="btn btn-primary" style="padding:8px 12px; font-size:12px; white-space:nowrap;" onclick="confirmReceiptPix('${r.id}')">Confirmar PIX</button>
               </div>`).join('')}
           </div>
           ${pendingPix.length > 5 ? `<button class="btn btn-ghost" style="margin-top:10px; width:100%;" onclick="openPendingPixConfirmations()">Ver todos os ${pendingPix.length} pendentes</button>` : ''}
-        ` : `<div class="module-note" style="margin-top:10px;">Nenhum PIX pendente de confirmaÃ§Ã£o no momento.</div>`}
-        <button class="btn btn-outline" style="margin-top:10px; width:100%;" onclick="openPendingPixConfirmations()">Abrir lanÃ§amentos / confirmaÃ§Ãµes</button>
+        ` : `<div class="module-note" style="margin-top:10px;">Nenhum PIX pendente de confirmação no momento.</div>`}
+        <button class="btn btn-outline" style="margin-top:10px; width:100%;" onclick="openPendingPixConfirmations()">Abrir lançamentos / confirmações</button>
       </div>`;
     }
 
@@ -3005,36 +3005,36 @@ async function renderModuleStatus(u) {
       const validated = mine.reduce((a, s) => a + ((s.totals && s.totals.validated) || 0), 0);
       const pend = pendingExpensesInWeek(scopeSector(u.sectorId), new Date());
       box.innerHTML = `<div class="card">
-        <div class="card-title-row"><h3 class="card-title">Semana atual</h3><span class="module-pill" style="background:#eef3f8; color:var(--primary);">${esc(wk ? wk.label : 'â€”')}</span></div>
+        <div class="card-title-row"><h3 class="card-title">Semana atual</h3><span class="module-pill" style="background:#eef3f8; color:var(--primary);">${esc(wk ? wk.label : '�')}</span></div>
         <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;">
           <div class="module-kpi"><div class="module-kpi-label">Em aberto</div><div class="module-kpi-value" style="color:${open ? 'var(--warning)' : 'var(--success)'};">${open}</div></div>
           <div class="module-kpi"><div class="module-kpi-label">Fechadas</div><div class="module-kpi-value">${closed}</div></div>
           <div class="module-kpi"><div class="module-kpi-label">Validadas</div><div class="module-kpi-value" style="color:var(--success);">${validated}</div></div>
           <div class="module-kpi"><div class="module-kpi-label">Despesas pendentes</div><div class="module-kpi-value" style="color:${pend.length ? 'var(--warning)' : 'var(--success)'};">${pend.length}</div></div>
         </div>
-        <div class="module-note">${open ? `HÃ¡ ${open} congregaÃ§Ã£o(Ãµes) que ainda nÃ£o fecharam a semana.` : 'Todas as congregaÃ§Ãµes do setor jÃ¡ fecharam a semana.'}${pend.length ? ` ${pend.length} despesa(s) aguardam sua aprovaÃ§Ã£o.` : ''}</div>
+        <div class="module-note">${open ? `Há ${open} congregação(ões) que ainda não fecharam a semana.` : 'Todas as congregações do setor já fecharam a semana.'}${pend.length ? ` ${pend.length} despesa(s) aguardam sua aprovação.` : ''}</div>
       </div>`;
     } else {
       const pendingPrest = ((wk && wk.sectors) || []).filter(s => s.prestacao && s.prestacao.status === 'submitted').length;
       const received = t.sectorsReceived || 0;
       const sectors = t.sectors || 0;
       box.innerHTML = `<div class="card">
-        <div class="card-title-row"><h3 class="card-title">Semana atual</h3><span class="module-pill" style="background:#eef3f8; color:var(--primary);">${esc(wk ? wk.label : 'â€”')}</span></div>
+        <div class="card-title-row"><h3 class="card-title">Semana atual</h3><span class="module-pill" style="background:#eef3f8; color:var(--primary);">${esc(wk ? wk.label : '�')}</span></div>
         <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;">
           <div class="module-kpi"><div class="module-kpi-label">Setores recebidos</div><div class="module-kpi-value">${received}/${sectors}</div></div>
-          <div class="module-kpi"><div class="module-kpi-label">PrestaÃ§Ãµes p/ aprovar</div><div class="module-kpi-value" style="color:${pendingPrest ? 'var(--warning)' : 'var(--success)'};">${pendingPrest}</div></div>
-          <div class="module-kpi"><div class="module-kpi-label">CongregaÃ§Ãµes em aberto</div><div class="module-kpi-value" style="color:${t.open ? 'var(--warning)' : 'var(--success)'};">${t.open || 0}</div></div>
+          <div class="module-kpi"><div class="module-kpi-label">Prestações p/ aprovar</div><div class="module-kpi-value" style="color:${pendingPrest ? 'var(--warning)' : 'var(--success)'};">${pendingPrest}</div></div>
+          <div class="module-kpi"><div class="module-kpi-label">Congregações em aberto</div><div class="module-kpi-value" style="color:${t.open ? 'var(--warning)' : 'var(--success)'};">${t.open || 0}</div></div>
           <div class="module-kpi"><div class="module-kpi-label">Validadas</div><div class="module-kpi-value" style="color:var(--success);">${t.validated || 0}</div></div>
         </div>
-        <div class="module-note">${pendingPrest ? `${pendingPrest} prestaÃ§Ã£o(Ãµes) de setor aguardam aprovaÃ§Ã£o da sede.` : 'Nenhuma prestaÃ§Ã£o aguardando aprovaÃ§Ã£o.'} ${received < sectors ? `${sectors - received} setor(es) ainda nÃ£o foram recebidos.` : 'Todos os setores foram recebidos.'}</div>
+        <div class="module-note">${pendingPrest ? `${pendingPrest} prestação(ões) de setor aguardam aprovação da sede.` : 'Nenhuma prestação aguardando aprovação.'} ${received < sectors ? `${sectors - received} setor(es) ainda não foram recebidos.` : 'Todos os setores foram recebidos.'}</div>
       </div>`;
     }
   } catch (e) {
-    box.innerHTML = `<div class="card"><div class="module-note">Resumo da semana indisponÃ­vel sem conexÃ£o com o servidor. Os botÃµes abaixo continuam funcionando.</div></div>`;
+    box.innerHTML = `<div class="card"><div class="module-note">Resumo da semana indisponível sem conexão com o servidor. Os botões abaixo continuam funcionando.</div></div>`;
   }
 }
 
-// Movimento do dia: visÃ£o simples e somente leitura dos lanÃ§amentos de hoje.
+// Movimento do dia: visão simples e somente leitura dos lançamentos de hoje.
 function renderDayMovement() {
   const u = currentUser;
   const hero = $('dayHero');
@@ -3053,9 +3053,9 @@ function renderDayMovement() {
   const isCong = u.role === 'tesoureiro_congregacao';
 
   hero.innerHTML = `<div class="module-hero" style="background:linear-gradient(135deg, var(--primary), var(--primary-light));">
-    <div class="module-kicker">${u.role === 'coletor' ? 'Seus lanÃ§amentos' : (isCong ? 'CongregaÃ§Ã£o' : 'Movimento do dia')}</div>
+    <div class="module-kicker">${u.role === 'coletor' ? 'Seus lançamentos' : (isCong ? 'Congregação' : 'Movimento do dia')}</div>
     <h2>Movimento de hoje</h2>
-    <p>${esc(fmtDate(new Date()))} â€¢ ${list.length} confirmado(s)${pendingList.length ? ` â€¢ ${pendingList.length} pendente(s)` : ''}</p>
+    <p>${esc(fmtDate(new Date()))} ⬢ ${list.length} confirmado(s)${pendingList.length ? ` ⬢ ${pendingList.length} pendente(s)` : ''}</p>
     <div class="module-scope">${esc(moduleScopeLabel(u))}</div>
   </div>`;
 
@@ -3063,7 +3063,7 @@ function renderDayMovement() {
     const pendingTotal = pendingList.reduce((s, r) => s + (Number(r.value) || 0), 0);
     $('dayTotals').innerHTML = `
       <div class="confirm-item"><div class="confirm-label">Total confirmado</div><div class="confirm-value amount">${fmtMoney(total)}</div></div>
-      <div class="confirm-item"><div class="confirm-label">LanÃ§amentos</div><div class="confirm-value">${list.length}</div></div>
+      <div class="confirm-item"><div class="confirm-label">Lançamentos</div><div class="confirm-value">${list.length}</div></div>
       ${Object.entries(byPay).map(([p, v]) => `<div class="confirm-item"><div class="confirm-label">${esc(paymentLabel(p))}</div><div class="confirm-value">${fmtMoney(v)}</div></div>`).join('')}
       ${pendingList.length ? `<div class="confirm-item"><div class="confirm-label">PIX pendente</div><div class="confirm-value" style="color:var(--warning);">${fmtMoney(pendingTotal)} (${pendingList.length})</div></div>` : ''}
     `;
@@ -3073,15 +3073,15 @@ function renderDayMovement() {
     const rows = [];
     if (pendingList.length) {
       rows.push(`<div style="margin:0 0 10px; padding:12px 14px; border-radius:10px; background:#FFF8E1; border:1px solid #F0D48A; color:#7a5a00; font-size:13px; line-height:1.45;">
-        <strong>${pendingList.length} PIX aguardando confirmaÃ§Ã£o.</strong> Confirme somente depois que o valor cair na conta da igreja. Enquanto estiver pendente, nÃ£o entra no saldo.
+        <strong>${pendingList.length} PIX aguardando confirmação.</strong> Confirme somente depois que o valor cair na conta da igreja. Enquanto estiver pendente, não entra no saldo.
       </div>`);
       rows.push(...pendingList.map(r => {
         const canConfirm = canConfirmReceipt(r);
         return `
         <div class="list-item" style="display:flex; align-items:center; gap:8px; border:1px solid #F0D48A; background:#FFFCF0;">
           <div class="list-item-info" style="flex:1;">
-            <div class="list-item-title">${esc(r.person?.name || 'â€”')} <span style="font-size:10px; color:#8a6d00;">(aguardando PIX)</span></div>
-            <div class="list-item-sub">${esc(r.type)} â€¢ ${fmtTime(new Date(r.date))} â€¢ ${esc(paymentLabel(receiptPayment(r)))} â€¢ ${fmtMoney(r.value || 0)}</div>
+            <div class="list-item-title">${esc(r.person?.name || '�')} <span style="font-size:10px; color:#8a6d00;">(aguardando PIX)</span></div>
+            <div class="list-item-sub">${esc(r.type)} ⬢ ${fmtTime(new Date(r.date))} ⬢ ${esc(paymentLabel(receiptPayment(r)))} ⬢ ${fmtMoney(r.value || 0)}</div>
           </div>
           ${canConfirm ? `<button class="btn btn-primary" style="padding:6px 10px; font-size:12px; white-space:nowrap;" onclick="confirmReceiptPix('${r.id}')">Confirmar PIX</button>` : `<span class="list-item-badge" style="background:#FFF3CD; color:#8a6d00; border:1px solid #F0D48A;">Pendente</span>`}
         </div>`;
@@ -3090,14 +3090,14 @@ function renderDayMovement() {
     rows.push(...list.map(r => `
         <div class="list-item" style="display:flex; align-items:center; gap:8px;">
           <div class="list-item-info" style="flex:1;">
-            <div class="list-item-title">${esc(r.person?.name || 'â€”')}</div>
-            <div class="list-item-sub">${esc(r.type)} â€¢ ${fmtTime(new Date(r.date))} â€¢ ${esc(paymentLabel(receiptPayment(r)))}</div>
+            <div class="list-item-title">${esc(r.person?.name || '�')}</div>
+            <div class="list-item-sub">${esc(r.type)} ⬢ ${fmtTime(new Date(r.date))} ⬢ ${esc(paymentLabel(receiptPayment(r)))}</div>
           </div>
           <span class="list-item-badge">${fmtMoney(r.value)}</span>
         </div>`));
     $('dayList').innerHTML = rows.length
       ? rows.join('')
-      : '<div class="empty" style="padding:20px; text-align:center; color:var(--text-muted); font-size:14px;">Nenhum lanÃ§amento hoje ainda.</div>';
+      : '<div class="empty" style="padding:20px; text-align:center; color:var(--text-muted); font-size:14px;">Nenhum lançamento hoje ainda.</div>';
   }
 
   if ($('dayClosureCard')) {
@@ -3106,24 +3106,24 @@ function renderDayMovement() {
     let body;
     if (weekClosed) {
       body = `<h3 class="card-title" style="color:var(--error);">Movimento da semana fechado</h3>
-        <p style="font-size:14px;">A congregaÃ§Ã£o fechou o movimento desta semana. O dia continua disponÃ­vel apenas para consulta.</p>`;
+        <p style="font-size:14px;">A congregação fechou o movimento desta semana. O dia continua disponível apenas para consulta.</p>`;
     } else if (serviceClosed) {
       body = `<h3 class="card-title" style="color:var(--error);">Culto de hoje fechado</h3>
-        <p style="font-size:14px;">O culto de hoje jÃ¡ foi fechado. Os lanÃ§amentos continuam disponÃ­veis apenas para consulta. O fechamento da semana fica no Meu mÃ³dulo.</p>`;
+        <p style="font-size:14px;">O culto de hoje já foi fechado. Os lançamentos continuam disponíveis apenas para consulta. O fechamento da semana fica no Meu módulo.</p>`;
     } else if (isCong) {
       body = `<h3 class="card-title">O que fazer agora</h3>
-        <p style="font-size:14px;">Confira os lanÃ§amentos e, ao terminar o culto, feche o culto de hoje. O fechamento da semana fica no Meu mÃ³dulo.</p>
+        <p style="font-size:14px;">Confira os lançamentos e, ao terminar o culto, feche o culto de hoje. O fechamento da semana fica no Meu módulo.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
           <button type="button" class="btn btn-primary" style="flex:1; min-width:180px;" onclick="navigate('screenNewReceipt')">Novo recebimento</button>
           <button type="button" class="btn btn-outline" style="flex:1; min-width:180px;" onclick="navigate('screenCloseService')">Fechar culto de hoje</button>
         </div>`;
     } else if (u.role === 'coletor') {
       body = `<h3 class="card-title">Coleta liberada</h3>
-        <p style="font-size:14px;">VocÃª pode registrar novos recebimentos atÃ© a congregaÃ§Ã£o fechar o movimento.</p>
+        <p style="font-size:14px;">Você pode registrar novos recebimentos até a congregação fechar o movimento.</p>
         <button type="button" class="btn btn-primary" style="margin-top:12px;" onclick="navigate('screenNewReceipt')">Novo recebimento</button>`;
     } else {
       body = `<h3 class="card-title">Somente leitura</h3>
-        <p style="font-size:14px;">Este Ã© o movimento de hoje no seu escopo. Nenhuma aÃ§Ã£o Ã© necessÃ¡ria nesta tela.</p>`;
+        <p style="font-size:14px;">Este é o movimento de hoje no seu escopo. Nenhuma ação é necessária nesta tela.</p>`;
     }
     $('dayClosureCard').innerHTML = `<div class="card">${body}</div>`;
   }
@@ -3131,7 +3131,7 @@ function renderDayMovement() {
 
 function navigate(screenId) {
   const previousScreenId = document.querySelector('.screen.active')?.id || null;
-  // Coletor: sÃ³ coleta e consulta o movimento do dia. Qualquer outro destino Ã© barrado.
+  // Coletor: só coleta e consulta o movimento do dia. Qualquer outro destino é barrado.
   if (currentUser?.role === 'coletor') {
     const allowed = ['screenModule','screenNewReceipt','screenVoiceConfirm','screenPerson','screenConfirm','screenReceipt','screenDay','screenCongregation','screenLogin'];
     if (!allowed.includes(screenId)) {
@@ -3143,7 +3143,7 @@ function navigate(screenId) {
     showToast('Somente a sede pode revisar os agradecimentos.', 'warning');
     screenId = getHomeScreen();
   }
-  // A cÃ¢mera do leitor de QR sÃ³ pode existir na tela de identificaÃ§Ã£o da pessoa
+  // A câmera do leitor de QR só pode existir na tela de identificação da pessoa
   if (screenId !== 'screenPerson') stopQRScan();
   if (screenId !== 'screenSede') closeSedeAttendance();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -3151,19 +3151,19 @@ function navigate(screenId) {
   $('topbarTitle').textContent = $(screenId).dataset.title || 'ADM Recebimentos';
   updateNav(screenId);
 
-  // BotÃ£o "InÃ­cio": aparece em telas secundÃ¡rias (fora da tela inicial e do login)
+  // Botão "Início": aparece em telas secundárias (fora da tela inicial e do login)
   const home = getHomeScreen();
   const showHome = currentUser && screenId !== 'screenLogin' && screenId !== home;
   $('btnHome').style.display = showHome ? 'inline-flex' : 'none';
 
-  // O coletor nÃ£o fecha o culto: o fechamento Ã© feito pela congregaÃ§Ã£o.
+  // O coletor não fecha o culto: o fechamento é feito pela congregação.
   if ($('btnCloseServiceFromReceipt')) {
     $('btnCloseServiceFromReceipt').style.display = currentUser?.role === 'coletor' ? 'none' : 'block';
   }
 
   window.scrollTo(0, 0);
 
-  // Painel do dia em tempo real: liga sÃ³ no Painel, desliga nas outras telas
+  // Painel do dia em tempo real: liga só no Painel, desliga nas outras telas
   if (screenId === 'screenDashboard') startDayPanelAutoRefresh();
   else stopDayPanelAutoRefresh();
 
@@ -3176,8 +3176,8 @@ function navigate(screenId) {
   if (screenId === 'screenDay') renderDayMovement();
   if (screenId === 'screenNewReceipt') { renderReceiptContext(); renderExpenseIndicatorCard(); }
 
-  // Coletor/congregaÃ§Ã£o: mantÃ©m o status de fechamento da semana atualizado ao abrir
-  // o mÃ³dulo, o recebimento ou o movimento do dia (bloqueio de coleta em dia real).
+  // Coletor/congregação: mantém o status de fechamento da semana atualizado ao abrir
+  // o módulo, o recebimento ou o movimento do dia (bloqueio de coleta em dia real).
   if (['screenModule', 'screenNewReceipt', 'screenDay'].includes(screenId)
       && ['coletor', 'tesoureiro_congregacao'].includes(currentUser?.role)
       && HAS_FETCH_MODE()) {
@@ -3210,8 +3210,8 @@ function navigate(screenId) {
 
 $('btnHome').onclick = goHome;
 
-// Recebimentos do culto de hoje: usa tambÃ©m o que ficou salvo no aparelho,
-// para que o resumo continue correto apÃ³s recarregar a pÃ¡gina.
+// Recebimentos do culto de hoje: usa também o que ficou salvo no aparelho,
+// para que o resumo continue correto após recarregar a página.
 function currentServiceReceipts() {
   const u = currentUser;
   const today = dateKey(new Date());
@@ -3247,8 +3247,8 @@ function renderServiceSummary() {
     list.innerHTML = serviceList.map(r => `
       <div class="list-item">
         <div class="list-item-info">
-          <div class="list-item-title">${esc(r.person?.name || 'â€”')}</div>
-          <div class="list-item-sub">${r.type} â€¢ ${fmtDate(new Date(r.date))} ${fmtTime(new Date(r.date))}</div>
+          <div class="list-item-title">${esc(r.person?.name || '�')}</div>
+          <div class="list-item-sub">${r.type} ⬢ ${fmtDate(new Date(r.date))} ${fmtTime(new Date(r.date))}</div>
         </div>
         <span class="list-item-badge">${fmtMoney(r.value)}</span>
       </div>
@@ -3278,7 +3278,7 @@ $('btnCloseService').onclick = () => {
     };
     Storage.saveClosure(closure);
 
-    showToast(list.length === 0 ? 'Culto fechado (zerado).' : 'Culto fechado! RelatÃ³rio gerado.', 'success');
+    showToast(list.length === 0 ? 'Culto fechado (zerado).' : 'Culto fechado! Relatório gerado.', 'success');
     serviceReceipts = serviceReceipts.filter(r => !r.date || dateKey(new Date(r.date)) !== dateKey(new Date()));
     Storage.clearService();
     navigate(serviceCloseReturnScreen || 'screenDay');
@@ -3291,7 +3291,7 @@ $('btnExportExcel').onclick = exportToExcel;
 function exportToExcel() {
   const list = currentServiceReceipts();
   if (list.length === 0) return showToast('Nenhum recebimento para exportar', 'warning');
-  if (typeof XLSX === 'undefined') return showToast('Biblioteca Excel nÃ£o carregada. Verifique a internet.', 'error');
+  if (typeof XLSX === 'undefined') return showToast('Biblioteca Excel não carregada. Verifique a internet.', 'error');
 
   const sec = selectedSector;
   const cong = selectedCongregation;
@@ -3299,7 +3299,7 @@ function exportToExcel() {
   const now = fmtDate(exportDate) + ' ' + fmtTime(exportDate);
 
   // ---- Aba 1: Detalhamento ----
-  const detHeader = ['NÂº Recibo', 'Data', 'Hora', 'Pessoa', 'Tipo', 'Valor (R$)', 'Setor', 'CongregaÃ§Ã£o', 'Status'];
+  const detHeader = ['Nº Recibo', 'Data', 'Hora', 'Pessoa', 'Tipo', 'Valor (R$)', 'Setor', 'Congregação', 'Status'];
   const detRows = list.map(r => {
     const d = new Date(r.date);
     const secId = r.sectorId || sec?.id || '';
@@ -3310,7 +3310,7 @@ function exportToExcel() {
       r.number,
       fmtDate(d),
       fmtTime(d),
-      r.person?.name || 'â€”',
+      r.person?.name || '�',
       r.type,
       r.value,
       s ? `${String(s.id).padStart(2,'0')} - ${s.name}` : String(secId),
@@ -3327,8 +3327,8 @@ function exportToExcel() {
     ['FECHAMENTO DE CULTO'],
     ['Data do Export:', now],
     ['Setor:', sec ? `${String(sec.id).padStart(2,'0')} - ${sec.name}` : ''],
-    ['CongregaÃ§Ã£o:', cong ? `${cong.code} - ${cong.name}` : ''],
-    ['ResponsÃ¡vel:', currentUser?.name || ''],
+    ['Congregação:', cong ? `${cong.code} - ${cong.name}` : ''],
+    ['Responsável:', currentUser?.name || ''],
     [],
     ['TIPO', 'QUANTIDADE', 'VALOR TOTAL (R$)'],
     ...Object.entries(byType).map(([type, val]) => {
@@ -3356,17 +3356,17 @@ function exportToExcel() {
 }
 
 // ============ GERENCIAMENTO (SEDE / TESOUREIROS) ============
-// Quais perfis um usuÃ¡rio pode criar
+// Quais perfis um usuário pode criar
 function getCreatableRoles(userRole) {
   return ROLE_CREATES[userRole] || [];
 }
 
-// Verifica se usuÃ¡rio pode acessar tela de gerenciamento
+// Verifica se usuário pode acessar tela de gerenciamento
 function canManage(user) {
   return user && ['sede', 'tesoureiro_setor', 'tesoureiro_congregacao'].includes(user.role);
 }
 
-// Escopo de setores visÃ­veis ao usuÃ¡rio (para selects de cadastro)
+// Escopo de setores visíveis ao usuário (para selects de cadastro)
 function getManageableSectors(user) {
   if (!user) return [];
   if (user.role === 'sede') return sectorsData;
@@ -3375,7 +3375,7 @@ function getManageableSectors(user) {
   return [];
 }
 
-// Escopo de congregaÃ§Ãµes visÃ­veis ao usuÃ¡rio (sede: todas; setor: as do setor; congregaÃ§Ã£o: sÃ³ a sua)
+// Escopo de congregações visíveis ao usuário (sede: todas; setor: as do setor; congregação: só a sua)
 function getManageableCongregations(user) {
   if (!user) return [];
   const sects = getManageableSectors(user);
@@ -3389,7 +3389,7 @@ function getManageableCongregations(user) {
   return sects.flatMap(s => s.congregations.map(c => ({ ...c, sectorId: s.id })));
 }
 
-// Escopo de usuÃ¡rios que o usuÃ¡rio pode enxergar/gerenciar
+// Escopo de usuários que o usuário pode enxergar/gerenciar
 function getManageableUsers(user) {
   if (!user) return [];
   if (user.role === 'sede') return USERS;
@@ -3398,7 +3398,7 @@ function getManageableUsers(user) {
   return [];
 }
 
-// Mostra/esconde botÃµes conforme perfil
+// Mostra/esconde botões conforme perfil
 function updateAdminNav() {
   const nav = $('navAdmin');
   if (nav) nav.style.display = canManage(currentUser) ? 'flex' : 'none';
@@ -3409,16 +3409,16 @@ function updateAdminNav() {
   const nf = $('navFinance'); if (nf) nf.style.display = canManage(currentUser) ? 'flex' : 'none';
   const nc = $('navConsultas'); if (nc) nc.style.display = canManage(currentUser) ? 'flex' : 'none';
   const ns = $('navStructure'); if (ns) ns.style.display = canManage(currentUser) ? 'flex' : 'none';
-  // A barra rÃ¡pida Ã© montada dinamicamente por perfil.
+  // A barra rápida é montada dinamicamente por perfil.
   renderQuickNav();
 }
 
-// Fechamento semanal: sede, tesoureiro de setor e de congregaÃ§Ã£o
+// Fechamento semanal: sede, tesoureiro de setor e de congregação
 function canViewWeekly(user) {
   return user && ['sede', 'tesoureiro_setor', 'tesoureiro_congregacao'].includes(user.role);
 }
 
-// Despesas seguem a mesma visibilidade do fechamento semanal (coletor/membro nÃ£o veem)
+// Despesas seguem a mesma visibilidade do fechamento semanal (coletor/membro não veem)
 function canViewExpenses(user) {
   return canViewWeekly(user);
 }
@@ -3433,54 +3433,54 @@ function renderAdminScreen() {
 
   const creatable = getCreatableRoles(currentUser.role);
   const escH = (v)=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  $('adminRoleInfo').innerHTML = `<strong>${escH(currentUser.name)}</strong> â€” ${escH(ROLE_LABELS[currentUser.role]||currentUser.role)}<br><span style="font-size:13px; color:var(--text-muted);">${escH(ROLE_DESC[currentUser.role]||'')}</span>`;
+  $('adminRoleInfo').innerHTML = `<strong>${escH(currentUser.name)}</strong> � ${escH(ROLE_LABELS[currentUser.role]||currentUser.role)}<br><span style="font-size:13px; color:var(--text-muted);">${escH(ROLE_DESC[currentUser.role]||'')}</span>`;
 
   const menu = $('adminMenu');
   let html = '';
 
-  // --- Setores e Sede (destaque / instÃ¢ncias) ---
-  html += `<div style="font-size:12px; font-weight:700; color:var(--text-muted); margin:4px 0 6px; text-transform:uppercase; letter-spacing:.04em;">Setores e Sede (organizaÃ§Ã£o)</div>`;
+  // --- Setores e Sede (destaque / instâncias) ---
+  html += `<div style="font-size:12px; font-weight:700; color:var(--text-muted); margin:4px 0 6px; text-transform:uppercase; letter-spacing:.04em;">Setores e Sede (organização)</div>`;
   html += `<button class="btn btn-primary" onclick="navigate('screenStructure')" style="text-align:left; justify-content:flex-start;">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-    Setores e Sede â€” ver estrutura e onde estou
+    Setores e Sede � ver estrutura e onde estou
   </button>`;
   if (currentUser.role === 'sede') {
     html += `<button class="btn btn-outline" onclick="navigate('screenSectorRegister')" style="text-align:left; justify-content:flex-start;">Cadastrar Setores</button>`;
   }
   if (currentUser.role === 'sede' || currentUser.role === 'tesoureiro_setor') {
-    html += `<button class="btn btn-outline" onclick="navigate('screenCongregationRegister')" style="text-align:left; justify-content:flex-start;">Cadastrar CongregaÃ§Ãµes${currentUser.role === 'tesoureiro_setor' ? ' (do meu setor)' : ''}</button>`;
+    html += `<button class="btn btn-outline" onclick="navigate('screenCongregationRegister')" style="text-align:left; justify-content:flex-start;">Cadastrar Congregações${currentUser.role === 'tesoureiro_setor' ? ' (do meu setor)' : ''}</button>`;
   }
 
   // --- Consultas e controle ---
   html += `<div style="font-size:12px; font-weight:700; color:var(--text-muted); margin:12px 0 6px; text-transform:uppercase; letter-spacing:.04em;">Consultas e controle</div>`;
   html += `<button class="btn btn-secondary" onclick="navigate('screenConsultas')" style="text-align:left; justify-content:flex-start;">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-    Consultas de lanÃ§amentos (por data, perÃ­odo e situaÃ§Ã£o)
+    Consultas de lançamentos (por data, período e situação)
   </button>`;
-  html += `<button class="btn btn-secondary" onclick="navigate('screenDashboard')" style="text-align:left; justify-content:flex-start;">Painel de Controle e RelatÃ³rios</button>`;
-  html += `<button class="btn btn-secondary" onclick="navigate('screenFinanceControl')" style="text-align:left; justify-content:flex-start;">Controle Financeiro Geral (Entradas/SaÃ­das/Saldo)</button>`;
+  html += `<button class="btn btn-secondary" onclick="navigate('screenDashboard')" style="text-align:left; justify-content:flex-start;">Painel de Controle e Relatórios</button>`;
+  html += `<button class="btn btn-secondary" onclick="navigate('screenFinanceControl')" style="text-align:left; justify-content:flex-start;">Controle Financeiro Geral (Entradas/Saídas/Saldo)</button>`;
   if (canViewWeekly(currentUser)) {
     html += `<button class="btn btn-secondary" onclick="navigate('screenWeeklyClose')" style="text-align:left; justify-content:flex-start;">Fechamento Semanal (Seg a Dom)</button>`;
   }
   if (currentUser.role === 'sede') {
     html += `<button class="btn btn-primary" onclick="navigate('screenSede')" style="text-align:left; justify-content:flex-start;">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
-      MÃ³dulo Sede â€” Receber setores da semana
+      Módulo Sede � Receber setores da semana
     </button>`;
-    html += `<button class="btn btn-outline" onclick="navigate('screenAdminWeeklyReceipts')" style="text-align:left; justify-content:flex-start;">RecepÃ§Ã£o rÃ¡pida (tabela por setor)</button>`;
+    html += `<button class="btn btn-outline" onclick="navigate('screenAdminWeeklyReceipts')" style="text-align:left; justify-content:flex-start;">Recepção rápida (tabela por setor)</button>`;
     html += `<button class=\"btn btn-outline\" onclick=\"navigate('screenExpenseSettings')\" style=\"text-align:left; justify-content:flex-start;\">Percentual de despesas (alerta)</button>`;
   }
 
   // --- Pessoas e cadastros ---
   html += `<div style="font-size:12px; font-weight:700; color:var(--text-muted); margin:12px 0 6px; text-transform:uppercase; letter-spacing:.04em;">Pessoas e cadastros</div>`;
   if (creatable.length > 0) {
-    html += `<button class="btn btn-outline" onclick="navigate('screenUserRegister')" style="text-align:left; justify-content:flex-start;">Cadastrar UsuÃ¡rios (${creatable.map(r => ROLE_LABELS[r]).join(', ')})</button>`;
+    html += `<button class="btn btn-outline" onclick="navigate('screenUserRegister')" style="text-align:left; justify-content:flex-start;">Cadastrar Usuários (${creatable.map(r => ROLE_LABELS[r]).join(', ')})</button>`;
   }
   html += `<button class="btn btn-outline" onclick="navigate('screenMembers')" style="text-align:left; justify-content:flex-start;">Membros & Contatos</button>`;
 
   menu.innerHTML = html;
 
-  // EstatÃ­sticas (escopo do perfil)
+  // Estatísticas (escopo do perfil)
   const scoped = getManageableUsers(currentUser);
   const scopedReceipts = getScopedReceipts();
   $('statUsers').textContent = scoped.length;
@@ -3491,7 +3491,7 @@ function renderAdminScreen() {
   renderAdminAlerts();
 }
 
-// CADASTRO DE USUÃRIOS
+// CADASTRO DE USUÁRIOS
 function renderUserRegisterScreen() {
   if (!canManage(currentUser)) { showToast('Acesso restrito', 'error'); return navigate('screenAdmin'); }
 
@@ -3501,10 +3501,10 @@ function renderUserRegisterScreen() {
     `<option value="${r}">${ROLE_LABELS[r]}</option>`
   ).join('');
   $('userRegRoleHint').textContent = creatable.length
-    ? `VocÃª pode cadastrar: ${creatable.map(r => ROLE_LABELS[r]).join(', ')}`
-    : 'Nenhum perfil disponÃ­vel para cadastro';
+    ? `Você pode cadastrar: ${creatable.map(r => ROLE_LABELS[r]).join(', ')}`
+    : 'Nenhum perfil disponível para cadastro';
 
-  // Esconde campos atÃ© escolher perfil
+  // Esconde campos até escolher perfil
   $('userRegSectorGroup').style.display = 'none';
   $('userRegCongGroup').style.display = 'none';
   $('userRegPhoneGroup').style.display = 'none';
@@ -3512,12 +3512,12 @@ function renderUserRegisterScreen() {
   renderUsersList();
 }
 
-// Preenche o select de setores respeitando o escopo do usuÃ¡rio logado
+// Preenche o select de setores respeitando o escopo do usuário logado
 function fillSectorSelect() {
   const allowed = getManageableSectors(currentUser);
   const sel = $('userRegSector');
-  sel.innerHTML = allowed.map(s => `<option value="${s.id}">${String(s.id).padStart(2,'0')} â€” ${s.name}</option>`).join('');
-  // tesoureiro_setor tem setor fixo; congregaÃ§Ã£o escolhe
+  sel.innerHTML = allowed.map(s => `<option value="${s.id}">${String(s.id).padStart(2,'0')} � ${s.name}</option>`).join('');
+  // tesoureiro_setor tem setor fixo; congregação escolhe
   sel.disabled = currentUser.role !== 'sede';
   fillCongSelect();
 }
@@ -3527,8 +3527,8 @@ function fillCongSelect() {
   const sel = $('userRegCong');
   const congs = getManageableCongregations(currentUser)
     .filter(c => !secId || c.sectorId === secId);
-  sel.innerHTML = congs.map(c => `<option value="${c.id}">${esc(c.code)} â€” ${esc(c.name)}</option>`).join('');
-  // tesoureiro_congregacao tem congregaÃ§Ã£o fixa, conforme cadastro do usuÃ¡rio
+  sel.innerHTML = congs.map(c => `<option value="${c.id}">${esc(c.code)} � ${esc(c.name)}</option>`).join('');
+  // tesoureiro_congregacao tem congregação fixa, conforme cadastro do usuário
   sel.disabled = currentUser.role === 'tesoureiro_congregacao';
   if (currentUser.role === 'tesoureiro_congregacao') sel.value = String(currentUser.congregationId);
 }
@@ -3547,7 +3547,7 @@ $('userRegRole')?.addEventListener('change', (e) => {
 
 $('userRegSector')?.addEventListener('change', fillCongSelect);
 
-// Salvar usuÃ¡rio
+// Salvar usuário
 $('btnSaveUser')?.addEventListener('click', async () => {
   const name = $('userRegName').value.trim();
   const email = $('userRegEmail').value.trim().toLowerCase();
@@ -3556,15 +3556,15 @@ $('btnSaveUser')?.addEventListener('click', async () => {
   const phone = $('userRegPhone')?.value.trim() || '';
 
   if (!name || !email || !pass || !role) return showToast('Preencha todos os campos', 'error');
-  if (pass.length < 6) return showToast('Senha deve ter mÃ­nimo 6 caracteres', 'error');
+  if (pass.length < 6) return showToast('Senha deve ter mínimo 6 caracteres', 'error');
 
-  // VerificaÃ§Ã£o hierÃ¡rquica
+  // Verificação hierárquica
   const creatable = getCreatableRoles(currentUser.role);
-  if (!creatable.includes(role)) return showToast(`VocÃª nÃ£o pode cadastrar perfis "${ROLE_LABELS[role]}"`, 'error');
+  if (!creatable.includes(role)) return showToast(`Você não pode cadastrar perfis "${ROLE_LABELS[role]}"`, 'error');
 
-  if (USERS.find(u => u.email === email)) return showToast('E-mail jÃ¡ cadastrado', 'error');
+  if (USERS.find(u => u.email === email)) return showToast('E-mail já cadastrado', 'error');
 
-  // Setor/congregaÃ§Ã£o conforme o perfil e o escopo do cadastrante
+  // Setor/congregação conforme o perfil e o escopo do cadastrante
   let sectorId = null, congregationId = null;
   if (ROLE_NEEDS_SECTOR.includes(role)) {
     sectorId = currentUser.role === 'sede'
@@ -3576,10 +3576,10 @@ $('btnSaveUser')?.addEventListener('click', async () => {
     congregationId = currentUser.role === 'tesoureiro_congregacao'
       ? currentUser.congregationId
       : parseInt($('userRegCong').value);
-    if (!congregationId) return showToast('Selecione a congregaÃ§Ã£o', 'error');
+    if (!congregationId) return showToast('Selecione a congregação', 'error');
   }
 
-  // Membro: gera cÃ³digo Ãºnico (servidor gera no modo API)
+  // Membro: gera código único (servidor gera no modo API)
   let memberCode = null;
   if (role === 'membro' && !HAS_FETCH_MODE()) memberCode = generateMemberCode();
 
@@ -3592,7 +3592,7 @@ $('btnSaveUser')?.addEventListener('click', async () => {
       });
       saved = out.user;
     } catch (e) { return apiErrorToast(e); }
-    try { await refreshUsers(); } catch (e) { /* mantÃ©m cache atual */ }
+    try { await refreshUsers(); } catch (e) { /* mantém cache atual */ }
   } else {
     saved = { email, password: pass, name, role, sectorId, congregationId, memberCode, phone };
     USERS.push(saved);
@@ -3610,7 +3610,7 @@ $('btnSaveUser')?.addEventListener('click', async () => {
   $('userRegCodeGroup').style.display = 'none';
 
   const code = saved && saved.memberCode;
-  showToast(`UsuÃ¡rio "${name}" cadastrado${code ? ' â€” CÃ³digo ' + code : ''}!`, 'success');
+  showToast(`Usuário "${name}" cadastrado${code ? ' � Código ' + code : ''}!`, 'success');
   renderUsersList();
 });
 
@@ -3629,13 +3629,13 @@ function renderUsersList() {
       <div class="list-item">
         <div class="list-item-info">
           <div class="list-item-title">${u.name}</div>
-          <div class="list-item-sub">${u.email} â€¢ ${ROLE_LABELS[u.role]}${sec ? ` â€¢ Setor ${String(sec.id).padStart(2,'0')}` : ''}${cong ? ` â€¢ Cong ${cong.code}` : ''}${u.memberCode ? ` â€¢ ${u.memberCode}` : ''}</div>
+          <div class="list-item-sub">${u.email} ⬢ ${ROLE_LABELS[u.role]}${sec ? ` ⬢ Setor ${String(sec.id).padStart(2,'0')}` : ''}${cong ? ` ⬢ Cong ${cong.code}` : ''}${u.memberCode ? ` ⬢ ${u.memberCode}` : ''}</div>
         </div>
         <span class="list-item-badge" style="background:${badgeColor}; color:${u.role === 'tesoureiro_setor' ? 'var(--primary)' : 'white'};">${ROLE_LABELS[u.role]}</span>
-        ${u.email !== currentUser.email && canManageUser(u) ? `<button class="btn btn-ghost" title="Redefinir senha" style="padding:8px;" onclick="resetUserPassword(${idx})">ðŸ”‘</button>` : ''}
-        ${canDelete ? `<button class="btn btn-ghost" style="padding:8px; color:var(--error);" onclick="deleteUser(${idx})">âœ•</button>` : ''}
+        ${u.email !== currentUser.email && canManageUser(u) ? `<button class="btn btn-ghost" title="Redefinir senha" style="padding:8px;" onclick="resetUserPassword(${idx})">�x</button>` : ''}
+        ${canDelete ? `<button class="btn btn-ghost" style="padding:8px; color:var(--error);" onclick="deleteUser(${idx})">�S"</button>` : ''}
       </div>    `;
-  }).join('') || '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:16px;">Nenhum usuÃ¡rio no seu escopo</div>';
+  }).join('') || '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:16px;">Nenhum usuário no seu escopo</div>';
 }
 
 // ============ MEMBROS & CONTATOS (base consolidada) ============
@@ -3662,7 +3662,7 @@ function membersQuery() {
   return s ? '?' + s : '';
 }
 
-// Monta os selects de filtro (setor/congregaÃ§Ã£o) respeitando o escopo do perfil.
+// Monta os selects de filtro (setor/congregação) respeitando o escopo do perfil.
 function fillMembersFilters() {
   const secSel = $('membersFilterSector');
   const congSel = $('membersFilterCong');
@@ -3673,7 +3673,7 @@ function fillMembersFilters() {
   if (isSede) {
     const cur = secSel.value;
     secSel.innerHTML = '<option value="">Todos os setores</option>' +
-      sects.map(s => `<option value="${s.id}">${String(s.id).padStart(2, '0')} â€” ${esc(s.name)}</option>`).join('');
+      sects.map(s => `<option value="${s.id}">${String(s.id).padStart(2, '0')} � ${esc(s.name)}</option>`).join('');
     secSel.value = cur;
   } else {
     secSel.innerHTML = '';
@@ -3685,8 +3685,8 @@ function fillMembersFilters() {
   const showCong = isSede || currentUser?.role === 'tesoureiro_setor';
   if (showCong) {
     congSel.style.display = '';
-    congSel.innerHTML = '<option value="">Todas as congregaÃ§Ãµes</option>' +
-      congs.map(c => `<option value="${c.id}">${esc(c.code)} â€” ${esc(c.name)}</option>`).join('');
+    congSel.innerHTML = '<option value="">Todas as congregações</option>' +
+      congs.map(c => `<option value="${c.id}">${esc(c.code)} � ${esc(c.name)}</option>`).join('');
     congSel.value = curCong;
   } else {
     congSel.innerHTML = '';
@@ -3706,11 +3706,11 @@ async function renderMembersScreen() {
   const listEl = $('membersList');
   const sumEl = $('membersSummary');
   if (!HAS_FETCH_MODE()) {
-    listEl.innerHTML = '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:16px;">DisponÃ­vel apenas conectado ao servidor.</div>';
+    listEl.innerHTML = '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:16px;">Disponível apenas conectado ao servidor.</div>';
     if (sumEl) sumEl.innerHTML = '';
     return;
   }
-  listEl.innerHTML = '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:16px;">Carregandoâ€¦</div>';
+  listEl.innerHTML = '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:16px;">Carregando⬦</div>';
   try {
     const out = await Api.get('/api/members' + membersQuery());
     membersData = out.members || [];
@@ -3720,7 +3720,7 @@ async function renderMembersScreen() {
         <div class="confirm-grid">
           <div class="confirm-item"><div class="confirm-label">Cadastrados</div><div class="confirm-value">${s.count || 0}</div></div>
           <div class="confirm-item"><div class="confirm-label">Incompletos</div><div class="confirm-value" style="color:var(--warning);">${s.incomplete || 0}</div></div>
-          <div class="confirm-item"><div class="confirm-label">ContribuÃ­ram</div><div class="confirm-value" style="color:var(--success);">${s.contributors || 0}</div></div>
+          <div class="confirm-item"><div class="confirm-label">Contribuíram</div><div class="confirm-value" style="color:var(--success);">${s.contributors || 0}</div></div>
           <div class="confirm-item"><div class="confirm-label">Total confirmado</div><div class="confirm-value">${fmtMoney(s.total || 0)}</div></div>
         </div>`;
     }
@@ -3734,7 +3734,7 @@ function memberLocLabel(m) {
   const parts = [];
   if (m.sectorName || m.sectorId) parts.push('Setor ' + (m.sectorName ? esc(m.sectorName) : String(m.sectorId).padStart(2, '0')));
   if (m.congregationName || m.congregationCode) parts.push('Cong ' + esc(m.congregationCode || m.congregationName));
-  return parts.join(' â€¢ ');
+  return parts.join(' ⬢ ');
 }
 
 function renderMembersList() {
@@ -3749,17 +3749,17 @@ function renderMembersList() {
       : '<span class="list-item-badge" style="background:var(--warning); color:white;">Incompleto</span>';
     const total = m.totals && m.totals.total > 0
       ? `<span style="color:var(--success); font-weight:600;">${fmtMoney(m.totals.total)}</span>`
-      : '<span style="color:var(--text-muted);">sem contribuiÃ§Ã£o</span>';
+      : '<span style="color:var(--text-muted);">sem contribuição</span>';
     return `
       <div class="list-item">
         <div class="list-item-info" style="cursor:pointer;" onclick="openMemberDetail(${m.id})">
           <div class="list-item-title">${esc(m.name)} ${m.memberCode ? `<span style="font-family:monospace; font-size:12px; color:var(--primary);">${esc(m.memberCode)}</span>` : ''}</div>
-          <div class="list-item-sub">${memberLocLabel(m) || 'Sem congregaÃ§Ã£o'} â€¢ ${m.phone ? esc(m.phone) : 'sem telefone'} â€¢ ${total}</div>
+          <div class="list-item-sub">${memberLocLabel(m) || 'Sem congregação'} ⬢ ${m.phone ? esc(m.phone) : 'sem telefone'} ⬢ ${total}</div>
         </div>
         <div style="display:flex; gap:4px; align-items:center;">
           ${badge}
-          ${m.phone ? `<button class="btn btn-ghost" title="Agradecer por WhatsApp" style="padding:8px;" onclick="memberWhatsApp(${m.id}, 'agradecimento')">ðŸ™</button>` : ''}
-          <button class="btn btn-ghost" title="Abrir ficha" style="padding:8px;" onclick="openMemberDetail(${m.id})">â€º</button>
+          ${m.phone ? `<button class="btn btn-ghost" title="Agradecer por WhatsApp" style="padding:8px;" onclick="memberWhatsApp(${m.id}, 'agradecimento')">�x"�</button>` : ''}
+          <button class="btn btn-ghost" title="Abrir ficha" style="padding:8px;" onclick="openMemberDetail(${m.id})">⬺</button>
         </div>
       </div>`;
   }).join('');
@@ -3770,10 +3770,10 @@ function memberById(id) {
 }
 
 async function openMemberDetail(id) {
-  if (!HAS_FETCH_MODE()) return showToast('DisponÃ­vel apenas conectado ao servidor', 'warning');
+  if (!HAS_FETCH_MODE()) return showToast('Disponível apenas conectado ao servidor', 'warning');
   const listEl = $('memberDetailBody');
   navigate('screenMemberDetail');
-  listEl.innerHTML = '<div class="card"><div style="color:var(--text-muted); text-align:center;">Carregandoâ€¦</div></div>';
+  listEl.innerHTML = '<div class="card"><div style="color:var(--text-muted); text-align:center;">Carregando⬦</div></div>';
   try {
     membersDetail = await Api.get('/api/members/' + encodeURIComponent(id));
     renderMemberDetailScreen();
@@ -3799,12 +3799,12 @@ function renderMemberDetailScreen() {
   const rows = receipts.length ? receipts.map(r => `
       <div class="list-item">
         <div class="list-item-info">
-          <div class="list-item-title">${esc(r.type)} â€” ${fmtMoney(r.value)}</div>
-          <div class="list-item-sub">${fmtDate(new Date(r.date))} â€¢ ${metaLabel(r.payment)}${r.source === 'membro' ? ' â€¢ casa' : ''}</div>
+          <div class="list-item-title">${esc(r.type)} � ${fmtMoney(r.value)}</div>
+          <div class="list-item-sub">${fmtDate(new Date(r.date))} ⬢ ${metaLabel(r.payment)}${r.source === 'membro' ? ' ⬢ casa' : ''}</div>
         </div>
-        <button class="btn btn-ghost" style="padding:8px;" title="Ver recibo" onclick="viewMemberReceipt('${r.id}')">ðŸ§¾</button>
+        <button class="btn btn-ghost" style="padding:8px;" title="Ver recibo" onclick="viewMemberReceipt('${r.id}')">�x��</button>
       </div>`).join('')
-    : '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:12px;">Nenhuma contribuiÃ§Ã£o confirmada.</div>';
+    : '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:12px;">Nenhuma contribuição confirmada.</div>';
 
   el.innerHTML = `
     <div class="card">
@@ -3813,12 +3813,12 @@ function renderMemberDetailScreen() {
         ${badge}
       </div>
       <div style="font-size:13px; color:var(--text-muted); line-height:1.7;">
-        ${m.memberCode ? `<div><strong>CÃ³digo:</strong> <span style="font-family:monospace; color:var(--primary);">${esc(m.memberCode)}</span></div>` : ''}
+        ${m.memberCode ? `<div><strong>Código:</strong> <span style="font-family:monospace; color:var(--primary);">${esc(m.memberCode)}</span></div>` : ''}
         ${memberLocLabel(m) ? `<div><strong>Local:</strong> ${memberLocLabel(m)}</div>` : ''}
-        <div><strong>Celular:</strong> ${m.phone ? esc(m.phone) : 'â€”'}</div>
-        <div><strong>CPF:</strong> ${m.cpf ? esc(m.cpf) : 'â€”'}</div>
+        <div><strong>Celular:</strong> ${m.phone ? esc(m.phone) : '�'}</div>
+        <div><strong>CPF:</strong> ${m.cpf ? esc(m.cpf) : '�'}</div>
         <div><strong>E-mail:</strong> ${esc(m.email)}</div>
-        <div><strong>Login ativo:</strong> ${m.hasLogin ? 'Sim' : 'NÃ£o (aguardando completo)'}</div>
+        <div><strong>Login ativo:</strong> ${m.hasLogin ? 'Sim' : 'Não (aguardando completo)'}</div>
       </div>
       <div id="memberEditBox" style="display:none; margin-top:12px;"></div>
       <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
@@ -3828,10 +3828,10 @@ function renderMemberDetailScreen() {
       </div>
     </div>
     <div class="card">
-      <h3 class="card-title">HistÃ³rico de contribuiÃ§Ãµes</h3>
+      <h3 class="card-title">Histórico de contribuições</h3>
       <div class="confirm-grid" style="margin-bottom:12px;">
         <div class="confirm-item"><div class="confirm-label">Total</div><div class="confirm-value">${fmtMoney(t.total || 0)}</div></div>
-        <div class="confirm-item"><div class="confirm-label">DÃ­zimos</div><div class="confirm-value">${fmtMoney(t.dizimo || 0)}</div></div>
+        <div class="confirm-item"><div class="confirm-label">Dízimos</div><div class="confirm-value">${fmtMoney(t.dizimo || 0)}</div></div>
         <div class="confirm-item"><div class="confirm-label">Ofertas</div><div class="confirm-value">${fmtMoney(t.oferta || 0)}</div></div>
         <div class="confirm-item"><div class="confirm-label">Recibos</div><div class="confirm-value">${t.count || 0}</div></div>
       </div>
@@ -3840,7 +3840,7 @@ function renderMemberDetailScreen() {
 }
 
 function metaLabel(p) {
-  return p === 'pix' ? 'PIX' : p === 'cartao' ? 'CartÃ£o' : 'Dinheiro';
+  return p === 'pix' ? 'PIX' : p === 'cartao' ? 'Cartão' : 'Dinheiro';
 }
 
 function toggleMemberEdit(id) {
@@ -3849,16 +3849,16 @@ function toggleMemberEdit(id) {
   if (!box || !m) return;
   if (box.style.display !== 'none') { box.style.display = 'none'; box.innerHTML = ''; return; }
   const congs = getManageableCongregations(currentUser);
-  const congOptions = '<option value="">Sem congregaÃ§Ã£o</option>' + congs.map(c =>
-    `<option value="${c.id}" ${String(m.congregationId) === String(c.id) ? 'selected' : ''}>${esc(c.code)} â€” ${esc(c.name)}</option>`).join('');
+  const congOptions = '<option value="">Sem congregação</option>' + congs.map(c =>
+    `<option value="${c.id}" ${String(m.congregationId) === String(c.id) ? 'selected' : ''}>${esc(c.code)} � ${esc(c.name)}</option>`).join('');
   box.style.display = 'block';
   box.innerHTML = `
     <div class="form-group"><label class="form-label">Nome</label><input class="form-input" id="memEditName" value="${esc(m.name)}"></div>
     <div class="form-group"><label class="form-label">Celular</label><input class="form-input" id="memEditPhone" value="${esc(m.phone || '')}" placeholder="(00) 00000-0000"></div>
     <div class="form-group"><label class="form-label">CPF</label><input class="form-input" id="memEditCpf" value="${esc(m.cpf || '')}"></div>
     <div class="form-group"><label class="form-label">CEP</label><input class="form-input" id="memEditCep" value="${esc(m.cep || '')}"></div>
-    <div class="form-group"><label class="form-label">NÃºmero</label><input class="form-input" id="memEditNumber" value="${esc(m.addressNumber || '')}"></div>
-    ${currentUser?.role !== 'tesoureiro_congregacao' ? `<div class="form-group"><label class="form-label">CongregaÃ§Ã£o</label><select class="form-select" id="memEditCong">${congOptions}</select></div>` : ''}
+    <div class="form-group"><label class="form-label">Número</label><input class="form-input" id="memEditNumber" value="${esc(m.addressNumber || '')}"></div>
+    ${currentUser?.role !== 'tesoureiro_congregacao' ? `<div class="form-group"><label class="form-label">Congregação</label><select class="form-select" id="memEditCong">${congOptions}</select></div>` : ''}
     <button class="btn btn-primary" onclick="saveMemberEdit(${id})">Salvar</button>`;
 }
 
@@ -3883,11 +3883,11 @@ async function saveMemberEdit(id) {
   }
 }
 
-// Abre o recibo de uma contribuiÃ§Ã£o do membro (reaproveita a tela de recibo).
+// Abre o recibo de uma contribuição do membro (reaproveita a tela de recibo).
 async function viewMemberReceipt(receiptId) {
   try {
     const out = await Api.get('/api/receipts/' + encodeURIComponent(receiptId));
-    if (!out.receipt) return showToast('Recibo nÃ£o encontrado', 'error');
+    if (!out.receipt) return showToast('Recibo não encontrado', 'error');
     lastReceipt = out.receipt;
     renderReceipt(out.receipt);
     navigate('screenReceipt');
@@ -3896,22 +3896,22 @@ async function viewMemberReceipt(receiptId) {
   }
 }
 
-// Mensagens de interaÃ§Ã£o por WhatsApp (agradecimento / felicitaÃ§Ã£o), editÃ¡veis.
+// Mensagens de interação por WhatsApp (agradecimento / felicitação), editáveis.
 function memberWhatsApp(id, kind) {
   const m = membersDetail && membersDetail.member && String(membersDetail.member.id) === String(id)
     ? membersDetail.member
     : memberById(id);
-  if (!m) return showToast('Membro nÃ£o encontrado', 'error');
+  if (!m) return showToast('Membro não encontrado', 'error');
   const phone = onlyDigits(m.phone || '');
   if (phone.length < 10) return showToast('Membro sem celular cadastrado', 'warning');
   const intl = '55' + phone;
-  const nome = String(m.name || '').split(' ')[0] || 'irmÃ£o(Ã£)';
+  const nome = String(m.name || '').split(' ')[0] || 'irmão(ã)';
   const total = m.totals && m.totals.total ? fmtMoney(m.totals.total) : '';
   let msg;
   if (kind === 'felicitacao') {
-    msg = `A paz do Senhor, ${nome}! A Assembleia de Deus MissÃµes se alegra com vocÃª e deseja as mais ricas bÃªnÃ§Ã£os de Deus sobre a sua vida e a sua famÃ­lia. FelicitaÃ§Ãµes!`;
+    msg = `A paz do Senhor, ${nome}! A Assembleia de Deus Missões se alegra com você e deseja as mais ricas bênçãos de Deus sobre a sua vida e a sua família. Felicitações!`;
   } else {
-    msg = `A paz do Senhor, ${nome}! A Assembleia de Deus MissÃµes agradece de coraÃ§Ã£o pela sua contribuiÃ§Ã£o${total ? ' (' + total + ')' : ''}. "Cada um contribua segundo tiver proposto no coraÃ§Ã£o" (2 CorÃ­ntios 9:7). Deus te abenÃ§oe!`;
+    msg = `A paz do Senhor, ${nome}! A Assembleia de Deus Missões agradece de coração pela sua contribuição${total ? ' (' + total + ')' : ''}. "Cada um contribua segundo tiver proposto no coração" (2 Coríntios 9:7). Deus te abençoe!`;
   }
   const custom = window.prompt('Mensagem para enviar (edite se quiser):', msg);
   if (custom === null) return;
@@ -3919,9 +3919,9 @@ function memberWhatsApp(id, kind) {
 }
 
 function exportMembersExcel() {
-  if (typeof XLSX === 'undefined') return showToast('ExportaÃ§Ã£o indisponÃ­vel offline', 'error');
+  if (typeof XLSX === 'undefined') return showToast('Exportação indisponível offline', 'error');
   if (!membersData.length) return showToast('Nada para exportar', 'warning');
-  const header = ['Nome', 'CÃ³digo', 'Celular', 'CPF', 'CEP', 'NÃºmero', 'Setor', 'CongregaÃ§Ã£o', 'Cadastro', 'Login ativo', 'Total contribuÃ­do', 'DÃ­zimos', 'Ofertas', 'Recibos'];
+  const header = ['Nome', 'Código', 'Celular', 'CPF', 'CEP', 'Número', 'Setor', 'Congregação', 'Cadastro', 'Login ativo', 'Total contribuído', 'Dízimos', 'Ofertas', 'Recibos'];
   const rows = membersData.map(m => [
     m.name,
     m.memberCode || '',
@@ -3932,7 +3932,7 @@ function exportMembersExcel() {
     m.sectorName || (m.sectorId ? String(m.sectorId).padStart(2, '0') : ''),
     m.congregationCode || m.congregationName || '',
     m.profileComplete ? 'Completo' : 'Incompleto',
-    m.hasLogin ? 'Sim' : 'NÃ£o',
+    m.hasLogin ? 'Sim' : 'Não',
     m.totals ? m.totals.total : 0,
     m.totals ? m.totals.dizimo : 0,
     m.totals ? m.totals.oferta : 0,
@@ -3947,7 +3947,7 @@ function exportMembersExcel() {
   showToast(`Planilha "${fileName}" gerada!`, 'success');
 }
 
-// Verifica se currentUser pode gerenciar o usuÃ¡rio-alvo
+// Verifica se currentUser pode gerenciar o usuário-alvo
 function canManageUser(target) {
   if (!canManage(currentUser)) return false;
   if (target.email === currentUser.email) return false;
@@ -3962,35 +3962,35 @@ function canManageUser(target) {
 function deleteUser(idx) {
   const u = USERS[idx];
   if (!u) return;
-  if (!canManageUser(u)) return showToast('VocÃª nÃ£o pode excluir este usuÃ¡rio', 'error');
-  showModal('Excluir UsuÃ¡rio', `Excluir "${u.name}" (${u.email})?`, async () => {
+  if (!canManageUser(u)) return showToast('Você não pode excluir este usuário', 'error');
+  showModal('Excluir Usuário', `Excluir "${u.name}" (${u.email})?`, async () => {
     if (HAS_FETCH_MODE() && u.id) {
       try { await Api.del('/api/users/' + encodeURIComponent(u.id)); }
       catch (e) { return apiErrorToast(e); }
-      try { await refreshUsers(); } catch (e) { /* mantÃ©m cache atual */ }
+      try { await refreshUsers(); } catch (e) { /* mantém cache atual */ }
     } else {
       USERS.splice(idx, 1);
       Storage.saveUsers(USERS);
     }
-    showToast('UsuÃ¡rio excluÃ­do', 'success');
+    showToast('Usuário excluído', 'success');
     renderUsersList();
   });
 }
 
-// Reset de senha do membro pelo admin: gera senha temporÃ¡ria para o fiel trocar no 1Âº acesso.
+// Reset de senha do membro pelo admin: gera senha temporária para o fiel trocar no 1º acesso.
 function resetUserPassword(idx) {
   const u = USERS[idx];
   if (!u) return;
-  if (!canManageUser(u)) return showToast('VocÃª nÃ£o pode redefinir a senha deste usuÃ¡rio', 'error');
+  if (!canManageUser(u)) return showToast('Você não pode redefinir a senha deste usuário', 'error');
   if (HAS_FETCH_MODE() && u.id) {
-    showModal('Redefinir Senha', `Gerar uma senha temporÃ¡ria para "${u.name}" (${u.email})? O fiel deverÃ¡ trocÃ¡-la no primeiro acesso.`, async () => {
+    showModal('Redefinir Senha', `Gerar uma senha temporária para "${u.name}" (${u.email})? O fiel deverá trocá-la no primeiro acesso.`, async () => {
       let out;
       try { out = await Api.post('/api/users/' + encodeURIComponent(u.id) + '/reset-password', {}); }
       catch (e) { return apiErrorToast(e); }
-      showModal('Senha TemporÃ¡ria', `Senha temporÃ¡ria de ${u.name}: ${out.temporaryPassword} â€” informe ao fiel por um canal seguro.`);
+      showModal('Senha Temporária', `Senha temporária de ${u.name}: ${out.temporaryPassword} � informe ao fiel por um canal seguro.`);
     });
   } else {
-    showToast('RedefiniÃ§Ã£o de senha exige conexÃ£o com o servidor', 'warning');
+    showToast('Redefinição de senha exige conexão com o servidor', 'warning');
   }
 }
 
@@ -4003,12 +4003,12 @@ function renderSectorRegisterScreen() {
 $('btnSaveSector')?.addEventListener('click', async () => {
   const name = $('sectorRegName').value.trim();
   if (!name) return showToast('Digite o nome do setor', 'error');
-  if (sectorsData.find(s => s.name.toLowerCase() === name.toLowerCase())) return showToast('Setor jÃ¡ existe', 'error');
+  if (sectorsData.find(s => s.name.toLowerCase() === name.toLowerCase())) return showToast('Setor já existe', 'error');
 
   if (HAS_FETCH_MODE()) {
     try { await Api.post('/api/sectors', { name }); }
     catch (e) { return apiErrorToast(e); }
-    try { await refreshSectors(); } catch (e) { /* mantÃ©m cache atual */ }
+    try { await refreshSectors(); } catch (e) { /* mantém cache atual */ }
   } else {
     const newId = Math.max(...sectorsData.map(s => s.id), 0) + 1;
     sectorsData.push({ id: newId, name, congregations: [] });
@@ -4026,10 +4026,10 @@ function renderSectorsList() {
   list.innerHTML = sectorsData.map((s, i) => `
     <div class="list-item">
       <div class="list-item-info">
-        <div class="list-item-title">${String(s.id).padStart(2,'0')} â€” ${s.name}</div>
-        <div class="list-item-sub">${s.congregations.length} congregaÃ§Ã£o(Ãµes)</div>
+        <div class="list-item-title">${String(s.id).padStart(2,'0')} � ${s.name}</div>
+        <div class="list-item-sub">${s.congregations.length} congregação(ões)</div>
       </div>
-      ${currentUser.role === 'sede' ? `<button class="btn btn-ghost" style="padding:8px; color:var(--error);" onclick="deleteSector(${i})">âœ•</button>` : ''}
+      ${currentUser.role === 'sede' ? `<button class="btn btn-ghost" style="padding:8px; color:var(--error);" onclick="deleteSector(${i})">�S"</button>` : ''}
     </div>
   `).join('');
 }
@@ -4037,36 +4037,36 @@ function renderSectorsList() {
 function deleteSector(idx) {
   const s = sectorsData[idx];
   if (!s) return;
-  showModal('Excluir Setor', `Excluir "${s.name}" e suas ${s.congregations.length} congregaÃ§Ãµes?`, async () => {
+  showModal('Excluir Setor', `Excluir "${s.name}" e suas ${s.congregations.length} congregações?`, async () => {
     if (HAS_FETCH_MODE() && s.id) {
       try { await Api.del('/api/sectors/' + encodeURIComponent(s.id)); }
       catch (e) { return apiErrorToast(e); }
-      try { await refreshSectors(); } catch (e) { /* mantÃ©m cache atual */ }
+      try { await refreshSectors(); } catch (e) { /* mantém cache atual */ }
     } else {
       sectorsData.splice(idx, 1);
       Storage.saveSectors(sectorsData);
     }
-    showToast('Setor excluÃ­do', 'success');
+    showToast('Setor excluído', 'success');
     renderSectorsList();
   });
 }
 
-// CADASTRO DE CONGREGAÃ‡Ã•ES (sede)
-let editingCongregation = null; // { secId, congId } quando em modo de ediÃ§Ã£o
+// CADASTRO DE CONGREGA�!�"ES (sede)
+let editingCongregation = null; // { secId, congId } quando em modo de edição
 
 function renderCongregationRegisterScreen() {
   const u = currentUser;
   if (!u || !['sede', 'tesoureiro_setor'].includes(u.role)) {
-    showToast('Somente a Tesouraria Sede ou de Setor cadastra congregaÃ§Ãµes', 'error');
+    showToast('Somente a Tesouraria Sede ou de Setor cadastra congregações', 'error');
     return navigate('screenAdmin');
   }
   editingCongregation = null;
 
   const sects = getManageableSectors(u);
   $('congRegSector').innerHTML = '<option value="">Selecione o setor</option>' + sects.map(s =>
-    `<option value="${s.id}">${String(s.id).padStart(2,'0')} â€” ${s.name}</option>`
+    `<option value="${s.id}">${String(s.id).padStart(2,'0')} � ${s.name}</option>`
   ).join('');
-  // Tesoureiro de setor: trava no prÃ³prio setor
+  // Tesoureiro de setor: trava no próprio setor
   $('congRegSector').disabled = u.role === 'tesoureiro_setor';
   if (u.role === 'tesoureiro_setor') {
     $('congRegSector').value = String(u.sectorId);
@@ -4088,12 +4088,12 @@ $('btnSaveCongregation')?.addEventListener('click', async () => {
   const pixKey = ($('congRegPix')?.value || '').trim();
   const pixKeyType = ($('congRegPixType')?.value || '').trim();
 
-  if (!secId || !code || !name) return showToast('Preencha setor, cÃ³digo e nome', 'error');
+  if (!secId || !code || !name) return showToast('Preencha setor, código e nome', 'error');
 
   const sec = sectorsData.find(s => s.id === secId);
-  if (!sec) return showToast('Setor nÃ£o encontrado', 'error');
+  if (!sec) return showToast('Setor não encontrado', 'error');
   const isEditing = !!editingCongregation;
-  if (!isEditing && sec.congregations.find(c => c.code === code)) return showToast('CÃ³digo jÃ¡ existe neste setor', 'error');
+  if (!isEditing && sec.congregations.find(c => c.code === code)) return showToast('Código já existe neste setor', 'error');
 
   const payload = { code, name, address, pixKey, pixKeyType };
   if (HAS_FETCH_MODE()) {
@@ -4104,7 +4104,7 @@ $('btnSaveCongregation')?.addEventListener('click', async () => {
         await Api.post(`/api/sectors/${secId}/congregations`, payload);
       }
     } catch (e) { return apiErrorToast(e); }
-    try { await refreshSectors(); } catch (e) { /* mantÃ©m cache atual */ }
+    try { await refreshSectors(); } catch (e) { /* mantém cache atual */ }
   } else {
     if (isEditing) {
       const target = sectorsData.find(s => s.id === editingCongregation.secId);
@@ -4123,7 +4123,7 @@ $('btnSaveCongregation')?.addEventListener('click', async () => {
   $('congRegAddress').value = '';
   if ($('congRegPixType')) $('congRegPixType').value = '';
   if ($('congRegPix')) $('congRegPix').value = '';
-  showToast(isEditing ? `CongregaÃ§Ã£o "${name}" atualizada!` : `CongregaÃ§Ã£o "${name}" cadastrada!`, 'success');
+  showToast(isEditing ? `Congregação "${name}" atualizada!` : `Congregação "${name}" cadastrada!`, 'success');
   renderCongsList();
 });
 
@@ -4139,7 +4139,7 @@ function editCongregation(secId, congId) {
   $('congRegAddress').value = c.address || '';
   if ($('congRegPixType')) $('congRegPixType').value = c.pixKeyType || '';
   if ($('congRegPix')) $('congRegPix').value = c.pixKey || '';
-  showToast(`Editando "${c.name}" â€” ajuste e salve`, 'info');
+  showToast(`Editando "${c.name}" � ajuste e salve`, 'info');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -4150,7 +4150,7 @@ function renderCongsList() {
   const secId = parseInt($('congRegSector').value);
   if (!secId) { list.innerHTML = '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:16px;">Selecione um setor</div>'; return; }
   const sec = sectorsData.find(s => s.id === secId);
-  if (!sec || !sec.congregations.length) { list.innerHTML = '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:16px;">Nenhuma congregaÃ§Ã£o neste setor</div>'; return; }
+  if (!sec || !sec.congregations.length) { list.innerHTML = '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:16px;">Nenhuma congregação neste setor</div>'; return; }
 
   const canEdit = u && (u.role === 'sede' || u.role === 'tesoureiro_setor');
   const canDelete = u && u.role === 'sede';
@@ -4158,33 +4158,33 @@ function renderCongsList() {
   list.innerHTML = sec.congregations.map((c) => `
     <div class="list-item">
       <div class="list-item-info">
-        <div class="list-item-title">${c.code} â€” ${c.name}</div>
-        <div class="list-item-sub">${c.address || 'Sem endereÃ§o'}</div>
-        <div class="list-item-sub">PIX: ${c.pixKey ? `${c.pixKey}${c.pixKeyType ? ' (' + c.pixKeyType + ')' : ''}` : '<span style="color:var(--warning);">nÃ£o informada</span>'}</div>
+        <div class="list-item-title">${c.code} � ${c.name}</div>
+        <div class="list-item-sub">${c.address || 'Sem endereço'}</div>
+        <div class="list-item-sub">PIX: ${c.pixKey ? `${c.pixKey}${c.pixKeyType ? ' (' + c.pixKeyType + ')' : ''}` : '<span style="color:var(--warning);">não informada</span>'}</div>
       </div>
-      ${canEdit ? `<button class="btn btn-ghost" style="padding:8px;" title="Editar" onclick="editCongregation(${sec.id}, ${c.id})">âœŽ</button>` : ''}
-      ${canDelete ? `<button class="btn btn-ghost" style="padding:8px; color:var(--error);" title="Excluir" onclick="deleteCongregation(${sec.id}, ${c.id})">âœ•</button>` : ''}
+      ${canEdit ? `<button class="btn btn-ghost" style="padding:8px;" title="Editar" onclick="editCongregation(${sec.id}, ${c.id})">�S}</button>` : ''}
+      ${canDelete ? `<button class="btn btn-ghost" style="padding:8px; color:var(--error);" title="Excluir" onclick="deleteCongregation(${sec.id}, ${c.id})">�S"</button>` : ''}
     </div>
   `).join('');
 }
 
 function deleteCongregation(secId, congId) {
-  if (currentUser?.role !== 'sede') { showToast('Somente a Tesouraria Sede exclui congregaÃ§Ãµes', 'error'); return; }
+  if (currentUser?.role !== 'sede') { showToast('Somente a Tesouraria Sede exclui congregações', 'error'); return; }
   const sec = sectorsData.find(s => s.id === secId);
   if (!sec) return;
   const idx = sec.congregations.findIndex(c => c.id === congId);
   if (idx < 0) return;
   const c = sec.congregations[idx];
-  showModal('Excluir CongregaÃ§Ã£o', `Excluir "${c.name}"?`, async () => {
+  showModal('Excluir Congregação', `Excluir "${c.name}"?`, async () => {
     if (HAS_FETCH_MODE()) {
       try { await Api.del(`/api/sectors/${secId}/congregations/${congId}`); }
       catch (e) { return apiErrorToast(e); }
-      try { await refreshSectors(); } catch (e) { /* mantÃ©m cache atual */ }
+      try { await refreshSectors(); } catch (e) { /* mantém cache atual */ }
     } else {
       sec.congregations.splice(idx, 1);
       Storage.saveSectors(sectorsData);
     }
-    showToast('CongregaÃ§Ã£o excluÃ­da', 'success');
+    showToast('Congregação excluída', 'success');
     renderCongsList();
   });
 }
@@ -4199,7 +4199,7 @@ function updateDashboardNav() {
   if (nav) nav.style.display = canViewDashboard(currentUser) ? 'flex' : 'none';
 }
 
-// VisÃ£o de dados por instÃ¢ncia (escopo do perfil)
+// Visão de dados por instância (escopo do perfil)
 function getScopedReceipts() {
   let all = Storage.getReceipts();
   const u = currentUser;
@@ -4221,12 +4221,12 @@ function getScopedReceipts() {
   return [];
 }
 
-// Recibos pendentes (dÃ­zimo/oferta de membro aguardando confirmaÃ§Ã£o) nÃ£o entram nos totais.
+// Recibos pendentes (dízimo/oferta de membro aguardando confirmação) não entram nos totais.
 function isPendingReceipt(r) { return r && r.status === 'pendente'; }
 // Lista de recibos que devem entrar nos totais (exclui pendentes).
 function confirmedOnly(list) { return (list || []).filter(r => !isPendingReceipt(r)); }
 
-// Despesas com o mesmo escopo de visÃ£o dos recebimentos
+// Despesas com o mesmo escopo de visão dos recebimentos
 function getScopedExpenses() {
   let all = Storage.getExpenses();
   const u = currentUser;
@@ -4261,7 +4261,7 @@ function renderDayPanel() {
   });
 
   const total = list.reduce((s, r) => s + r.value, 0);
-  const diz = list.filter(r => (r.type || '').startsWith('DÃ­zimo')).reduce((s, r) => s + r.value, 0);
+  const diz = list.filter(r => (r.type || '').startsWith('Dízimo')).reduce((s, r) => s + r.value, 0);
   const ofe = list.filter(r => (r.type || '').startsWith('Oferta')).reduce((s, r) => s + r.value, 0);
 
   $('dayTotal').textContent = fmtMoney(total);
@@ -4281,35 +4281,35 @@ function renderDayPanel() {
     $('dayBalance').textContent = fmtMoney(total - expTotal);
   }
 
-  $('dayUpdated').textContent = 'Atualizado Ã s ' + new Date().toLocaleTimeString('pt-BR');
+  $('dayUpdated').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR');
 
   const recent = list.slice().sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
   $('dayLastList').innerHTML = recent.length
     ? recent.map(r => `
       <div class="list-item" style="padding:8px 0;">
         <div class="list-item-info">
-          <div class="list-item-title" style="font-size:14px;">${r.person?.name || 'â€”'}</div>
-          <div class="list-item-sub">${r.type} â€¢ ${fmtTime(new Date(r.date))}</div>
+          <div class="list-item-title" style="font-size:14px;">${r.person?.name || '�'}</div>
+          <div class="list-item-sub">${r.type} ⬢ ${fmtTime(new Date(r.date))}</div>
         </div>
         <span class="list-item-badge">${fmtMoney(r.value)}</span>
       </div>`).join('')
-    : '<div style="color:var(--text-muted); font-size:13px; text-align:center; padding:8px;">Nenhum lanÃ§amento hoje ainda</div>';
+    : '<div style="color:var(--text-muted); font-size:13px; text-align:center; padding:8px;">Nenhum lançamento hoje ainda</div>';
 }
 
 // ============ FECHAMENTO SEMANAL (Segunda a Domingo) ============
 let weekOffset = 0;
 
-// Retorna a segunda-feira da semana da data informada, Ã s 00:00
+// Retorna a segunda-feira da semana da data informada, às 00:00
 function startOfWeekMonday(d) {
   const x = new Date(d);
   x.setHours(0, 0, 0, 0);
-  const day = x.getDay(); // 0=Dom ... 6=SÃ¡b
-  const diff = (day === 0) ? -6 : (1 - day); // recua atÃ© segunda
+  const day = x.getDay(); // 0=Dom ... 6=Sáb
+  const diff = (day === 0) ? -6 : (1 - day); // recua até segunda
   x.setDate(x.getDate() + diff);
   return x;
 }
 
-// NÃºmero da semana anual no padrÃ£o ISO 8601 (segunda a domingo).
+// Número da semana anual no padrão ISO 8601 (segunda a domingo).
 // Ex.: 2026-11-09 -> { week: 46, year: 2026, label: 'Semana 46/2026' }
 function isoWeekInfo(date) {
   const d = new Date(date);
@@ -4322,12 +4322,12 @@ function isoWeekInfo(date) {
   return { week, year, label: `Semana ${week}/${year}` };
 }
 
-// RÃ³tulo padrÃ£o usado em todo o app: "Semana 46/2026 â€¢ 09/11/2026 a 15/11/2026"
+// Rótulo padrão usado em todo o app: "Semana 46/2026 ⬢ 09/11/2026 a 15/11/2026"
 function weekRangeLabel(start, end) {
   return `${new Date(start).toLocaleDateString('pt-BR')} a ${new Date(end).toLocaleDateString('pt-BR')}`;
 }
 function weekLabelWithNumber(start, end) {
-  return `${isoWeekInfo(start).label} â€¢ ${weekRangeLabel(start, end)}`;
+  return `${isoWeekInfo(start).label} ⬢ ${weekRangeLabel(start, end)}`;
 }
 
 function getWeekRange() {
@@ -4354,7 +4354,7 @@ function renderWeeklyClose() {
       await refreshWeekClosures(displayedWeekStart());
       await refreshAlerts();
       await refreshPrestacoes(displayedWeekStart());
-    } catch (e) { /* falha de fundo: mantÃ©m o cache atual */ }
+    } catch (e) { /* falha de fundo: mantém o cache atual */ }
     wkRefreshInFlight = null;
     if (canViewWeekly(currentUser)) renderWeeklyCloseRaw();
   })();
@@ -4388,7 +4388,7 @@ function renderWeeklyCloseRaw() {
           <div class="list-item-info"><div class="list-item-title">${t}</div></div>
           <span class="list-item-badge" style="background:var(--primary); color:white;">${fmtMoney(v)}</span>
         </div>`).join('')
-    : '<div style="color:var(--text-muted); font-size:13px; text-align:center; padding:8px;">Sem receitas no perÃ­odo</div>';
+    : '<div style="color:var(--text-muted); font-size:13px; text-align:center; padding:8px;">Sem receitas no período</div>';
 
   renderExpenseList(expenses);
   fillExpenseCongSelect();
@@ -4401,17 +4401,17 @@ function renderWeeklyCloseRaw() {
   loadWeeklyOverview();
 }
 
-// Select de congregaÃ§Ã£o do lanÃ§amento de despesa, respeitando o escopo
+// Select de congregação do lançamento de despesa, respeitando o escopo
 function fillExpenseCongSelect() {
   const sel = $('expCong');
   const group = $('expCongGroup');
   if (!sel) return;
 
   if (currentUser.role === 'tesoureiro_congregacao' || currentUser.role === 'coletor') {
-    // Travado na prÃ³pria congregaÃ§Ã£o
+    // Travado na própria congregação
     const sec = sectorsData.find(s => s.id === currentUser.sectorId);
     const cong = sec?.congregations.find(c => c.id === currentUser.congregationId);
-    sel.innerHTML = cong ? `<option value="${currentUser.sectorId}|${currentUser.congregationId}">${cong.code} â€” ${cong.name}</option>` : '';
+    sel.innerHTML = cong ? `<option value="${currentUser.sectorId}|${currentUser.congregationId}">${cong.code} � ${cong.name}</option>` : '';
     sel.disabled = true;
     group.style.display = 'block';
     return;
@@ -4423,13 +4423,13 @@ function fillExpenseCongSelect() {
     : sectorsData.filter(s => s.id === currentUser.sectorId);
   const opts = [];
   allowed.forEach(s => s.congregations.forEach(c => {
-    opts.push(`<option value="${s.id}|${c.id}">Setor ${String(s.id).padStart(2,'0')} â€¢ ${c.code} â€” ${c.name}</option>`);
+    opts.push(`<option value="${s.id}|${c.id}">Setor ${String(s.id).padStart(2,'0')} ⬢ ${c.code} � ${c.name}</option>`);
   }));
   sel.innerHTML = opts.join('');
   sel.disabled = false;
   group.style.display = 'block';
 
-  // PrÃ©-seleciona a congregaÃ§Ã£o jÃ¡ escolhida no fluxo de coleta, se aplicÃ¡vel
+  // Pré-seleciona a congregação já escolhida no fluxo de coleta, se aplicável
   if (selectedCongregation && selectedSector) {
     sel.value = `${selectedSector.id}|${selectedCongregation.id}`;
   }
@@ -4451,12 +4451,12 @@ function dataURLtoBlob(dataUrl) {
 
 function receiptProofBtn(r) {
   if (!r || !r.comprovante) return '';
-  return `<button class="btn btn-ghost" style="padding:2px 8px; font-size:11px; color:var(--primary);" onclick="viewReceiptProof('${r.id}')">ðŸ“Ž Comprovante</button>`;
+  return `<button class="btn btn-ghost" style="padding:2px 8px; font-size:11px; color:var(--primary);" onclick="viewReceiptProof('${r.id}')">�x} Comprovante</button>`;
 }
 function receiptProofBadge(r) {
   if (!r) return '';
-  if (r.comprovante) return '<span style="font-size:11px; color:var(--primary); font-weight:600;">ðŸ“Ž comprovante</span>';
-  if (r.proofPending) return '<span style="font-size:11px; color:var(--warning,#b45309); font-weight:600;">â³ comprovante pendente</span>';
+  if (r.comprovante) return '<span style="font-size:11px; color:var(--primary); font-weight:600;">�x} comprovante</span>';
+  if (r.proofPending) return '<span style="font-size:11px; color:var(--warning,#b45309); font-weight:600;">⏳ comprovante pendente</span>';
   if (r.payment === 'pix' || r.payment === 'cartao') return '<span style="font-size:11px; color:var(--error); font-weight:600;">sem comprovante</span>';
   return '';
 }
@@ -4508,7 +4508,7 @@ async function viewReceiptProof(id) {
     } catch (_) {}
   }
   const proof = rec && rec.comprovante;
-  if (!proof || !proof.data) return showToast('Comprovante nÃ£o encontrado', 'warning');
+  if (!proof || !proof.data) return showToast('Comprovante não encontrado', 'warning');
   try {
     const blob = dataURLtoBlob(proof.data);
     const url = URL.createObjectURL(blob);
@@ -4516,7 +4516,7 @@ async function viewReceiptProof(id) {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   } catch (e) {
     console.error('[receipt-proof] open', e);
-    showToast('NÃ£o foi possÃ­vel abrir o comprovante', 'error');
+    showToast('Não foi possível abrir o comprovante', 'error');
   }
 }
 
@@ -4528,14 +4528,14 @@ async function viewComprovante(id) {
       exp = mapExpense(out.expense);
     } catch (e) { return apiErrorToast(e); }
   }
-  if (!exp || !exp.comprovante || !exp.comprovante.data) return showToast('Comprovante nÃ£o encontrado', 'warning');
+  if (!exp || !exp.comprovante || !exp.comprovante.data) return showToast('Comprovante não encontrado', 'warning');
   try {
     const blob = dataURLtoBlob(exp.comprovante.data);
     const url = URL.createObjectURL(blob);
     window.open(url, '_blank');
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   } catch (err) {
-    showToast('NÃ£o foi possÃ­vel abrir o comprovante', 'error');
+    showToast('Não foi possível abrir o comprovante', 'error');
   }
 }
 
@@ -4610,7 +4610,7 @@ function handleComprovanteFile(file) {
 function renderExpenseList(expenses) {
   const el = $('expList');
   if (!expenses.length) {
-    el.innerHTML = '<div style="color:var(--text-muted); font-size:13px; text-align:center; padding:8px;">Nenhuma despesa no perÃ­odo</div>';
+    el.innerHTML = '<div style="color:var(--text-muted); font-size:13px; text-align:center; padding:8px;">Nenhuma despesa no período</div>';
     return;
   }
   const reviewer = canReviewExpenses(currentUser);
@@ -4629,7 +4629,7 @@ function renderExpenseList(expenses) {
         <button class="btn btn-outline" style="padding:4px 10px; font-size:11px; color:var(--error);" onclick="reviewExpenseItem('${e.id}','reject')">Rejeitar</button>
       </div>`;
     } else if (isCong && needsReview) {
-      reviewActions = `<div style="margin-top:6px; font-size:11px; color:var(--accent-dark); font-weight:600;">Aguardando aprovaÃ§Ã£o do setor â€” vocÃª nÃ£o pode aprovar as prÃ³prias contas.</div>`;
+      reviewActions = `<div style="margin-top:6px; font-size:11px; color:var(--accent-dark); font-weight:600;">Aguardando aprovação do setor � você não pode aprovar as próprias contas.</div>`;
     }
     const note = e.reviewNote ? `<div class="list-item-sub" style="color:var(--text-muted);"><strong>${canceled ? 'Motivo do cancelamento:' : 'Obs. do setor:'}</strong> ${esc(e.reviewNote)}</div>` : '';
     const cancelButton = canceled
@@ -4639,9 +4639,9 @@ function renderExpenseList(expenses) {
       <div class="list-item" style="align-items:flex-start;">
         <div class="list-item-info">
           <div class="list-item-title">${e.category} ${expenseReviewBadge(e)}</div>
-          <div class="list-item-sub">${e.description ? e.description + ' â€¢ ' : ''}${paymentLabel(expensePayment(e))} â€¢ ${fmtDate(new Date(e.date))}${local ? ' â€¢ ' + local : ''}</div>
+          <div class="list-item-sub">${e.description ? e.description + ' ⬢ ' : ''}${paymentLabel(expensePayment(e))} ⬢ ${fmtDate(new Date(e.date))}${local ? ' ⬢ ' + local : ''}</div>
           ${note}
-          ${e.comprovante ? `<button class="btn btn-ghost" style="padding:2px 8px; font-size:11px; color:var(--primary);" onclick="viewComprovante('${e.id}')">ðŸ“Ž Comprovante</button>` : ''}
+          ${e.comprovante ? `<button class="btn btn-ghost" style="padding:2px 8px; font-size:11px; color:var(--primary);" onclick="viewComprovante('${e.id}')">�x} Comprovante</button>` : ''}
           ${reviewActions}
         </div>
         <span class="list-item-badge" style="background:${canceled ? '#9ca3af' : 'var(--error)'}; color:white;">${fmtMoney(e.value)}</span>
@@ -4650,21 +4650,21 @@ function renderExpenseList(expenses) {
   }).join('');
 }
 
-// LanÃ§ar despesa
+// Lançar despesa
 $('btnAddExpense')?.addEventListener('click', async () => {
   const value = parseFloat(($('expValue').value || '').replace(',', '.'));
   const category = $('expCategory').value;
   const description = $('expDesc').value.trim();
   const dateVal = $('expDate').value || new Date().toISOString().slice(0, 10);
 
-  if (!value || value <= 0) return showToast('Informe um valor vÃ¡lido para a despesa', 'error');
+  if (!value || value <= 0) return showToast('Informe um valor válido para a despesa', 'error');
 
-  // "Outros" exige discriminaÃ§Ã£o do tipo da despesa
+  // "Outros" exige discriminação do tipo da despesa
   if (category === 'Outros' && !description) {
-    return showToast('Para "Outros", discrimine o tipo da despesa (obrigatÃ³rio)', 'error');
+    return showToast('Para "Outros", discrimine o tipo da despesa (obrigatório)', 'error');
   }
 
-  // Comprovante Ã© obrigatÃ³rio para toda despesa
+  // Comprovante é obrigatório para toda despesa
   if (!currentComprovante) {
     return showToast('Anexe o comprovante da despesa (imagem ou PDF)', 'error');
   }
@@ -4675,7 +4675,7 @@ $('btnAddExpense')?.addEventListener('click', async () => {
     const parts = ($('expCong').value || '').split('|');
     sectorId = parseInt(parts[0]) || null;
     congregationId = parseInt(parts[1]) || null;
-    if (!congregationId) return showToast('Selecione a congregaÃ§Ã£o', 'error');
+    if (!congregationId) return showToast('Selecione a congregação', 'error');
   }
 
   // Regra: n?o permitir lan?amento em movimento fechado (dia/semana)
@@ -4683,26 +4683,26 @@ $('btnAddExpense')?.addEventListener('click', async () => {
   await refreshWeekClosures(expDate).catch(()=>{});
   if (!assertMovementOpenForEntry(sectorId, congregationId, expDate, 'despesa')) return;
 
-  // ConfirmaÃ§Ã£o antes de salvar (evita retrabalho/reabertura)
+  // Confirmação antes de salvar (evita retrabalho/reabertura)
   const _sec = (sectorsData||[]).find(s => String(s.id) === String(sectorId));
   const _cong = _sec ? (_sec.congregations||[]).find(c => String(c.id) === String(congregationId)) : null;
-  const _dest = _cong ? (_cong.code + ' - ' + _cong.name) : (_sec ? _sec.name : 'â€”');
-  const _ok = await confirmModalHtml('Confirmar lanÃ§amento de despesa', `
+  const _dest = _cong ? (_cong.code + ' - ' + _cong.name) : (_sec ? _sec.name : '�');
+  const _ok = await confirmModalHtml('Confirmar lançamento de despesa', `
     <div style="text-align:left; font-size:13px; line-height:1.55;">
-      <p style="margin:0 0 10px; color:var(--text-muted);">Confira os dados antes de salvar. Isso evita lanÃ§amento errado e retrabalho.</p>
+      <p style="margin:0 0 10px; color:var(--text-muted);">Confira os dados antes de salvar. Isso evita lançamento errado e retrabalho.</p>
       <div style="display:grid; gap:8px;">
         <div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Tipo/Categoria</span><strong>${esc(category)}</strong></div>
         <div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Valor</span><strong style="color:var(--primary);">${fmtMoney(value)}</strong></div>
         <div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Data</span><strong>${fmtDate(expDate)}</strong></div>
-        <div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>CongregaÃ§Ã£o/Setor</span><strong>${esc(_dest)}</strong></div>
-        ${description ? `<div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>DescriÃ§Ã£o</span><strong>${esc(description)}</strong></div>` : ''}
+        <div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Congregação/Setor</span><strong>${esc(_dest)}</strong></div>
+        ${description ? `<div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Descrição</span><strong>${esc(description)}</strong></div>` : ''}
       </div>
-    </div>`, { confirmLabel: 'Confirmar lanÃ§amento', confirmClass: 'btn-primary' });
+    </div>`, { confirmLabel: 'Confirmar lançamento', confirmClass: 'btn-primary' });
   if (!_ok) return;
 
   let exp;
   let queued = false;
-  // CongregaÃ§Ã£o lanÃ§a como pendente; setor/sede jÃ¡ lanÃ§am aprovado.
+  // Congregação lança como pendente; setor/sede já lançam aprovado.
   const createdByReviewer = canReviewExpenses(currentUser);
   const localReview = createdByReviewer
     ? { status: 'approved', reviewStatus: 'approved' }
@@ -4756,13 +4756,13 @@ $('btnAddExpense')?.addEventListener('click', async () => {
   $('expDesc').value = '';
   if ($('expPayment')) $('expPayment').value = 'dinheiro';
   resetComprovante();
-  showToast(queued ? 'Sem internet â€” despesa salva no aparelho e serÃ¡ enviada depois' : 'Despesa lanÃ§ada!', queued ? 'warning' : 'success');
+  showToast(queued ? 'Sem internet � despesa salva no aparelho e será enviada depois' : 'Despesa lançada!', queued ? 'warning' : 'success');
 
-  // Verifica limite de 40% da semana para a congregaÃ§Ã£o da despesa
+  // Verifica limite de 40% da semana para a congregação da despesa
   const sums = weekSumsFor(scopeCong(sectorId, congregationId), weekStartDate(exp.date));
   if (sums.exceeded) {
     registerExcessAlert('congregacao', sectorId, congregationId, weekStartDate(exp.date), sums, '');
-    showToast(`AtenÃ§Ã£o: despesas em ${Math.round(sums.ratio*100)}% das receitas (limite 40%). Alerta enviado ao admin sede.`, 'warning');
+    showToast(`Atenção: despesas em ${Math.round(sums.ratio*100)}% das receitas (limite 40%). Alerta enviado ao admin sede.`, 'warning');
   }
   renderWeeklyClose();
 });
@@ -4775,8 +4775,8 @@ $('expComprovante')?.addEventListener('change', (e) => {
 function cancelExpenseItem(id) {
   const exp = Storage.getExpenses().find(e => String(e.id) === String(id));
   if (!exp) return;
-  if (isCanceledExpense(exp)) return showToast('Esta despesa jÃ¡ estÃ¡ cancelada', 'warning');
-  showModal('Cancelar Despesa', `Cancelar despesa "${exp.category}" de ${fmtMoney(exp.value)}? O lanÃ§amento serÃ¡ mantido como CANCELADO para auditoria.`, async () => {
+  if (isCanceledExpense(exp)) return showToast('Esta despesa já está cancelada', 'warning');
+  showModal('Cancelar Despesa', `Cancelar despesa "${exp.category}" de ${fmtMoney(exp.value)}? O lançamento será mantido como CANCELADO para auditoria.`, async () => {
     let note = '';
     try { note = window.prompt('Motivo do cancelamento (opcional):') || ''; } catch (e) { note = ''; }
     if (HAS_FETCH_MODE()) {
@@ -4799,8 +4799,8 @@ function cancelExpenseItem(id) {
   });
 }
 
-// AprovaÃ§Ã£o/rejeiÃ§Ã£o da despesa pelo setor (ou sede). A congregaÃ§Ã£o nunca aprova
-// as prÃ³prias contas: apenas o setor responsÃ¡vel libera o fechamento da semana.
+// Aprovação/rejeição da despesa pelo setor (ou sede). A congregação nunca aprova
+// as próprias contas: apenas o setor responsável libera o fechamento da semana.
 async function reviewExpenseItem(id, action) {
   if (!id) return;
   if (!canReviewExpenses(currentUser)) {
@@ -4808,7 +4808,7 @@ async function reviewExpenseItem(id, action) {
   }
   let note = '';
   if (action === 'reject' || action === 'flag') {
-    note = promptJustification(action === 'reject' ? 'Motivo da rejeiÃ§Ã£o da despesa:' : 'Motivo do sinal:');
+    note = promptJustification(action === 'reject' ? 'Motivo da rejeição da despesa:' : 'Motivo do sinal:');
     if (!note) return showToast('Informe o motivo', 'error');
   }
   const stateMap = { approve: 'approved', reject: 'rejected', flag: 'flagged', pending: 'pending' };
@@ -4841,7 +4841,7 @@ window.reviewExpenseItem = reviewExpenseItem;
 
 // Exportar fechamento semanal em Excel
 function exportWeeklyExcel() {
-  if (typeof XLSX === 'undefined') return showToast('Biblioteca Excel nÃ£o carregada', 'error');
+  if (typeof XLSX === 'undefined') return showToast('Biblioteca Excel não carregada', 'error');
   const { start, end } = getWeekRange();
   const inRange = (d) => { const t = new Date(d).getTime(); return t >= start.getTime() && t <= end.getTime(); };
   const receipts = confirmedOnly(getScopedReceipts()).filter(r => inRange(r.date));
@@ -4853,7 +4853,7 @@ function exportWeeklyExcel() {
   const wb = XLSX.utils.book_new();
 
   // Receitas
-  const recHeader = ['NÂº Recibo', 'Data', 'Hora', 'Pessoa', 'Tipo', 'Valor (R$)', 'Setor', 'CongregaÃ§Ã£o'];
+  const recHeader = ['Nº Recibo', 'Data', 'Hora', 'Pessoa', 'Tipo', 'Valor (R$)', 'Setor', 'Congregação'];
   const recRows = receipts.map(r => {
     const s = sectorsData.find(x => x.id === r.sectorId);
     const c = s?.congregations.find(x => x.id === r.congregationId);
@@ -4865,7 +4865,7 @@ function exportWeeklyExcel() {
   XLSX.utils.book_append_sheet(wb, wsRec, 'Receitas');
 
   // Despesas
-  const expHeader = ['Data', 'Categoria', 'DescriÃ§Ã£o', 'Setor', 'CongregaÃ§Ã£o', 'Valor (R$)', 'SituaÃ§Ã£o'];
+  const expHeader = ['Data', 'Categoria', 'Descrição', 'Setor', 'Congregação', 'Valor (R$)', 'Situação'];
   const expRows = expenses.map(e => {
     const s = sectorsData.find(x => x.id === e.sectorId);
     const c = s?.congregations.find(x => x.id === e.congregationId);
@@ -4884,14 +4884,14 @@ function exportWeeklyExcel() {
   const exceeded = expenseTotal > income * EXPENSE_LIMIT_RATIO;
   const resRows = [
     ['FECHAMENTO SEMANAL'],
-    ['PerÃ­odo:', periodStr],
-    ['ResponsÃ¡vel:', currentUser?.name || ''],
+    ['Período:', periodStr],
+    ['Responsável:', currentUser?.name || ''],
     ['Gerado em:', fmtDate() + ' ' + fmtTime()],
     [],
     ['RECEITAS POR TIPO', 'Valor (R$)'],
     ...Object.entries(byType).map(([t, v]) => [t, v]),
     ['TOTAL RECEITAS', income],
-    ['â†³ DÃ­zimos/ofertas de casa (membros)', receipts.filter(r => r.source === 'membro').reduce((s,r)=>s+r.value,0)],
+    ['� � Dízimos/ofertas de casa (membros)', receipts.filter(r => r.source === 'membro').reduce((s,r)=>s+r.value,0)],
     [],
     ['DESPESAS POR CATEGORIA', 'Valor (R$)'],
     ...Object.entries(byCat).map(([c, v]) => [c, v]),
@@ -4902,8 +4902,8 @@ function exportWeeklyExcel() {
     ['CONTROLE DO LIMITE DE DESPESAS', ''],
     ['Limite permitido (40% das receitas)', income * EXPENSE_LIMIT_RATIO],
     ['% Despesas / Receitas', `${Math.round(ratio * 100)}%`],
-    ['SituaÃ§Ã£o', expenseTotal > income * EXPENSE_LIMIT_RATIO ? 'EXCEDIDO' : 'Dentro do limite'],
-    ['Justificativa do excedente', currentWeekJustification() || (expenseTotal > income * EXPENSE_LIMIT_RATIO ? '(nÃ£o informada)' : 'â€”')]
+    ['Situação', expenseTotal > income * EXPENSE_LIMIT_RATIO ? 'EXCEDIDO' : 'Dentro do limite'],
+    ['Justificativa do excedente', currentWeekJustification() || (expenseTotal > income * EXPENSE_LIMIT_RATIO ? '(não informada)' : '�')]
   ];
   const wsRes = XLSX.utils.aoa_to_sheet(resRows);
   wsRes['!cols'] = [{wch:30},{wch:16}];
@@ -4938,10 +4938,10 @@ function printWeekly() {
       .total { font-size: 15px; font-weight: bold; }
       .bal { font-size: 16px; font-weight: bold; color: #2E7D32; }
     </style></head><body>
-    <h1>ASSEMBLEIA DE DEUS MISSÃ•ES â€” Fechamento Semanal</h1>
+    <h1>ASSEMBLEIA DE DEUS MISS�"ES � Fechamento Semanal</h1>
     <div class="meta">
-      PerÃ­odo (Seg a Dom): ${start.toLocaleDateString('pt-BR')} a ${end.toLocaleDateString('pt-BR')} â€¢
-      Gerado em: ${fmtDate()} ${fmtTime()} â€¢ ResponsÃ¡vel: ${currentUser?.name || ''}
+      Período (Seg a Dom): ${start.toLocaleDateString('pt-BR')} a ${end.toLocaleDateString('pt-BR')} ⬢
+      Gerado em: ${fmtDate()} ${fmtTime()} ⬢ Responsável: ${currentUser?.name || ''}
     </div>
 
     <h2>Receitas por Tipo</h2>
@@ -4955,7 +4955,7 @@ function printWeekly() {
 
     <h2>Despesas</h2>
     <table>
-      <thead><tr><th>Data</th><th>Categoria</th><th>DescriÃ§Ã£o</th><th>SituaÃ§Ã£o</th><th class="right">Valor</th></tr></thead>
+      <thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Situação</th><th class="right">Valor</th></tr></thead>
       <tbody>
         ${expenses.map(e => `<tr><td>${fmtDate(new Date(e.date))}</td><td>${e.category}</td><td>${e.description || ''}</td><td>${isCanceledExpense(e) ? 'Cancelada' : expenseReviewState(e)}</td><td class="right">${fmtMoney(e.value)}</td></tr>`).join('') || '<tr><td colspan="5">Sem despesas</td></tr>'}
       </tbody>
@@ -4969,8 +4969,8 @@ function printWeekly() {
       <tbody>
         <tr><td>Limite permitido (40% das receitas)</td><td class="right">${fmtMoney(income * EXPENSE_LIMIT_RATIO)}</td></tr>
         <tr><td>% Despesas / Receitas</td><td class="right">${income > 0 ? Math.round((expenseTotal / income) * 100) : (expenseTotal > 0 ? 100 : 0)}%</td></tr>
-        <tr><td><strong>SituaÃ§Ã£o</strong></td><td class="right" style="color:${expenseTotal > income * EXPENSE_LIMIT_RATIO ? '#C62828' : '#2E7D32'}; font-weight:bold;">${expenseTotal > income * EXPENSE_LIMIT_RATIO ? 'EXCEDIDO' : 'Dentro do limite'}</td></tr>
-        <tr><td>Justificativa do excedente</td><td class="right">${currentWeekJustification() || (expenseTotal > income * EXPENSE_LIMIT_RATIO ? '(nÃ£o informada)' : 'â€”')}</td></tr>
+        <tr><td><strong>Situação</strong></td><td class="right" style="color:${expenseTotal > income * EXPENSE_LIMIT_RATIO ? '#C62828' : '#2E7D32'}; font-weight:bold;">${expenseTotal > income * EXPENSE_LIMIT_RATIO ? 'EXCEDIDO' : 'Dentro do limite'}</td></tr>
+        <tr><td>Justificativa do excedente</td><td class="right">${currentWeekJustification() || (expenseTotal > income * EXPENSE_LIMIT_RATIO ? '(não informada)' : '�')}</td></tr>
       </tbody>
     </table>
     <script>setTimeout(()=>window.print(),300)<\/script>
@@ -4986,8 +4986,8 @@ function renderDashboard() {
     return navigate(currentUser?.role === 'coletor' ? 'screenDay' : 'screenModule');
   }
 
-  // Popula filtros de setor/congregaÃ§Ã£o conforme o escopo do perfil.
-  // Coletor e tesoureiro de congregaÃ§Ã£o: SEM visÃ£o de setor â€” sÃ³ a prÃ³pria congregaÃ§Ã£o.
+  // Popula filtros de setor/congregação conforme o escopo do perfil.
+  // Coletor e tesoureiro de congregação: SEM visão de setor � só a própria congregação.
   const u = currentUser;
   const secGroup = $('dashSectorGroup');
   const congGroup = $('dashCongGroup');
@@ -5002,11 +5002,11 @@ function renderDashboard() {
     const sec = sectorsData.find(s => s.id === u.sectorId);
     const cong = sec?.congregations.find(c => c.id === u.congregationId);
     congSel.innerHTML = cong
-      ? `<option value="${u.congregationId}">${cong.code} â€” ${cong.name}</option>`
-      : '<option value="">Sem congregaÃ§Ã£o vinculada</option>';
+      ? `<option value="${u.congregationId}">${cong.code} � ${cong.name}</option>`
+      : '<option value="">Sem congregação vinculada</option>';
     congSel.value = String(u.congregationId ?? '');
     congSel.disabled = true;
-    secSel.value = ''; // nÃ£o filtra por setor
+    secSel.value = ''; // não filtra por setor
   } else {
     congSel.disabled = false;
     const prevSec = secSel.value;
@@ -5014,13 +5014,13 @@ function renderDashboard() {
       ? sectorsData
       : sectorsData.filter(s => s.id === u.sectorId);
     secSel.innerHTML = '<option value="">Todos</option>' + scopedSectors.map(s =>
-      `<option value="${s.id}">${String(s.id).padStart(2,'0')} â€” ${s.name}</option>`
+      `<option value="${s.id}">${String(s.id).padStart(2,'0')} � ${s.name}</option>`
     ).join('');
-    // Se sÃ³ hÃ¡ um setor no escopo, fixa nele
+    // Se só há um setor no escopo, fixa nele
     if (scopedSectors.length === 1) secSel.value = String(scopedSectors[0].id);
     else if (prevSec) secSel.value = prevSec;
 
-    // CongregaÃ§Ãµes do escopo (restringidas ao setor selecionado, se houver)
+    // Congregações do escopo (restringidas ao setor selecionado, se houver)
     const secId = secSel.value ? Number(secSel.value) : null;
     const congList = [];
     scopedSectors.forEach(s => {
@@ -5029,13 +5029,13 @@ function renderDashboard() {
     });
     const prevCong = congSel.value;
     congSel.innerHTML = '<option value="">Todas</option>' + congList.map(c =>
-      `<option value="${c.id}">${String(c.secId).padStart(2,'0')} â€¢ ${c.code} â€” ${c.name}</option>`
+      `<option value="${c.id}">${String(c.secId).padStart(2,'0')} ⬢ ${c.code} � ${c.name}</option>`
     ).join('');
     if (prevCong && congList.some(c => String(c.id) === prevCong)) congSel.value = prevCong;
     else congSel.value = '';
   }
 
-  // Data padrÃ£o: Ãºltimos 30 dias
+  // Data padrão: últimos 30 dias
   if (!$('dashDateFrom').value && !$('dashDateTo').value) {
     const to = new Date();
     const from = new Date();
@@ -5094,7 +5094,7 @@ function applyDashFilters() {
   return list.sort((a,b) => new Date(b.date) - new Date(a.date));
 }
 
-// Mesmos filtros de perÃ­odo/setor/congregaÃ§Ã£o, aplicados Ã s despesas (escopo do perfil)
+// Mesmos filtros de período/setor/congregação, aplicados às despesas (escopo do perfil)
 function applyDashExpenseFilters() {
   let list = getScopedExpenses();
   const from = $('dashDateFrom').value;
@@ -5131,7 +5131,7 @@ function renderDashExpenses(expenses, incomeTotal) {
 
   const list = $('dashExpenses');
   if (!expenses.length) {
-    list.innerHTML = '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:16px;">Nenhuma despesa no perÃ­odo</div>';
+    list.innerHTML = '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:16px;">Nenhuma despesa no período</div>';
     return;
   }
   const shown = expenses.slice(0, 50);
@@ -5141,8 +5141,8 @@ function renderDashExpenses(expenses, incomeTotal) {
     return `
       <div class="list-item">
         <div class="list-item-info">
-          <div class="list-item-title">${e.category}${e.description ? ' â€” ' + e.description : ''} ${expenseReviewBadge(e)}</div>
-          <div class="list-item-sub">${fmtDate(new Date(e.date))} â€¢ ${s ? String(s.id).padStart(2,'0') : '?'}/${c ? c.code : '?'}${e.createdBy ? ' â€¢ ' + e.createdBy : ''}${isCanceledExpense(e) && e.reviewNote ? ' â€¢ ' + esc(e.reviewNote) : ''}</div>
+          <div class="list-item-title">${e.category}${e.description ? ' � ' + e.description : ''} ${expenseReviewBadge(e)}</div>
+          <div class="list-item-sub">${fmtDate(new Date(e.date))} ⬢ ${s ? String(s.id).padStart(2,'0') : '?'}/${c ? c.code : '?'}${e.createdBy ? ' ⬢ ' + e.createdBy : ''}${isCanceledExpense(e) && e.reviewNote ? ' ⬢ ' + esc(e.reviewNote) : ''}</div>
         </div>
         <span class="list-item-badge" style="background:${isCanceledExpense(e) ? '#9ca3af' : 'var(--error)'}; color:white;">${fmtMoney(e.value)}</span>
       </div>`;
@@ -5162,15 +5162,15 @@ function clearDashFilters() {
 function groupBy(list, keyFn) {
   const acc = {};
   list.forEach(r => {
-    const k = keyFn(r) || 'NÃ£o informado';
+    const k = keyFn(r) || 'Não informado';
     acc[k] = (acc[k] || 0) + r.value;
   });
   return acc;
 }
 
 // ============ PORTAL DO MEMBRO ============
-// ============ CADASTRO OBRIGATÃ“RIO DO MEMBRO (1Âº acesso) ============
-// Base de dados do membro usada pelos demais mÃ³dulos (identificaÃ§Ã£o, relatÃ³rios, WhatsApp).
+// ============ CADASTRO OBRIGAT�RIO DO MEMBRO (1º acesso) ============
+// Base de dados do membro usada pelos demais módulos (identificação, relatórios, WhatsApp).
 let memberProfileEditing = false;
 
 function memberKey(u) {
@@ -5244,7 +5244,7 @@ function renderMemberProfileSection() {
     $('memberCep').value = p.cep || '';
     $('memberNumber').value = p.addressNumber || '';
     $('memberPhone').value = p.phone || '';
-    $('memberGateTag').textContent = complete ? 'ediÃ§Ã£o dos dados' : 'obrigatÃ³rio no 1Âº acesso';
+    $('memberGateTag').textContent = complete ? 'edição dos dados' : 'obrigatório no 1º acesso';
     $('memberGateCancel').style.display = complete ? 'block' : 'none';
     $('memberGateError').style.display = 'none';
     gate.style.display = 'block';
@@ -5257,9 +5257,9 @@ function renderMemberProfileSection() {
     ['Nome completo', p.name],
     ['CPF', p.cpf],
     ['CEP', p.cep],
-    ['NÂº da residÃªncia', p.addressNumber],
+    ['Nº da residência', p.addressNumber],
     ['Telefone / WhatsApp', p.phone]
-  ].map(([label, val]) => `<div class="list-item"><div class="list-item-info"><div class="list-item-sub">${label}</div><div class="list-item-title">${val || 'â€”'}</div></div></div>`).join('');
+  ].map(([label, val]) => `<div class="list-item"><div class="list-item-info"><div class="list-item-sub">${label}</div><div class="list-item-title">${val || '�'}</div></div></div>`).join('');
   $('memberProfileCard').style.display = 'block';
   $('memberProfileView').innerHTML = rows;
 }
@@ -5272,10 +5272,10 @@ async function saveMemberProfile() {
   const phone = onlyDigits($('memberPhone').value);
   const errs = [];
   if (name.length < 5 || !name.includes(' ')) errs.push('Informe o nome completo (nome e sobrenome).');
-  if (cpf.length !== 11 || !validCpf(cpf)) errs.push('CPF invÃ¡lido.');
-  if (cep.length !== 8) errs.push('CEP invÃ¡lido (8 dÃ­gitos).');
-  if (!addressNumber) errs.push('Informe o nÃºmero da residÃªncia.');
-  if (phone.length < 10 || phone.length > 11) errs.push('Telefone/WhatsApp invÃ¡lido (DDD + nÃºmero).');
+  if (cpf.length !== 11 || !validCpf(cpf)) errs.push('CPF inválido.');
+  if (cep.length !== 8) errs.push('CEP inválido (8 dígitos).');
+  if (!addressNumber) errs.push('Informe o número da residência.');
+  if (phone.length < 10 || phone.length > 11) errs.push('Telefone/WhatsApp inválido (DDD + número).');
   const errBox = $('memberGateError');
   if (errs.length) {
     errBox.innerHTML = errs.map(e => '&bull; ' + e).join('<br>');
@@ -5325,12 +5325,12 @@ function cancelMemberProfileEdit() {
 
 function renderMemberPortal() {
   if (currentUser?.role !== 'membro') { showToast('Acesso restrito', 'error'); return navigate('screenLogin'); }
-  const code = currentUser.memberCode || 'â€”';
+  const code = currentUser.memberCode || '�';
   $('memberCodeDisplay').textContent = code;
   const sec = sectorsData.find(s => s.id === currentUser.sectorId);
   const cong = sec?.congregations.find(c => c.id === currentUser.congregationId);
   $('memberSubtitle').textContent = cong
-    ? `${String(sec.id).padStart(2,'0')} â€” ${sec.name} â€¢ ${cong.code} â€” ${cong.name}`
+    ? `${String(sec.id).padStart(2,'0')} � ${sec.name} ⬢ ${cong.code} � ${cong.name}`
     : (currentUser.email || '');
   renderMemberQR(code);
   renderMemberGive();
@@ -5338,7 +5338,7 @@ function renderMemberPortal() {
   renderMemberProfileSection();
 }
 
-// Chave PIX da congregaÃ§Ã£o do membro (para dizimar/ofertar de casa).
+// Chave PIX da congregação do membro (para dizimar/ofertar de casa).
 function memberCongregationPix() {
   const sec = sectorsData.find(s => s.id === currentUser?.sectorId);
   const cong = sec?.congregations.find(c => c.id === currentUser?.congregationId);
@@ -5353,12 +5353,12 @@ function renderMemberGive() {
   const box = $('memberPixBox');
   if (!box) return;
   const { cong, pixKey, pixKeyType } = memberCongregationPix();
-  const congName = cong ? `${cong.code} â€” ${cong.name}` : (currentUser?.congregationName || '');
+  const congName = cong ? `${cong.code} � ${cong.name}` : (currentUser?.congregationName || '');
   if (!pixKey) {
     box.innerHTML = `
       <div style="border:1px solid var(--warning); border-radius:8px; padding:12px; background:#FFF7E6;">
-        <div style="font-size:13px; color:var(--warning); font-weight:600;">Chave PIX ainda nÃ£o cadastrada</div>
-        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">A tesouraria da congregaÃ§Ã£o ${congName} precisa cadastrar a chave PIX. VocÃª jÃ¡ pode registrar seu dÃ­zimo/oferta abaixo para entrar no sistema.</div>
+        <div style="font-size:13px; color:var(--warning); font-weight:600;">Chave PIX ainda não cadastrada</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">A tesouraria da congregação ${congName} precisa cadastrar a chave PIX. Você já pode registrar seu dízimo/oferta abaixo para entrar no sistema.</div>
       </div>`;
     return;
   }
@@ -5372,7 +5372,7 @@ function renderMemberGive() {
   window.__memberPixCode = code;
   box.innerHTML = `
     <div style="border:1px solid var(--border); border-radius:8px; padding:12px; background:#F5F5F0;">
-      <div style="font-size:12px; color:var(--text-muted);">PIX da congregaÃ§Ã£o ${congName}${pixKeyType ? ' (' + pixKeyType + ')' : ''}</div>
+      <div style="font-size:12px; color:var(--text-muted);">PIX da congregação ${congName}${pixKeyType ? ' (' + pixKeyType + ')' : ''}</div>
       <div style="display:flex; align-items:center; gap:8px; margin-top:4px;">
         <code id="memberPixValue" style="flex:1; font-size:15px; font-weight:600; color:var(--primary); word-break:break-all;">${pixKey}</code>
         <button class="btn btn-ghost" style="padding:6px 10px; white-space:nowrap;" onclick="copyMemberPix()">Copiar chave</button>
@@ -5383,7 +5383,7 @@ function renderMemberGive() {
   const qr = $('memberPixQr');
   if (qr) {
     if (typeof QRCode === 'undefined') {
-      qr.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">QR indisponÃ­vel offline â€” use o copia-e-cola.</div>';
+      qr.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">QR indisponível offline � use o copia-e-cola.</div>';
     } else {
       qr.innerHTML = '';
       new QRCode(qr, { text: code, width: 168, height: 168, colorDark: '#1a1a1a', colorLight: '#ffffff' });
@@ -5391,7 +5391,7 @@ function renderMemberGive() {
   }
 }
 
-// ---- PIX BR Code (EMVÂ® QRCPS-MPM) â€” gera o "copia-e-cola" a partir da chave ----
+// ---- PIX BR Code (EMV® QRCPS-MPM) � gera o "copia-e-cola" a partir da chave ----
 function pixField(id, value) {
   const v = String(value ?? '');
   return id + String(v.length).padStart(2, '0') + v;
@@ -5432,11 +5432,11 @@ function pixBRCode({ key, name, city, amount, txid }) {
 
 function copyMemberPixCode() {
   const code = window.__memberPixCode || '';
-  if (!code) return showToast('Chave PIX nÃ£o cadastrada', 'error');
+  if (!code) return showToast('Chave PIX não cadastrada', 'error');
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(code).then(() => showToast('PIX copia-e-cola copiado', 'success')).catch(() => showToast('Copie manualmente: ' + code, 'info'));
   } else {
-    showToast('Copie o cÃ³digo: ' + code, 'info');
+    showToast('Copie o código: ' + code, 'info');
   }
 }
 
@@ -5452,14 +5452,14 @@ function copyMemberPix() {
   }
 }
 
-// Membro registra o prÃ³prio dÃ­zimo/oferta (sempre PIX, vinculado ao seu cÃ³digo).
+// Membro registra o próprio dízimo/oferta (sempre PIX, vinculado ao seu código).
 async function submitMemberGive() {
   if (currentUser?.role !== 'membro') return showToast('Acesso restrito', 'error');
-  const type = $('memGiveType')?.value || 'DÃ­zimo';
+  const type = $('memGiveType')?.value || 'Dízimo';
   const note = ($('memGiveNote')?.value || '').trim();
   const value = parseFloat(($('memGiveValue')?.value || '').replace(/\./g, '').replace(',', '.'));
-  if (!value || value <= 0) return showToast('Informe um valor vÃ¡lido', 'error');
-  if (!currentUser.memberCode) return showToast('Seu cadastro ainda nÃ£o tem cÃ³digo de membro', 'error');
+  if (!value || value <= 0) return showToast('Informe um valor válido', 'error');
+  if (!currentUser.memberCode) return showToast('Seu cadastro ainda não tem código de membro', 'error');
   const proofInp = $('memGiveProof');
   const proofFile = proofInp?.files?.[0];
   if (!proofFile) return showToast('Anexe a foto do comprovante do PIX.', 'error');
@@ -5504,12 +5504,12 @@ async function submitMemberGive() {
   }
   $('memGiveValue').value = '';
   $('memGiveNote').value = '';
-  showToast(queued ? 'Sem internet â€” registrado no aparelho e serÃ¡ enviado depois' : 'DÃ­zimo/oferta registrado! Aguardando confirmaÃ§Ã£o da tesouraria.', queued ? 'warning' : 'success');
+  showToast(queued ? 'Sem internet � registrado no aparelho e será enviado depois' : 'Dízimo/oferta registrado! Aguardando confirmação da tesouraria.', queued ? 'warning' : 'success');
   renderMemberGive();
   renderMemberReceipts();
 }
 
-// Espelha no cache local o recibo do membro (para o histÃ³rico offline).
+// Espelha no cache local o recibo do membro (para o histórico offline).
 function saveMemberGiveLocally(r) {
   const list = Storage.getReceipts();
   list.push(r);
@@ -5520,7 +5520,7 @@ function renderMemberQR(code) {
   const box = $('memberQrBox');
   box.innerHTML = '';
   if (typeof QRCode === 'undefined') {
-    box.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">QR indisponÃ­vel offline</div>';
+    box.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">QR indisponível offline</div>';
     return;
   }
   new QRCode(box, { text: code, width: 160, height: 160, colorDark: '#1a1a1a', colorLight: '#ffffff' });
@@ -5532,7 +5532,7 @@ function renderMemberReceipts() {
   const list = all.filter(r => !isPending(r));
   const pend = all.filter(isPending);
   const total = list.reduce((s,r) => s + r.value, 0);
-  const diz = list.filter(r => (r.type || '').startsWith('DÃ­zimo')).reduce((s,r) => s + r.value, 0);
+  const diz = list.filter(r => (r.type || '').startsWith('Dízimo')).reduce((s,r) => s + r.value, 0);
   const ofe = list.filter(r => (r.type || '').startsWith('Oferta')).reduce((s,r) => s + r.value, 0);
   $('memTotal').textContent = fmtMoney(total);
   $('memCount').textContent = list.length;
@@ -5547,8 +5547,8 @@ function renderMemberReceipts() {
   if (pend.length) {
     const pendTotal = pend.reduce((s,r) => s + r.value, 0);
     el.innerHTML = `<div style="border:1px solid var(--warning); border-radius:8px; padding:10px; background:#FFF7E6; margin-bottom:10px;">
-      <div style="font-size:13px; color:var(--warning); font-weight:600;">${pend.length} registro(s) aguardando confirmaÃ§Ã£o da tesouraria â€” ${fmtMoney(pendTotal)}</div>
-      <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Ainda nÃ£o entram nos totais. SerÃ£o somados assim que o PIX for confirmado.</div>
+      <div style="font-size:13px; color:var(--warning); font-weight:600;">${pend.length} registro(s) aguardando confirmação da tesouraria � ${fmtMoney(pendTotal)}</div>
+      <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Ainda não entram nos totais. Serão somados assim que o PIX for confirmado.</div>
     </div>` + all.map(r => memberReceiptRow(r)).join('');
     return;
   }
@@ -5586,12 +5586,12 @@ function renderDashKPIs(filtered) {
   $('kpiPeople').textContent = people;
 }
 
-// GrÃ¡fico de barras horizontais (CSS puro)
+// Gráfico de barras horizontais (CSS puro)
 function renderBarChart(containerId, dataObj, limit = 99) {
   const el = $(containerId);
   const entries = Object.entries(dataObj).sort((a,b) => b[1] - a[1]).slice(0, limit);
   if (entries.length === 0) {
-    el.innerHTML = '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:16px;">Sem dados no perÃ­odo</div>';
+    el.innerHTML = '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:16px;">Sem dados no período</div>';
     return;
   }
   const max = Math.max(...entries.map(e => e[1]));
@@ -5613,7 +5613,7 @@ function renderBarChart(containerId, dataObj, limit = 99) {
   }).join('');
 }
 
-// GrÃ¡fico de barras verticais por dia
+// Gráfico de barras verticais por dia
 function renderDayChart(containerId, filtered) {
   const el = $(containerId);
   const days = {};
@@ -5648,8 +5648,8 @@ function renderDayChart(containerId, filtered) {
   `;
 }
 
-// Resumo por dia da semana (segunda a domingo da semana corrente) â€” coletado por data.
-// VisÃ­vel para sede, tesoureiro de setor e tesoureiro de congregaÃ§Ã£o (mÃ³dulos de setor/congregaÃ§Ã£o/admin).
+// Resumo por dia da semana (segunda a domingo da semana corrente) � coletado por data.
+// Visível para sede, tesoureiro de setor e tesoureiro de congregação (módulos de setor/congregação/admin).
 function canViewWeekSummary(user) {
   return !!user && ['sede', 'tesoureiro_setor', 'tesoureiro_congregacao'].includes(user.role);
 }
@@ -5704,10 +5704,10 @@ function renderWeekSummary(filtered) {
     if (days[key]) { days[key].value += r.value; days[key].count += 1; }
   });
 
-  const WD = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'SÃ¡b'];
+  const WD = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   const today = dateKey(new Date());
   const total = keys.reduce((s, k) => s + days[k].value, 0);
-  $('weekSummaryRange').textContent = `${fmtDate(days[keys[0]].date)} â€“ ${fmtDate(days[keys[6]].date)}`;
+  $('weekSummaryRange').textContent = `${fmtDate(days[keys[0]].date)} � ${fmtDate(days[keys[6]].date)}`;
   $('weekSummaryList').innerHTML = keys.map(key => {
     const item = days[key];
     const label = `${WD[item.date.getDay()]} ${key.slice(8, 10)}/${key.slice(5, 7)}`;
@@ -5737,22 +5737,22 @@ function renderDashResults(filtered) {
     return `
       <div class="list-item" onclick="viewReceiptDetail('${r.id}')">
         <div class="list-item-info">
-          <div class="list-item-title">${r.person?.name || 'â€”'}</div>
-          <div class="list-item-sub">${r.type} â€¢ ${fmtDate(new Date(r.date))} â€¢ ${s ? String(s.id).padStart(2,'0') : '?'}/${c ? c.code : '?'}</div>
+          <div class="list-item-title">${r.person?.name || '�'}</div>
+          <div class="list-item-sub">${r.type} ⬢ ${fmtDate(new Date(r.date))} ⬢ ${s ? String(s.id).padStart(2,'0') : '?'}/${c ? c.code : '?'}</div>
         </div>
         <span class="list-item-badge">${fmtMoney(r.value)}</span>
       </div>`;
   }).join('') + (filtered.length > 50 ? `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:10px;">Mostrando 50 de ${filtered.length}. Refine os filtros para ver mais.</div>` : '');
 }
 
-// RelatÃ³rio Excel â€” dados filtrados
+// Relatório Excel � dados filtrados
 function exportDashboardExcel() {
-  if (typeof XLSX === 'undefined') return showToast('Biblioteca Excel nÃ£o carregada', 'error');
+  if (typeof XLSX === 'undefined') return showToast('Biblioteca Excel não carregada', 'error');
   const filtered = applyDashFilters();
   const expenses = canViewExpenses(currentUser) ? applyDashExpenseFilters() : [];
   if (filtered.length === 0 && expenses.length === 0) return showToast('Nenhum dado para exportar', 'warning');
 
-  const header = ['NÂº Recibo', 'Data', 'Hora', 'Pessoa', 'Tipo', 'Valor (R$)', 'Setor', 'CongregaÃ§Ã£o', 'Origem', 'Status'];
+  const header = ['Nº Recibo', 'Data', 'Hora', 'Pessoa', 'Tipo', 'Valor (R$)', 'Setor', 'Congregação', 'Origem', 'Status'];
   const rows = filtered.map(r => {
     const s = sectorsData.find(x => x.id === r.sectorId);
     const c = s?.congregations.find(x => x.id === r.congregationId);
@@ -5762,12 +5762,12 @@ function exportDashboardExcel() {
       c ? `${c.code} - ${c.name}` : String(r.congregationId),
       r.source === 'membro' ? 'Membro (casa)' : 'Coleta', r.status || 'confirmado'];
   });
-  // Linha de destaque dos dÃ­zimos/ofertas de casa
+  // Linha de destaque dos dízimos/ofertas de casa
   const memberRecs = filtered.filter(r => r.source === 'membro');
   if (memberRecs.length) {
     const mTotal = memberRecs.reduce((s, r) => s + r.value, 0);
     rows.push([]);
-    rows.push(['DÃ­zimos/ofertas de casa (membros)', '', '', `${memberRecs.length} registro(s)`, '', mTotal, '', '', 'Membro (casa)', 'resumo']);
+    rows.push(['Dízimos/ofertas de casa (membros)', '', '', `${memberRecs.length} registro(s)`, '', mTotal, '', '', 'Membro (casa)', 'resumo']);
   }
 
   const wb = XLSX.utils.book_new();
@@ -5777,7 +5777,7 @@ function exportDashboardExcel() {
 
   // Aba de Despesas (quando o perfil tem visibilidade)
   if (canViewExpenses(currentUser)) {
-    const expHeader = ['Data', 'Categoria', 'DescriÃ§Ã£o', 'Valor (R$)', 'Setor', 'CongregaÃ§Ã£o', 'Registrado por', 'SituaÃ§Ã£o'];
+    const expHeader = ['Data', 'Categoria', 'Descrição', 'Valor (R$)', 'Setor', 'Congregação', 'Registrado por', 'Situação'];
     const expRows = expenses.map(e => {
       const s = sectorsData.find(x => x.id === e.sectorId);
       const c = s?.congregations.find(x => x.id === e.congregationId);
@@ -5792,12 +5792,12 @@ function exportDashboardExcel() {
   }
 
   XLSX.writeFile(wb, `Relatorio_Recebimentos_${new Date().toISOString().slice(0,10)}.xlsx`);
-  showToast('RelatÃ³rio exportado!', 'success');
+  showToast('Relatório exportado!', 'success');
 }
 
-// RelatÃ³rio Excel â€” resumo executivo
+// Relatório Excel � resumo executivo
 function exportDashboardSummaryExcel() {
-  if (typeof XLSX === 'undefined') return showToast('Biblioteca Excel nÃ£o carregada', 'error');
+  if (typeof XLSX === 'undefined') return showToast('Biblioteca Excel não carregada', 'error');
   const filtered = applyDashFilters();
   const expenses = canViewExpenses(currentUser) ? applyDashExpenseFilters() : [];
   if (filtered.length === 0 && expenses.length === 0) return showToast('Nenhum dado para exportar', 'warning');
@@ -5814,12 +5814,12 @@ function exportDashboardSummaryExcel() {
 
   const rows = [
     ['RESUMO EXECUTIVO'],
-    ['PerÃ­odo:', `${$('dashDateFrom').value || 'inÃ­cio'} a ${$('dashDateTo').value || 'hoje'}`],
+    ['Período:', `${$('dashDateFrom').value || 'início'} a ${$('dashDateTo').value || 'hoje'}`],
     ['Gerado em:', fmtDate() + ' ' + fmtTime()],
-    ['ResponsÃ¡vel:', currentUser?.name || ''],
+    ['Responsável:', currentUser?.name || ''],
     [],
     ['TOTAL RECEBIDO', filtered.length, total],
-    (() => { const mr = filtered.filter(r => r.source === 'membro'); return ['â†³ DÃ­zimos/ofertas de casa (membros)', mr.length, mr.reduce((s,r)=>s+r.value,0)]; })(),
+    (() => { const mr = filtered.filter(r => r.source === 'membro'); return ['� � Dízimos/ofertas de casa (membros)', mr.length, mr.reduce((s,r)=>s+r.value,0)]; })(),
     ...(canViewExpenses(currentUser) ? [
       ['TOTAL DESPESAS', countedExpenses.length, expTotal],
       ['SALDO (Recebido - Despesas)', '', total - expTotal]
@@ -5845,7 +5845,7 @@ function exportDashboardSummaryExcel() {
   showToast('Resumo executivo gerado!', 'success');
 }
 
-// ImpressÃ£o / PDF
+// Impressão / PDF
 function printDashboard() {
   const filtered = applyDashFilters();
   const expenses = canViewExpenses(currentUser) ? applyDashExpenseFilters() : [];
@@ -5858,7 +5858,7 @@ function printDashboard() {
   const byType = groupBy(filtered, r => r.type);
   const w = window.open('', '_blank');
   w.document.write(`
-    <html><head><title>RelatÃ³rio de Recebimentos</title>
+    <html><head><title>Relatório de Recebimentos</title>
     <style>
       body { font-family: Arial, sans-serif; padding: 24px; color: #1A1A1A; }
       h1 { color: #1B3A5C; font-size: 20px; }
@@ -5875,16 +5875,16 @@ function printDashboard() {
       .summary div { display: inline-block; margin-right: 20px; }
       @media print { button { display: none; } }
     </style></head><body>
-    <h1>ASSEMBLEIA DE DEUS MISSÃ•ES â€” RelatÃ³rio de Recebimentos</h1>
+    <h1>ASSEMBLEIA DE DEUS MISS�"ES � Relatório de Recebimentos</h1>
     <div class="meta">
-      PerÃ­odo: ${$('dashDateFrom').value || 'inÃ­cio'} a ${$('dashDateTo').value || 'hoje'} â€¢
-      Gerado em: ${fmtDate()} ${fmtTime()} â€¢ ResponsÃ¡vel: ${currentUser?.name || ''}
+      Período: ${$('dashDateFrom').value || 'início'} a ${$('dashDateTo').value || 'hoje'} ⬢
+      Gerado em: ${fmtDate()} ${fmtTime()} ⬢ Responsável: ${currentUser?.name || ''}
     </div>
     <div class="summary">
       <div><strong>Total Recebido:</strong> ${fmtMoney(total)}</div>
       <div><strong>Recibos:</strong> ${filtered.length}</div>
-      <div><strong>Ticket MÃ©dio:</strong> ${fmtMoney(filtered.length ? total/filtered.length : 0)}</div>
-      ${(() => { const mr = filtered.filter(r => r.source === 'membro'); return mr.length ? `<div style="color:#1B3A5C;"><strong>DÃ­zimos/ofertas de casa:</strong> ${fmtMoney(mr.reduce((s,r)=>s+r.value,0))} (${mr.length})</div>` : ''; })()}
+      <div><strong>Ticket Médio:</strong> ${fmtMoney(filtered.length ? total/filtered.length : 0)}</div>
+      ${(() => { const mr = filtered.filter(r => r.source === 'membro'); return mr.length ? `<div style="color:#1B3A5C;"><strong>Dízimos/ofertas de casa:</strong> ${fmtMoney(mr.reduce((s,r)=>s+r.value,0))} (${mr.length})</div>` : ''; })()}
       ${showExp ? `<div class="exp"><strong>Total Despesas:</strong> ${fmtMoney(expTotal)}</div>
       <div class="bal" style="font-size:14px; display:inline-block; margin:0 0 0 20px;">Saldo: ${fmtMoney(total - expTotal)}</div>` : ''}
     </div>
@@ -5903,15 +5903,15 @@ function printDashboard() {
     </table>
     <div class="total">TOTAL RECEBIDO: ${fmtMoney(total)}</div>
     ${showExp ? `
-    <h2>Despesas do PerÃ­odo</h2>
+    <h2>Despesas do Período</h2>
     <table>
-      <thead><tr><th>Data</th><th>Categoria</th><th>DescriÃ§Ã£o</th><th>Setor/Cong</th><th>SituaÃ§Ã£o</th><th class="right">Valor</th></tr></thead>
+      <thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Setor/Cong</th><th>Situação</th><th class="right">Valor</th></tr></thead>
       <tbody>
         ${expenses.map(e => {
           const s = sectorsData.find(x => x.id === e.sectorId);
           const c = s?.congregations.find(x => x.id === e.congregationId);
           return `<tr><td>${fmtDate(new Date(e.date))}</td><td>${e.category}</td><td>${e.description||''}</td><td>${s?String(s.id).padStart(2,'0'):''}/${c?c.code:''}</td><td>${isCanceledExpense(e) ? 'Cancelada' : expenseReviewState(e)}</td><td class="right exp">${fmtMoney(e.value)}</td></tr>`;
-        }).join('') || '<tr><td colspan="6">Sem despesas no perÃ­odo</td></tr>'}
+        }).join('') || '<tr><td colspan="6">Sem despesas no período</td></tr>'}
       </tbody>
     </table>
     <div class="total exp">TOTAL DESPESAS: ${fmtMoney(expTotal)}</div>
@@ -5923,9 +5923,9 @@ function printDashboard() {
   w.document.close();
 }
 
-// ============ FECHAMENTO SEMANAL: LIMITE 40%, VALIDAÃ‡ÃƒO E ALERTAS ============
-// Regra de FECHAMENTO (bloqueio/justificativa): mantÃ©m 40% (existente). 
-// Regra de ALERTA (indicador, sem bloqueio): configurÃ¡vel pela Sede (padrÃ£o 60%).
+// ============ FECHAMENTO SEMANAL: LIMITE 40%, VALIDA�!ÒO E ALERTAS ============
+// Regra de FECHAMENTO (bloqueio/justificativa): mantém 40% (existente). 
+// Regra de ALERTA (indicador, sem bloqueio): configurável pela Sede (padrão 60%).
 const EXPENSE_LIMIT_RATIO = 0.40;
 function getExpenseAlertRatio() {
   const v = parseFloat(localStorage.getItem('adm_expense_alert_ratio'));
@@ -5968,7 +5968,7 @@ async function saveExpenseAlertSetting() {
   const raw = inp ? inp.value : '';
   const n = parseFloat(String(raw).replace(',', '.'));
   const ratio = (isFinite(n) && n > 1 && n <= 100) ? (n / 100) : n;
-  if (!isFinite(ratio) || ratio <= 0 || ratio > 1) return showToast('Informe um percentual vÃ¡lido entre 1 e 100.', 'warning');
+  if (!isFinite(ratio) || ratio <= 0 || ratio > 1) return showToast('Informe um percentual válido entre 1 e 100.', 'warning');
   // salva local
   localStorage.setItem('adm_expense_alert_ratio', String(ratio));
   // salva no servidor (fonte oficial)
@@ -5977,12 +5977,12 @@ async function saveExpenseAlertSetting() {
       await Api.put('/api/settings', { key: 'expense_alert_ratio', value: String(ratio) });
     }
     const msg = $('expenseAlertSettingMsg');
-    if (msg) msg.textContent = 'Salvo: ' + Math.round(ratio * 100) + '%. Aplicado aos indicadores de congregaÃ§Ãµes e setores.';
+    if (msg) msg.textContent = 'Salvo: ' + Math.round(ratio * 100) + '%. Aplicado aos indicadores de congregações e setores.';
     showToast('Percentual de despesas atualizado.', 'success');
     if ($('screenDashboard')?.classList.contains('active')) renderDashboard();
   } catch (e) {
     console.error('[settings] save expense_alert_ratio', e);
-    showToast('Salvo localmente, mas nÃ£o foi possÃ­vel salvar no servidor: ' + (e.message || 'erro'), 'warning');
+    showToast('Salvo localmente, mas não foi possível salvar no servidor: ' + (e.message || 'erro'), 'warning');
   }
 }
 
@@ -5992,7 +5992,7 @@ function getExpenseIndicatorScope() {
   if (u.role === 'coletor' || u.role === 'tesoureiro_congregacao') {
     const sec = sectorsData.find(s => String(s.id) === String(u.sectorId));
     const cong = sec?.congregations?.find(c => String(c.id) === String(u.congregationId));
-    const label = cong ? (cong.code + ' - ' + cong.name) : 'Minha congregaÃ§Ã£o';
+    const label = cong ? (cong.code + ' - ' + cong.name) : 'Minha congregação';
     return { scopeFilter: (x) => String(x.sectorId) === String(u.sectorId) && String(x.congregationId) === String(u.congregationId), label };
   }
   if (u.role === 'tesoureiro_setor') {
@@ -6000,11 +6000,11 @@ function getExpenseIndicatorScope() {
     const label = sec ? ('Setor ' + String(sec.id).padStart(2,'0') + ' - ' + sec.name) : 'Meu setor';
     return { scopeFilter: (x) => String(x.sectorId) === String(u.sectorId), label };
   }
-  // sede: usa filtro do dashboard se selecionado; senÃ£o consolidado geral
+  // sede: usa filtro do dashboard se selecionado; senão consolidado geral
   const secVal = $('dashSector')?.value ? String($('dashSector').value) : '';
   const congVal = $('dashCong')?.value ? String($('dashCong').value) : '';
   if (congVal) {
-    let label = 'CongregaÃ§Ã£o selecionada';
+    let label = 'Congregação selecionada';
     sectorsData.forEach(s => (s.congregations||[]).forEach(c => { if (String(c.id) === congVal) label = (c.code + ' - ' + c.name); }));
     return { scopeFilter: (x) => String(x.congregationId) === congVal, label };
   }
@@ -6034,8 +6034,8 @@ function _setExpenseIndicatorCard(prefix, sums, limitRatio) {
     card.style.background = over ? '#fff5f5' : 'var(--bg,#fff)';
   }
   if (note) {
-    if (sums.income <= 0 && sums.expense > 0) note.textContent = 'AtenÃ§Ã£o: hÃ¡ despesas sem receitas no perÃ­odo.';
-    else if (sums.income <= 0) note.textContent = 'Sem receitas registradas no perÃ­odo.';
+    if (sums.income <= 0 && sums.expense > 0) note.textContent = 'Atenção: há despesas sem receitas no período.';
+    else if (sums.income <= 0) note.textContent = 'Sem receitas registradas no período.';
     else if (over) note.textContent = 'Acima do limite de ' + Math.round(limitRatio*100) + '%.';
     else note.textContent = 'Dentro do limite de ' + Math.round(limitRatio*100) + '%.';
     note.style.color = over ? 'var(--error)' : 'var(--text-muted)';
@@ -6066,13 +6066,13 @@ function renderExpenseIndicatorCard() {
   const borderColor = overAny ? 'var(--error)' : 'var(--success, #1f7a45)';
   const badgeBg = overAny ? '#fde8e8' : '#e8f7ee';
   const badgeColor = overAny ? 'var(--error)' : '#1f7a45';
-  const badgeText = overAny ? 'ATENÃ‡ÃƒO: LIMITE ULTRAPASSADO' : 'DENTRO DO LIMITE';
+  const badgeText = overAny ? 'ATEN�!ÒO: LIMITE ULTRAPASSADO' : 'DENTRO DO LIMITE';
 
   const cardHtml = `
     <div class="card" style="border-left:4px solid ${borderColor}; margin-bottom:12px;">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
         <div>
-          <h3 class="card-title" style="margin:0;">Indicador de Despesas <span style="font-weight:400; color:var(--text-muted); font-size:12px;">${label ? ('â€” ' + esc(label)) : ''}</span></h3>
+          <h3 class="card-title" style="margin:0;">Indicador de Despesas <span style="font-weight:400; color:var(--text-muted); font-size:12px;">${label ? ('� ' + esc(label)) : ''}</span></h3>
           <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Alerta (sem bloqueio): compara despesas x receitas. Limite configurado: <strong>${limitPct}%</strong>.</div>
         </div>
         <span style="font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px; background:${badgeBg}; color:${badgeColor};">${badgeText}</span>
@@ -6095,7 +6095,7 @@ function renderExpenseIndicatorCard() {
         </div>
         <div id="expenseIndMonthCard" style="border:1px solid var(--border,#e5e7eb); border-radius:10px; padding:12px; background:var(--bg,#fff);">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div style="font-weight:700; color:var(--text);">MÃªs acumulado</div>
+            <div style="font-weight:700; color:var(--text);">Mês acumulado</div>
             <span id="expenseIndMonthPct" style="font-size:20px; font-weight:800; color:var(--primary);">0%</span>
           </div>
           <div style="height:8px; background:#e5e7eb; border-radius:999px; overflow:hidden; margin:8px 0;">
@@ -6109,10 +6109,10 @@ function renderExpenseIndicatorCard() {
           <div id="expenseIndMonthNote" style="margin-top:8px; font-size:11px; color:var(--text-muted);"></div>
         </div>
       </div>
-      <div style="margin-top:10px; font-size:11px; color:var(--text-muted);">CÃ¡lculo: despesas / receitas do perÃ­odo. Limite atual: ${limitPct}% (configurado pela sede). Quando nÃ£o hÃ¡ receitas, qualquer despesa Ã© sinalizada.</div>
+      <div style="margin-top:10px; font-size:11px; color:var(--text-muted);">Cálculo: despesas / receitas do período. Limite atual: ${limitPct}% (configurado pela sede). Quando não há receitas, qualquer despesa é sinalizada.</div>
     </div>`;
 
-  // Renderiza no mount da tela ativa; se nÃ£o houver, usa o primeiro. Limpa os demais para evitar IDs duplicados.
+  // Renderiza no mount da tela ativa; se não houver, usa o primeiro. Limpa os demais para evitar IDs duplicados.
   const activeMount = mounts.find(m => m.closest('.screen')?.classList.contains('active')) || mounts[0];
   mounts.forEach(m => { m.innerHTML = (m === activeMount) ? cardHtml : ''; });
 
@@ -6148,10 +6148,10 @@ function scopeSector(sectorId) {
   return (x) => x.sectorId === sectorId;
 }
 
-// Formas de pagamento (entradas: dinheiro/pix/cartao; saÃ­das: dinheiro/pix/outros)
-const PAYMENT_LABELS = { dinheiro: 'Dinheiro', pix: 'PIX', cartao: 'CartÃ£o/POS', outros: 'Outros' };
-const PAYMENT_LABELS_IN = { dinheiro: 'Dinheiro (espÃ©cie)', pix: 'PIX', cartao: 'CartÃ£o/POS' };
-function paymentLabel(p) { return PAYMENT_LABELS[p] || p || 'â€”'; }
+// Formas de pagamento (entradas: dinheiro/pix/cartao; saídas: dinheiro/pix/outros)
+const PAYMENT_LABELS = { dinheiro: 'Dinheiro', pix: 'PIX', cartao: 'Cartão/POS', outros: 'Outros' };
+const PAYMENT_LABELS_IN = { dinheiro: 'Dinheiro (espécie)', pix: 'PIX', cartao: 'Cartão/POS' };
+function paymentLabel(p) { return PAYMENT_LABELS[p] || p || '�'; }
 function receiptPayment(r) { return (r && r.payment) || 'dinheiro'; }
 function expensePayment(e) { return (e && e.payment) || 'dinheiro'; }
 function sumByPayment(arr, getPay) {
@@ -6241,7 +6241,7 @@ function registerExcessAlert(scope, sectorId, congregationId, anyDateInWeek, sum
   return alert;
 }
 
-// ---- Alerta de cadastro pendente (pessoa criada no balcÃ£o, aguardando o membro completar no app) ----
+// ---- Alerta de cadastro pendente (pessoa criada no balcão, aguardando o membro completar no app) ----
 function pendingAlertIdFor(memberCode) { return 'pend_' + memberCode; }
 
 function registerPendingRegistrationAlert(person) {
@@ -6266,11 +6266,11 @@ function statusBadge(st) {
   return '<span style="background:#ccc; color:#333; padding:2px 8px; border-radius:10px; font-size:11px;">Aberta</span>';
 }
 
-// ============ VISÃƒO GERAL POR SEMANA (congregaÃ§Ãµes abertas/fechadas + setorâ†’sede) ============
-// Mostra, para as Ãºltimas semanas, quais congregaÃ§Ãµes ainda estÃ£o em aberto e
-// quais jÃ¡ fecharam/prestaram contas, nos dois estÃ¡gios:
-//   congregaÃ§Ã£o -> setor (fechamento/validaÃ§Ã£o)
-//   setor -> sede        (prestaÃ§Ã£o de contas)
+// ============ VISÒO GERAL POR SEMANA (congregações abertas/fechadas + setor� sede) ============
+// Mostra, para as últimas semanas, quais congregações ainda estão em aberto e
+// quais já fecharam/prestaram contas, nos dois estágios:
+//   congregação -> setor (fechamento/validação)
+//   setor -> sede        (prestação de contas)
 let weeklyOverview = null;
 let weeklyOverviewLoading = false;
 
@@ -6286,19 +6286,19 @@ async function loadWeeklyOverview(force) {
   card.style.display = 'block';
   const list = $('weeklyOverviewList');
   if (!HAS_FETCH_MODE()) {
-    if (list) list.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">VisÃ£o geral disponÃ­vel quando conectado ao servidor.</div>';
+    if (list) list.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">Visão geral disponível quando conectado ao servidor.</div>';
     return;
   }
   if (weeklyOverviewLoading) return;
   if (!force && weeklyOverview) { renderWeeklyOverview(); return; }
   weeklyOverviewLoading = true;
-  if (list && !weeklyOverview) list.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">Carregando semanasâ€¦</div>';
+  if (list && !weeklyOverview) list.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">Carregando semanas⬦</div>';
   try {
     const out = await Api.get('/api/closures/overview?weeks=8');
     weeklyOverview = out;
     renderWeeklyOverview();
   } catch (e) {
-    if (list) list.innerHTML = `<div style="font-size:12px; color:var(--error);">NÃ£o foi possÃ­vel carregar a visÃ£o geral: ${esc(e.message || 'erro')}</div>`;
+    if (list) list.innerHTML = `<div style="font-size:12px; color:var(--error);">Não foi possível carregar a visão geral: ${esc(e.message || 'erro')}</div>`;
   } finally {
     weeklyOverviewLoading = false;
   }
@@ -6341,12 +6341,12 @@ function overviewCongRow(sec, cong, week) {
   const badge = statusBadge(cong.status);
   const pct = Math.round((cong.ratio || 0) * 100);
   const money = cong.hasMovement
-    ? `Rec. ${fmtMoney(cong.income)} â€¢ Desp. ${fmtMoney(cong.expense)} â€¢ ${pct}%`
+    ? `Rec. ${fmtMoney(cong.income)} ⬢ Desp. ${fmtMoney(cong.expense)} ⬢ ${pct}%`
     : 'Sem movimentos na semana';
   return `<div class="list-item" style="align-items:flex-start; padding:8px 0;">
     <div class="list-item-info">
-      <div class="list-item-title" style="font-size:13px;">${esc(cong.code)} â€” ${esc(cong.name)}</div>
-      <div class="list-item-sub">${money}${cong.exceeded ? ' â€¢ <span style="color:var(--error); font-weight:700;">EXCEDEU 40%</span>' : ''}</div>
+      <div class="list-item-title" style="font-size:13px;">${esc(cong.code)} � ${esc(cong.name)}</div>
+      <div class="list-item-sub">${money}${cong.exceeded ? ' ⬢ <span style="color:var(--error); font-weight:700;">EXCEDEU 40%</span>' : ''}</div>
     </div>
     <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
       <div>${badge}</div>
@@ -6359,14 +6359,14 @@ function overviewSectorBlock(sec, week) {
   const role = currentUser?.role;
   const isSede = role === 'sede';
   const wk = week.weekStart;
-  // O setor nÃ£o visualiza o andamento da prestaÃ§Ã£o na sede (instÃ¢ncia superior).
+  // O setor não visualiza o andamento da prestação na sede (instância superior).
   const p = isSede ? sec.prestacao : null;
   const toSedeHtml = isSede
-    ? `<div style="margin-top:2px;">Setor â†’ sede: ${p ? statusBadgePrestacao(p.status) : statusBadgePrestacao('open')}</div>`
+    ? `<div style="margin-top:2px;">Setor �  sede: ${p ? statusBadgePrestacao(p.status) : statusBadgePrestacao('open')}</div>`
     : '';
   const allValidated = sec.totals.congregations > 0 && sec.totals.validated === sec.totals.congregations;
   const congRows = (sec.congregations || []).map(cong => overviewCongRow(sec, cong, week)).join('')
-    || '<div style="font-size:12px; color:var(--text-muted); padding:6px 0;">Nenhuma congregaÃ§Ã£o no escopo.</div>';
+    || '<div style="font-size:12px; color:var(--text-muted); padding:6px 0;">Nenhuma congregação no escopo.</div>';
 
   let prestActions = '';
   if (isSede && p) {
@@ -6376,7 +6376,7 @@ function overviewSectorBlock(sec, week) {
     } else if (p.status === 'approved') {
       prestActions = b('Confirmar recebimento', '', `overviewReceivePrestacao('${p.id}')`);
     } else if (p.status === 'received' || p.status === 'rejected' || p.status === 'open') {
-      prestActions = b('Reabrir prestaÃ§Ã£o', '', `overviewReopenPrestacao('${p.id}')`);
+      prestActions = b('Reabrir prestação', '', `overviewReopenPrestacao('${p.id}')`);
     }
   }
 
@@ -6386,7 +6386,7 @@ function overviewSectorBlock(sec, week) {
     if (canClose) {
       sectorActions = `<button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:11px;" onclick="overviewCloseSector(${sec.sectorId}, '${wk}')">Fechar semana do setor</button>`;
     } else if (role === 'tesoureiro_setor') {
-      sectorActions = `<span style="font-size:11px; color:var(--text-muted);">Fechamento do setor aguarda ${sec.totals.congregations - sec.totals.validated} validaÃ§Ã£o(Ãµes)</span>`;
+      sectorActions = `<span style="font-size:11px; color:var(--text-muted);">Fechamento do setor aguarda ${sec.totals.congregations - sec.totals.validated} validação(ões)</span>`;
     }
   } else if (role === 'sede') {
     sectorActions = `<button type="button" class="btn btn-ghost" style="padding:4px 10px; font-size:11px; color:var(--error);" onclick="overviewReopenClosure('${sec.closure.id}', '${wk}')">Reabrir semana do setor</button>`;
@@ -6395,11 +6395,11 @@ function overviewSectorBlock(sec, week) {
   return `<div style="border:1px solid #eee; border-radius:10px; padding:10px; margin-top:8px; background:#fff;">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
       <div>
-        <div style="font-weight:700; font-size:13px;">Setor ${esc(sec.sectorCode)} â€” ${esc(sec.sectorName)}</div>
-        <div style="font-size:11px; color:var(--text-muted);">CongregaÃ§Ãµes: ${sec.totals.open} aberta(s) â€¢ ${sec.totals.closed} fechada(s) â€¢ ${sec.totals.validated} validada(s)</div>
+        <div style="font-weight:700; font-size:13px;">Setor ${esc(sec.sectorCode)} � ${esc(sec.sectorName)}</div>
+        <div style="font-size:11px; color:var(--text-muted);">Congregações: ${sec.totals.open} aberta(s) ⬢ ${sec.totals.closed} fechada(s) ⬢ ${sec.totals.validated} validada(s)</div>
       </div>
       <div style="text-align:right; font-size:11px;">
-        <div>CongregaÃ§Ã£o â†’ setor: ${statusBadge(sec.sectorStatus)}</div>
+        <div>Congregação �  setor: ${statusBadge(sec.sectorStatus)}</div>
         ${toSedeHtml}
       </div>
     </div>
@@ -6417,8 +6417,8 @@ function overviewWeekBlock(week) {
   const isCong = role === 'tesoureiro_congregacao';
   const isSede = role === 'sede';
 
-  // CongregaÃ§Ã£o vÃª somente a prÃ³pria congregaÃ§Ã£o â€” sem rÃ³tulo/totais de setor.
-  // Setor vÃª somente o prÃ³prio setor â€” sem movimentaÃ§Ã£o da sede.
+  // Congregação vê somente a própria congregação � sem rótulo/totais de setor.
+  // Setor vê somente o próprio setor � sem movimentação da sede.
   const rowsHtml = (week.sectors || []).map(sec => {
     if (isCong) return (sec.congregations || []).map(cong => overviewCongRow(sec, cong, week)).join('');
     return overviewSectorBlock(sec, week);
@@ -6435,7 +6435,7 @@ function overviewWeekBlock(week) {
       </div>
       <div style="text-align:right; font-size:11px;">
         <span style="color:${t.open ? 'var(--gold,#D4A843)' : 'var(--success)'}; font-weight:700;">${t.open} em aberto</span>
-        â€¢ ${t.closed} fechada(s) â€¢ ${t.validated} validada(s)
+        ⬢ ${t.closed} fechada(s) ⬢ ${t.validated} validada(s)
         ${sedeCounts}
       </div>
     </summary>
@@ -6449,30 +6449,30 @@ function renderWeeklyOverview() {
   if (!list) return;
   if (!weeklyOverview || !weeklyOverview.weeks || !weeklyOverview.weeks.length) {
     list.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">Nenhuma semana para exibir.</div>';
-    if (meta) meta.textContent = 'â€”';
+    if (meta) meta.textContent = '�';
     return;
   }
   if (meta) {
-    meta.textContent = `Ãšltimas ${weeklyOverview.weeks.length} semanas â€¢ referÃªncia ${weeklyOverview.anchorWeekNumber}/${weeklyOverview.anchorWeekYear}`;
+    meta.textContent = `�altimas ${weeklyOverview.weeks.length} semanas ⬢ referência ${weeklyOverview.anchorWeekNumber}/${weeklyOverview.anchorWeekYear}`;
   }
   list.innerHTML = weeklyOverview.weeks.map(overviewWeekBlock).join('');
 }
 
 async function refreshAfterOverviewAction() {
-  try { await loadWeeklyOverview(true); } catch (e) { /* mantÃ©m o que jÃ¡ estÃ¡ na tela */ }
+  try { await loadWeeklyOverview(true); } catch (e) { /* mantém o que já está na tela */ }
   adminWeeklyData = null;
   const awrScreen = $('screenAdminWeeklyReceipts');
   if (awrScreen && awrScreen.classList.contains('active')) renderAdminWeeklyReceipts(true);
   if (canViewWeekly(currentUser)) {
-    try { await refreshWeekClosures(displayedWeekStart()); } catch (e) { /* mantÃ©m cache */ }
-    try { await refreshPrestacoes(displayedWeekStart()); } catch (e) { /* mantÃ©m cache */ }
+    try { await refreshWeekClosures(displayedWeekStart()); } catch (e) { /* mantém cache */ }
+    try { await refreshPrestacoes(displayedWeekStart()); } catch (e) { /* mantém cache */ }
     renderWeeklyCloseRaw();
   }
 }
 
 async function overviewCloseCongregation(sectorId, congregationId, weekIso) {
   if (!canManageClosureScope(sectorId) && currentUser?.role !== 'tesoureiro_congregacao') {
-    return showToast('Sem permissÃ£o para fechar esta congregaÃ§Ã£o', 'error');
+    return showToast('Sem permissão para fechar esta congregação', 'error');
   }
   let justification = '';
   const w = (weeklyOverview?.weeks || []).find(x => x.weekStart === weekIso);
@@ -6480,11 +6480,11 @@ async function overviewCloseCongregation(sectorId, congregationId, weekIso) {
   const cong = sec?.congregations.find(c => c.id === congregationId);
   if (cong?.exceeded) {
     justification = promptJustification('Despesas excederam 40% das receitas. Justifique o excedente:');
-    if (!justification) return showToast('Justificativa obrigatÃ³ria para fechar o excedente', 'error');
+    if (!justification) return showToast('Justificativa obrigatória para fechar o excedente', 'error');
   }
   try {
     await Api.post('/api/closures/close', { scope: 'congregacao', week: weekIso, congregationId, justification });
-    showToast('Semana da congregaÃ§Ã£o fechada', 'success');
+    showToast('Semana da congregação fechada', 'success');
     await refreshAfterOverviewAction();
   } catch (e) { apiErrorToast(e); }
 }
@@ -6494,17 +6494,17 @@ async function overviewValidateCongregation(closureId, weekIso) {
   let justification = cl?.justification || '';
   if (cl?.exceeded && !justification) {
     justification = promptJustification('Despesas excederam 40% das receitas. Justifique o excedente autorizado:');
-    if (!justification) return showToast('Justificativa obrigatÃ³ria para validar o excedente', 'error');
+    if (!justification) return showToast('Justificativa obrigatória para validar o excedente', 'error');
   }
   try {
     await Api.post('/api/closures/' + encodeURIComponent(closureId) + '/validate', { justification });
-    showToast('Fechamento da congregaÃ§Ã£o validado', 'success');
+    showToast('Fechamento da congregação validado', 'success');
     await refreshAfterOverviewAction();
   } catch (e) { apiErrorToast(e); }
 }
 
 async function overviewReopenClosure(closureId, weekIso) {
-  showModal('Reabrir fechamento', 'Reabrir este fechamento? Se for de uma congregaÃ§Ã£o, o fechamento do setor tambÃ©m serÃ¡ reaberto.', async () => {
+  showModal('Reabrir fechamento', 'Reabrir este fechamento? Se for de uma congregação, o fechamento do setor também será reaberto.', async () => {
     try {
       await Api.post('/api/closures/' + encodeURIComponent(closureId) + '/reopen');
       showToast('Fechamento reaberto', 'success');
@@ -6514,7 +6514,7 @@ async function overviewReopenClosure(closureId, weekIso) {
 }
 
 async function overviewCloseSector(sectorId, weekIso) {
-  if (!canManageClosureScope(sectorId)) return showToast('Sem permissÃ£o para fechar este setor', 'error');
+  if (!canManageClosureScope(sectorId)) return showToast('Sem permissão para fechar este setor', 'error');
   try {
     await Api.post('/api/closures/close', { scope: 'setor', week: weekIso, sectorId });
     showToast('Semana do setor fechada', 'success');
@@ -6525,7 +6525,7 @@ async function overviewCloseSector(sectorId, weekIso) {
 async function overviewPrestacaoAction(id, action, note) {
   try {
     await Api.post('/api/prestacoes/' + encodeURIComponent(id) + '/' + action, note ? { note } : {});
-    showToast('PrestaÃ§Ã£o atualizada', 'success');
+    showToast('Prestação atualizada', 'success');
     await refreshAfterOverviewAction();
   } catch (e) { apiErrorToast(e); }
 }
@@ -6544,13 +6544,13 @@ async function overviewReceivePrestacao(id) {
   } catch (e) { apiErrorToast(e); }
 }
 async function overviewReopenPrestacao(id) {
-  showModal('Reabrir prestaÃ§Ã£o', 'Reabrir a prestaÃ§Ã£o deste setor para ajustes?', async () => {
+  showModal('Reabrir prestação', 'Reabrir a prestação deste setor para ajustes?', async () => {
     await overviewPrestacaoAction(id, 'reopen');
   });
 }
 async function overviewRejectPrestacao(id) {
-  const note = promptJustification('Motivo da rejeiÃ§Ã£o / ajuste necessÃ¡rio:');
-  if (!note) return showToast('Informe o motivo da rejeiÃ§Ã£o', 'error');
+  const note = promptJustification('Motivo da rejeição / ajuste necessário:');
+  if (!note) return showToast('Informe o motivo da rejeição', 'error');
   return overviewPrestacaoAction(id, 'reject', note);
 }
 
@@ -6569,7 +6569,7 @@ function goCurrentAdminWeekly() { adminWeeklyOffset = 0; adminWeeklyData = null;
 
 async function renderAdminWeeklyReceipts(force) {
   if (!currentUser || currentUser.role !== 'sede') {
-    showToast('Acesso restrito Ã  sede', 'error');
+    showToast('Acesso restrito à sede', 'error');
     return navigate('screenDashboard');
   }
   const week = adminWeeklyWeekStart();
@@ -6578,7 +6578,7 @@ async function renderAdminWeeklyReceipts(force) {
   if (label) label.textContent = weekLabelWithNumber(start, end);
 
   if (!HAS_FETCH_MODE()) {
-    if ($('awrTable')) $('awrTable').innerHTML = '<tr><td colspan="7" style="padding:10px; text-align:center; color:var(--text-muted);">DisponÃ­vel quando conectado ao servidor.</td></tr>';
+    if ($('awrTable')) $('awrTable').innerHTML = '<tr><td colspan="7" style="padding:10px; text-align:center; color:var(--text-muted);">Disponível quando conectado ao servidor.</td></tr>';
     return;
   }
   if (adminWeeklyLoading) return;
@@ -6588,7 +6588,7 @@ async function renderAdminWeeklyReceipts(force) {
     return;
   }
   adminWeeklyLoading = true;
-  if ($('awrTable')) $('awrTable').innerHTML = '<tr><td colspan="7" style="padding:10px; text-align:center; color:var(--text-muted);">Carregandoâ€¦</td></tr>';
+  if ($('awrTable')) $('awrTable').innerHTML = '<tr><td colspan="7" style="padding:10px; text-align:center; color:var(--text-muted);">Carregando⬦</td></tr>';
   try {
     const out = await Api.get('/api/closures/overview?weeks=1&week=' + encodeURIComponent(wkKey));
     adminWeeklyData = { weekKey: wkKey, week: (out.weeks && out.weeks[0]) || null };
@@ -6612,21 +6612,21 @@ function renderAdminWeeklyTable() {
     if (status === 'submitted') submitted++;
     if (status === 'received') received++;
     if (status !== 'received') pending++;
-    const sentAt = p && p.submittedAt ? new Date(p.submittedAt).toLocaleString('pt-BR') : 'â€”';
+    const sentAt = p && p.submittedAt ? new Date(p.submittedAt).toLocaleString('pt-BR') : '�';
     const recvAt = p && p.receivedAt ? new Date(p.receivedAt).toLocaleString('pt-BR')
-      : (p && status === 'received' && p.reviewedAt ? new Date(p.reviewedAt).toLocaleString('pt-BR') : 'â€”');
+      : (p && status === 'received' && p.reviewedAt ? new Date(p.reviewedAt).toLocaleString('pt-BR') : '�');
     const b = (label, color, call) => `<button type="button" class="btn btn-ghost" style="padding:3px 8px; font-size:11px; ${color ? 'color:' + color + ';' : ''}" onclick="${call}">${label}</button>`;
-    let actions = '<span style="font-size:11px; color:var(--text-muted);">Sem prestaÃ§Ã£o</span>';
+    let actions = '<span style="font-size:11px; color:var(--text-muted);">Sem prestação</span>';
     if (p) {
       if (status === 'submitted') actions = `${b('Aprovar', '', `overviewApprovePrestacao('${p.id}')`)} ${b('Rejeitar', 'var(--error)', `overviewRejectPrestacao('${p.id}')`)}`;
       else if (status === 'approved') actions = b('Receber', '', `overviewReceivePrestacao('${p.id}')`);
       else actions = b('Reabrir', '', `overviewReopenPrestacao('${p.id}')`);
     }
     return `<tr>
-      <td style="padding:8px; border:1px solid var(--border);">${esc(sec.sectorCode)} â€” ${esc(sec.sectorName)}</td>
+      <td style="padding:8px; border:1px solid var(--border);">${esc(sec.sectorCode)} � ${esc(sec.sectorName)}</td>
       <td style="padding:8px; border:1px solid var(--border); text-align:center;">${statusBadgePrestacao(status)}</td>
-      <td style="padding:8px; border:1px solid var(--border); text-align:right;">${p ? fmtMoney(p.declaredCash) : 'â€”'}</td>
-      <td style="padding:8px; border:1px solid var(--border); text-align:right;">${p ? fmtMoney(p.declaredPix) : 'â€”'}</td>
+      <td style="padding:8px; border:1px solid var(--border); text-align:right;">${p ? fmtMoney(p.declaredCash) : '�'}</td>
+      <td style="padding:8px; border:1px solid var(--border); text-align:right;">${p ? fmtMoney(p.declaredPix) : '�'}</td>
       <td style="padding:8px; border:1px solid var(--border); text-align:center;">${sentAt}</td>
       <td style="padding:8px; border:1px solid var(--border); text-align:center;">${recvAt}</td>
       <td style="padding:8px; border:1px solid var(--border); text-align:center; white-space:nowrap;">${actions}</td>
@@ -6637,14 +6637,14 @@ function renderAdminWeeklyTable() {
   if ($('awrSubmitted')) $('awrSubmitted').textContent = submitted;
   if ($('awrClosed')) $('awrClosed').textContent = received;
   if ($('awrPending')) $('awrPending').textContent = pending;
-  if ($('adminWeeklyMeta')) $('adminWeeklyMeta').textContent = wk.label ? `â€¢ ${wk.label}` : '';
+  if ($('adminWeeklyMeta')) $('adminWeeklyMeta').textContent = wk.label ? `⬢ ${wk.label}` : '';
 }
 
-// ============ MÃ“DULO SEDE: RECEBIMENTO SEMANAL DOS SETORES ============
-// Tela dedicada para o tesoureiro da sede conferir o relatÃ³rio de cada setor:
-// - setores em aberto, enviados, recepcionados e com divergÃªncia de batimento;
+// ============ M�DULO SEDE: RECEBIMENTO SEMANAL DOS SETORES ============
+// Tela dedicada para o tesoureiro da sede conferir o relatório de cada setor:
+// - setores em aberto, enviados, recepcionados e com divergência de batimento;
 // - batimento caixa/PIX (esperado pelo movimento x declarado pelo setor);
-// - comprovantes de repasse/PIX e aÃ§Ãµes de aprovar, receber, devolver e reabrir.
+// - comprovantes de repasse/PIX e ações de aprovar, receber, devolver e reabrir.
 let sedeWeekOffset = 0;
 let sedeData = null; // { weekKey, week }
 let sedeLoading = false;
@@ -6670,15 +6670,15 @@ function sedeWeekSectors() {
   return (sedeData && sedeData.week && sedeData.week.sectors) || [];
 }
 
-// SituaÃ§Ã£o do setor no estÃ¡gio setor -> sede (prestaÃ§Ã£o de contas).
+// Situação do setor no estágio setor -> sede (prestação de contas).
 function sedeSectorState(sec) {
   const p = sec.prestacao;
   const st = p ? p.status : 'open';
   if (st === 'received') return { key: 'received', label: 'Recepcionado', color: 'var(--success)', bg: '#e8f5e9' };
-  if (st === 'approved') return { key: 'approved', label: 'Aprovado â€” confirmar recebimento', color: '#1565c0', bg: '#e3f2fd' };
-  if (st === 'submitted') return { key: 'submitted', label: 'Enviado â€” conferir', color: '#8a6d1d', bg: '#fff8e1' };
+  if (st === 'approved') return { key: 'approved', label: 'Aprovado � confirmar recebimento', color: '#1565c0', bg: '#e3f2fd' };
+  if (st === 'submitted') return { key: 'submitted', label: 'Enviado � conferir', color: '#8a6d1d', bg: '#fff8e1' };
   if (st === 'rejected') return { key: 'rejected', label: 'Devolvido ao setor', color: 'var(--error)', bg: '#ffebee' };
-  if (sec.closure) return { key: 'closed', label: 'Fechado â€” sem prestaÃ§Ã£o', color: '#6d4c41', bg: '#efebe9' };
+  if (sec.closure) return { key: 'closed', label: 'Fechado � sem prestação', color: '#6d4c41', bg: '#efebe9' };
   return { key: 'open', label: 'Em aberto', color: '#616161', bg: '#f5f5f5' };
 }
 
@@ -6705,21 +6705,21 @@ function sedeBatimento(sec) {
 
 async function renderSedeModule(force) {
   if (!currentUser || currentUser.role !== 'sede') {
-    showToast('Acesso restrito Ã  sede', 'error');
+    showToast('Acesso restrito à sede', 'error');
     return navigate('screenDashboard');
   }
   const week = sedeWeekStart();
   const { start, end } = weekBounds(week);
   if ($('sedeWeekLabel')) $('sedeWeekLabel').textContent = weekLabelWithNumber(start, end);
   if (!HAS_FETCH_MODE()) {
-    if ($('sedeSectorList')) $('sedeSectorList').innerHTML = '<div style="padding:12px; text-align:center; color:var(--text-muted);">DisponÃ­vel quando conectado ao servidor.</div>';
+    if ($('sedeSectorList')) $('sedeSectorList').innerHTML = '<div style="padding:12px; text-align:center; color:var(--text-muted);">Disponível quando conectado ao servidor.</div>';
     return;
   }
   if (sedeLoading) return;
   const wkKey = weekKeyFromAny(week);
   if (!force && sedeData && sedeData.weekKey === wkKey) { renderSedeScreen(); return; }
   sedeLoading = true;
-  if ($('sedeSectorList')) $('sedeSectorList').innerHTML = '<div style="padding:12px; text-align:center; color:var(--text-muted);">Carregando setores da semanaâ€¦</div>';
+  if ($('sedeSectorList')) $('sedeSectorList').innerHTML = '<div style="padding:12px; text-align:center; color:var(--text-muted);">Carregando setores da semana⬦</div>';
   try {
     const out = await Api.get('/api/closures/overview?weeks=1&week=' + encodeURIComponent(wkKey));
     sedeData = { weekKey: wkKey, week: (out.weeks && out.weeks[0]) || null };
@@ -6761,22 +6761,22 @@ function renderSedeScreen() {
   set('sedeKpiPendingCongs', pendingCongs);
   const line = $('sedeTotalsLine');
   if (line) {
-    line.innerHTML = `PrestaÃ§Ãµes na semana: <strong>${money(totals.income)}</strong> em receitas e <strong style="color:var(--error);">${money(totals.expense)}</strong> em despesas â€¢ Declarado: caixa <strong>${money(totals.cash)}</strong> â€¢ PIX/POS <strong>${money(totals.pix)}</strong>`;
+    line.innerHTML = `Prestações na semana: <strong>${money(totals.income)}</strong> em receitas e <strong style="color:var(--error);">${money(totals.expense)}</strong> em despesas ⬢ Declarado: caixa <strong>${money(totals.cash)}</strong> ⬢ PIX/POS <strong>${money(totals.pix)}</strong>`;
   }
   renderSedeFilterChips();
   renderSedeSectorList();
   renderSedeAttendance();
   const last = $('sedeLastUpdate');
-  if (last) last.textContent = 'Atualizado Ã s ' + new Date().toLocaleTimeString('pt-BR');
+  if (last) last.textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR');
 }
 
 const SEDE_FILTERS = [
-  { key: 'pending', label: 'Aguardando recepÃ§Ã£o' },
+  { key: 'pending', label: 'Aguardando recepção' },
   { key: 'all', label: 'Todos' },
   { key: 'open', label: 'Em aberto' },
   { key: 'submitted', label: 'Enviados / devolvidos' },
   { key: 'received', label: 'Recepcionados' },
-  { key: 'divergence', label: 'DivergÃªncias' },
+  { key: 'divergence', label: 'Divergências' },
 ];
 
 function sedeMatchesFilter(sec, filter) {
@@ -6832,7 +6832,7 @@ function sedeSectorCardHtml(sec) {
   const recvAt = p && p.receivedAt ? new Date(p.receivedAt).toLocaleString('pt-BR') : '';
   const divTotal = Math.abs(sedeNum(b.diffCash)) + Math.abs(sedeNum(b.diffPix));
   const divChip = b.hasDivergence
-    ? `<span style="background:#ffebee; color:var(--error); padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700;">DivergÃªncia ${money(divTotal)}</span>`
+    ? `<span style="background:#ffebee; color:var(--error); padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700;">Divergência ${money(divTotal)}</span>`
     : '';
   const receiveBtn = p && (p.status === 'submitted' || p.status === 'approved')
     ? `<button type="button" class="btn btn-primary" style="padding:6px 10px; font-size:12px;" onclick="sedeQuickReceive('${esc(p.id)}')">Receber</button>`
@@ -6841,17 +6841,17 @@ function sedeSectorCardHtml(sec) {
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
       <div style="flex:1; min-width:200px;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <strong>${esc(sec.sectorCode)} â€” ${esc(sec.sectorName)}</strong>
+          <strong>${esc(sec.sectorCode)} � ${esc(sec.sectorName)}</strong>
           <span style="background:${state.bg}; color:${state.color}; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700;">${state.label}</span>
           ${divChip}
         </div>
         <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
-          CongregaÃ§Ãµes: ${sedeNum(t.validated)} validadas â€¢ ${sedeNum(t.closed)} fechadas â€¢ ${sedeNum(t.open)} abertas
-          ${sentAt ? ` â€¢ Enviado em ${sentAt}` : ''}${recvAt ? ` â€¢ Recebido em ${recvAt}` : ''}
+          Congregações: ${sedeNum(t.validated)} validadas ⬢ ${sedeNum(t.closed)} fechadas ⬢ ${sedeNum(t.open)} abertas
+          ${sentAt ? ` ⬢ Enviado em ${sentAt}` : ''}${recvAt ? ` ⬢ Recebido em ${recvAt}` : ''}
         </div>
         <div style="display:flex; gap:14px; flex-wrap:wrap; margin-top:6px; font-size:12px;">
-          <span>Caixa: <strong>${p ? money(b.declCash) : 'â€”'}</strong></span>
-          <span>PIX/POS: <strong>${p ? money(b.declPix) : 'â€”'}</strong></span>
+          <span>Caixa: <strong>${p ? money(b.declCash) : '�'}</strong></span>
+          <span>PIX/POS: <strong>${p ? money(b.declPix) : '�'}</strong></span>
           <span>Receitas: <strong>${money(b.income)}</strong></span>
           <span>Despesas: <strong style="color:var(--error);">${money(b.expense)}</strong></span>
         </div>
@@ -6880,7 +6880,7 @@ function closeSedeAttendance() {
 }
 
 function sedeDiffHtml(diff) {
-  if (diff == null) return '<span style="color:var(--text-muted);">â€”</span>';
+  if (diff == null) return '<span style="color:var(--text-muted);">�</span>';
   const ok = Math.abs(diff) <= SEDE_TOLERANCE;
   const color = ok ? 'var(--success)' : 'var(--error)';
   const sign = diff > 0 ? '+' : '';
@@ -6898,21 +6898,21 @@ function sedeProofLink(proof, label) {
 
 function sedeCongregationRows(sec) {
   const congs = sec.congregations || [];
-  if (!congs.length) return '<div style="font-size:13px; color:var(--text-muted);">Nenhuma congregaÃ§Ã£o cadastrada neste setor.</div>';
+  if (!congs.length) return '<div style="font-size:13px; color:var(--text-muted);">Nenhuma congregação cadastrada neste setor.</div>';
   return `<div style="overflow-x:auto; margin-top:6px;"><table style="width:100%; border-collapse:collapse; font-size:12px;">
     <thead><tr style="background:var(--bg);">
-      <th style="text-align:left; padding:6px; border:1px solid var(--border);">CongregaÃ§Ã£o</th>
+      <th style="text-align:left; padding:6px; border:1px solid var(--border);">Congregação</th>
       <th style="text-align:center; padding:6px; border:1px solid var(--border);">Status</th>
       <th style="text-align:right; padding:6px; border:1px solid var(--border);">Receitas</th>
       <th style="text-align:right; padding:6px; border:1px solid var(--border);">Despesas</th>
       <th style="text-align:center; padding:6px; border:1px solid var(--border);">%</th>
     </tr></thead>
     <tbody>${congs.map((c) => `<tr>
-      <td style="padding:6px; border:1px solid var(--border);">${esc(c.code)} â€” ${esc(c.name)}</td>
+      <td style="padding:6px; border:1px solid var(--border);">${esc(c.code)} � ${esc(c.name)}</td>
       <td style="padding:6px; border:1px solid var(--border); text-align:center;">${statusBadge(c.status)}</td>
       <td style="padding:6px; border:1px solid var(--border); text-align:right;">${money(c.income)}</td>
       <td style="padding:6px; border:1px solid var(--border); text-align:right; color:var(--error);">${money(c.expense)}</td>
-      <td style="padding:6px; border:1px solid var(--border); text-align:center; color:${c.exceeded ? 'var(--error)' : 'inherit'};">${Math.round(sedeNum(c.ratio) * 100)}%${c.exceeded ? ' âš ' : ''}</td>
+      <td style="padding:6px; border:1px solid var(--border); text-align:center; color:${c.exceeded ? 'var(--error)' : 'inherit'};">${Math.round(sedeNum(c.ratio) * 100)}%${c.exceeded ? ' �a�' : ''}</td>
     </tr>`).join('')}</tbody>
   </table></div>`;
 }
@@ -6937,11 +6937,11 @@ function renderSedeAttendance() {
   const batimento = `
     <div class="confirm-grid" style="grid-template-columns:repeat(3,1fr); margin-top:8px;">
       <div class="confirm-item"><div class="confirm-label">Caixa esperado</div><div class="confirm-value">${money(b.expCash)}</div></div>
-      <div class="confirm-item"><div class="confirm-label">Caixa declarado</div><div class="confirm-value">${p ? money(b.declCash) : 'â€”'}</div></div>
-      <div class="confirm-item"><div class="confirm-label">DiferenÃ§a caixa</div><div class="confirm-value">${sedeDiffHtml(b.diffCash)}</div></div>
+      <div class="confirm-item"><div class="confirm-label">Caixa declarado</div><div class="confirm-value">${p ? money(b.declCash) : '�'}</div></div>
+      <div class="confirm-item"><div class="confirm-label">Diferença caixa</div><div class="confirm-value">${sedeDiffHtml(b.diffCash)}</div></div>
       <div class="confirm-item"><div class="confirm-label">PIX/POS esperado</div><div class="confirm-value">${money(b.expPix)}</div></div>
-      <div class="confirm-item"><div class="confirm-label">PIX/POS declarado</div><div class="confirm-value">${p ? money(b.declPix) : 'â€”'}</div></div>
-      <div class="confirm-item"><div class="confirm-label">DiferenÃ§a PIX/POS</div><div class="confirm-value">${sedeDiffHtml(b.diffPix)}</div></div>
+      <div class="confirm-item"><div class="confirm-label">PIX/POS declarado</div><div class="confirm-value">${p ? money(b.declPix) : '�'}</div></div>
+      <div class="confirm-item"><div class="confirm-label">Diferença PIX/POS</div><div class="confirm-value">${sedeDiffHtml(b.diffPix)}</div></div>
     </div>
     <div class="confirm-grid" style="grid-template-columns:repeat(3,1fr); margin-top:8px;">
       <div class="confirm-item"><div class="confirm-label">Receitas da semana</div><div class="confirm-value amount">${money(b.income)}</div></div>
@@ -6960,9 +6960,9 @@ function renderSedeAttendance() {
 
   const noteBlock = p ? `
     <div style="margin-top:12px;">
-      <label class="form-label">ObservaÃ§Ã£o / motivo da devoluÃ§Ã£o</label>
-      <textarea class="form-input" id="sedeAttendanceNote" rows="2" placeholder="Ex.: divergÃªncia de PIX, comprovante ilegÃ­vel, valor de caixa nÃ£o confereâ€¦">${esc(p.receivedNote || p.reviewNote || '')}</textarea>
-      ${p.note ? `<div style="font-size:12px; color:var(--text-muted); margin-top:4px;">ObservaÃ§Ã£o do setor: ${esc(p.note)}</div>` : ''}
+      <label class="form-label">Observação / motivo da devolução</label>
+      <textarea class="form-input" id="sedeAttendanceNote" rows="2" placeholder="Ex.: divergência de PIX, comprovante ilegível, valor de caixa não confere⬦">${esc(p.receivedNote || p.reviewNote || '')}</textarea>
+      ${p.note ? `<div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Observação do setor: ${esc(p.note)}</div>` : ''}
     </div>` : '';
 
   const actions = p ? `
@@ -6976,33 +6976,33 @@ function renderSedeAttendance() {
   const timeline = p ? `
     <div style="font-size:12px; color:var(--text-muted); margin-top:10px; line-height:1.7;">
       ${p.submittedAt ? `Enviado pelo setor em <strong>${new Date(p.submittedAt).toLocaleString('pt-BR')}</strong><br>` : ''}
-      ${p.reviewedAt ? `Analisado por <strong>${esc(p.reviewedBy || 'â€”')}</strong> em ${new Date(p.reviewedAt).toLocaleString('pt-BR')}<br>` : ''}
+      ${p.reviewedAt ? `Analisado por <strong>${esc(p.reviewedBy || '�')}</strong> em ${new Date(p.reviewedAt).toLocaleString('pt-BR')}<br>` : ''}
       ${p.receivedAt ? `Recebido pela sede em <strong>${new Date(p.receivedAt).toLocaleString('pt-BR')}</strong>` : ''}
     </div>` : '';
 
   const sectorClosure = sec.closure ? `
     <div style="margin-top:10px; padding:8px 10px; background:var(--bg); border-radius:8px; font-size:12px;">
       Fechamento do setor: ${statusBadge(sec.closure.status)}
-      <span style="color:var(--text-muted);"> â€¢ Receitas ${money(sec.closure.income)} â€¢ Despesas ${money(sec.closure.expense)} â€¢ Saldo ${money(sec.closure.balance)}</span>
+      <span style="color:var(--text-muted);"> ⬢ Receitas ${money(sec.closure.income)} ⬢ Despesas ${money(sec.closure.expense)} ⬢ Saldo ${money(sec.closure.balance)}</span>
     </div>` : '';
 
   card.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
       <div>
-        <h3 class="card-title" style="margin:0;">${esc(sec.sectorCode)} â€” ${esc(sec.sectorName)}</h3>
-        <div style="font-size:12px; color:var(--text-muted);">${wk ? esc(wk.label) : ''}${period ? ' â€¢ ' + period : ''}</div>
+        <h3 class="card-title" style="margin:0;">${esc(sec.sectorCode)} � ${esc(sec.sectorName)}</h3>
+        <div style="font-size:12px; color:var(--text-muted);">${wk ? esc(wk.label) : ''}${period ? ' ⬢ ' + period : ''}</div>
       </div>
-      <button type="button" class="btn btn-ghost" style="padding:4px 10px; font-size:18px;" onclick="closeSedeAttendance()" aria-label="Fechar">âœ•</button>
+      <button type="button" class="btn btn-ghost" style="padding:4px 10px; font-size:18px;" onclick="closeSedeAttendance()" aria-label="Fechar">�S"</button>
     </div>
     <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
       <span style="background:${state.bg}; color:${state.color}; padding:3px 10px; border-radius:10px; font-size:12px; font-weight:700;">${state.label}</span>
-      ${b.hasDivergence ? '<span style="background:#ffebee; color:var(--error); padding:3px 10px; border-radius:10px; font-size:12px; font-weight:700;">Batimento divergente â€” confira antes de receber</span>' : ''}
+      ${b.hasDivergence ? '<span style="background:#ffebee; color:var(--error); padding:3px 10px; border-radius:10px; font-size:12px; font-weight:700;">Batimento divergente � confira antes de receber</span>' : ''}
     </div>
-    ${p ? batimento : `<div style="margin-top:10px; padding:10px; background:var(--bg); border-radius:8px; font-size:13px; color:var(--text-muted);">O setor ainda nÃ£o enviou a prestaÃ§Ã£o desta semana. VocÃª pode acompanhar o andamento das congregaÃ§Ãµes abaixo.</div>`}
+    ${p ? batimento : `<div style="margin-top:10px; padding:10px; background:var(--bg); border-radius:8px; font-size:13px; color:var(--text-muted);">O setor ainda não enviou a prestação desta semana. Você pode acompanhar o andamento das congregações abaixo.</div>`}
     ${docs}
     ${sectorClosure}
     <div style="margin-top:12px;">
-      <div style="font-size:13px; font-weight:700; margin-bottom:2px;">CongregaÃ§Ãµes do setor</div>
+      <div style="font-size:13px; font-weight:700; margin-bottom:2px;">Congregações do setor</div>
       ${sedeCongregationRows(sec)}
     </div>
     ${timeline}
@@ -7017,7 +7017,7 @@ async function sedeQuickReceive(id) {
   const sec = sedeWeekSectors().find((s) => s.prestacao && String(s.prestacao.id) === String(id));
   if (sec && sedeBatimento(sec).hasDivergence) {
     openSedeAttendance(sec.sectorId);
-    showToast('HÃ¡ divergÃªncia no batimento. Confira antes de receber.', 'warning');
+    showToast('Há divergência no batimento. Confira antes de receber.', 'warning');
     return;
   }
   try {
@@ -7032,16 +7032,16 @@ async function sedePrestacaoAction(id, action) {
   const noteEl = $('sedeAttendanceNote');
   const note = noteEl ? String(noteEl.value || '').trim() : '';
   if (action === 'reject' && !note) {
-    showToast('Informe o motivo da devoluÃ§Ã£o no campo de observaÃ§Ã£o.', 'warning');
+    showToast('Informe o motivo da devolução no campo de observação.', 'warning');
     if (noteEl) noteEl.focus();
     return;
   }
   try {
     await Api.post('/api/prestacoes/' + encodeURIComponent(id) + '/' + action, note ? { note } : {});
     const msg = action === 'receive' ? 'Recebimento confirmado'
-      : action === 'approve' ? 'PrestaÃ§Ã£o aprovada'
-      : action === 'reject' ? 'PrestaÃ§Ã£o devolvida ao setor'
-      : 'PrestaÃ§Ã£o reaberta';
+      : action === 'approve' ? 'Prestação aprovada'
+      : action === 'reject' ? 'Prestação devolvida ao setor'
+      : 'Prestação reaberta';
     showToast(msg, 'success');
     sedeData = null;
     await renderSedeModule(true);
@@ -7065,25 +7065,25 @@ function renderWeeklyClosurePanel() {
         <div class="confirm-item"><div class="confirm-label">Limite (40%)</div><div class="confirm-value" id="clLimit">${fmtMoney(sums.income * EXPENSE_LIMIT_RATIO)}</div></div>
       </div>`;
     if (sums.exceeded) {
-      html += `<div style="margin-top:10px; padding:8px; background:#fff5f5; border-radius:8px; font-size:13px; color:var(--error);">Despesas acima de 40% das receitas. Ã‰ obrigatÃ³ria a justificativa para fechar a semana.</div>`;
+      html += `<div style="margin-top:10px; padding:8px; background:#fff5f5; border-radius:8px; font-size:13px; color:var(--error);">Despesas acima de 40% das receitas. �0 obrigatória a justificativa para fechar a semana.</div>`;
     }
     const pendingExp = pendingExpensesInWeek(scopeCong(currentUser.sectorId, currentUser.congregationId), week);
     if (!cl) {
       if (pendingExp.length) {
         const pendingTotal = pendingExp.reduce((s, e) => s + Number(e.value || 0), 0);
         html += `<div style="margin-top:10px; padding:8px; background:#fff8e1; border-radius:8px; font-size:13px; color:#8a6d3b;">
-          <strong>${pendingExp.length} despesa(s) aguardando aprovaÃ§Ã£o do setor</strong> (${fmtMoney(pendingTotal)}).<br>
-          VocÃª nÃ£o pode aprovar as prÃ³prias contas. O fechamento serÃ¡ liberado apÃ³s a aprovaÃ§Ã£o do setor.
+          <strong>${pendingExp.length} despesa(s) aguardando aprovação do setor</strong> (${fmtMoney(pendingTotal)}).<br>
+          Você não pode aprovar as próprias contas. O fechamento será liberado após a aprovação do setor.
         </div>`;
-        html += `<button class="btn btn-outline" style="width:100%; margin-top:12px;" disabled>Aguardando aprovaÃ§Ã£o do setor (${pendingExp.length})</button>`;
+        html += `<button class="btn btn-outline" style="width:100%; margin-top:12px;" disabled>Aguardando aprovação do setor (${pendingExp.length})</button>`;
       } else {
-        html += `<button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="closeCongregationWeek()">Fechar Semana da CongregaÃ§Ã£o</button>`;
+        html += `<button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="closeCongregationWeek()">Fechar Semana da Congregação</button>`;
       }
     } else {
       html += `<div style="margin-top:12px; font-size:13px;">Status: ${statusBadge(cl.status)}<br>
         Fechada por <strong>${cl.closedBy}</strong> em ${new Date(cl.closedAt).toLocaleString('pt-BR')}</div>`;
       if (cl.justification) html += `<div style="margin-top:6px; font-size:13px; color:var(--text-muted);"><strong>Justificativa:</strong> ${cl.justification}</div>`;
-      if (cl.status === 'closed') html += `<div style="margin-top:6px; font-size:12px; color:var(--text-muted);">Aguardando validaÃ§Ã£o do tesoureiro de setor.</div>`;
+      if (cl.status === 'closed') html += `<div style="margin-top:6px; font-size:12px; color:var(--text-muted);">Aguardando validação do tesoureiro de setor.</div>`;
       if (cl.status === 'validated') html += `<div style="margin-top:6px; font-size:12px; color:var(--success);">Validada por ${cl.validatedBy} em ${new Date(cl.validatedAt).toLocaleString('pt-BR')}.</div>`;
     }
     panel.innerHTML = html;
@@ -7092,7 +7092,7 @@ function renderWeeklyClosurePanel() {
 
   if (currentUser.role === 'tesoureiro_setor') {
     const sector = sectorsData.find(s => s.id === currentUser.sectorId);
-    let html = `<div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Valide os fechamentos e as despesas de cada congregaÃ§Ã£o e, em seguida, feche a semana do setor.</div>`;
+    let html = `<div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Valide os fechamentos e as despesas de cada congregação e, em seguida, feche a semana do setor.</div>`;
     let allValidated = true;
     let pending = 0;
 
@@ -7105,8 +7105,8 @@ function renderWeeklyClosurePanel() {
       html += `
         <div class="list-item" style="align-items:flex-start;">
           <div class="list-item-info">
-            <div class="list-item-title">${cong.code} â€” ${cong.name}</div>
-            <div class="list-item-sub">Rec. ${fmtMoney(sums.income)} â€¢ Desp. ${fmtMoney(sums.expense)} â€¢ ${Math.round(sums.ratio * 100)}% ${sums.exceeded ? 'â€¢ <span style="color:var(--error); font-weight:700;">EXCEDEU 40%</span>' : ''}</div>
+            <div class="list-item-title">${cong.code} � ${cong.name}</div>
+            <div class="list-item-sub">Rec. ${fmtMoney(sums.income)} ⬢ Desp. ${fmtMoney(sums.expense)} ⬢ ${Math.round(sums.ratio * 100)}% ${sums.exceeded ? '⬢ <span style="color:var(--error); font-weight:700;">EXCEDEU 40%</span>' : ''}</div>
             ${cl && cl.justification ? `<div class="list-item-sub" style="color:var(--text-muted);"><strong>Just.:</strong> ${cl.justification}</div>` : ''}
             ${pendingExpensesBlock(pendingExp)}
           </div>
@@ -7117,8 +7117,8 @@ function renderWeeklyClosurePanel() {
     const sectorSums = weekSumsFor(scopeSector(sector.id), week);
     const sectorCl = getClosureFor('setor', sector.id, null, week);
     html += `<div style="margin-top:14px; padding-top:12px; border-top:1px solid #eee; font-size:13px;">
-      <strong>Setor ${String(sector.id).padStart(2, '0')} â€” ${sector.name}</strong><br>
-      Receitas ${fmtMoney(sectorSums.income)} â€¢ Despesas ${fmtMoney(sectorSums.expense)} â€¢ ${Math.round(sectorSums.ratio * 100)}% ${sectorSums.exceeded ? '<span style="color:var(--error); font-weight:700;">(EXCEDEU 40%)</span>' : ''}
+      <strong>Setor ${String(sector.id).padStart(2, '0')} � ${sector.name}</strong><br>
+      Receitas ${fmtMoney(sectorSums.income)} ⬢ Despesas ${fmtMoney(sectorSums.expense)} ⬢ ${Math.round(sectorSums.ratio * 100)}% ${sectorSums.exceeded ? '<span style="color:var(--error); font-weight:700;">(EXCEDEU 40%)</span>' : ''}
     </div>`;
     if (sectorCl) {
       html += `<div style="margin-top:8px; font-size:13px; color:var(--success);">Semana do setor fechada por ${sectorCl.closedBy} em ${new Date(sectorCl.closedAt).toLocaleString('pt-BR')}.</div>`;
@@ -7126,7 +7126,7 @@ function renderWeeklyClosurePanel() {
       html += `<button class="btn btn-ghost" style="width:100%; margin-top:10px;" onclick="reopenSectorClosure(${sector.id})">Reabrir Semana do Setor</button>`;
     } else {
       html += `<button class="btn ${allValidated ? 'btn-primary' : 'btn-outline'}" style="width:100%; margin-top:12px;" ${allValidated ? '' : 'disabled'} onclick="closeSectorWeek(${sector.id})">
-        ${allValidated ? 'Fechar Semana do Setor' : `Aguardando ${pending} validaÃ§Ã£o(Ãµes)`}
+        ${allValidated ? 'Fechar Semana do Setor' : `Aguardando ${pending} validação(ões)`}
       </button>`;
     }
     panel.innerHTML = html;
@@ -7144,7 +7144,7 @@ function renderWeeklyClosurePanel() {
     totIncome += sums.income; totExpense += sums.expense;
     totValidated += validated; totCongs += sec.congregations.length;
     summaryRows += `<tr>
-      <td style="padding:4px 0;">${String(sec.id).padStart(2, '0')} â€” ${sec.name}</td>
+      <td style="padding:4px 0;">${String(sec.id).padStart(2, '0')} � ${sec.name}</td>
       <td style="text-align:right;">${fmtMoney(sums.income)}</td>
       <td style="text-align:right; color:var(--error);">${fmtMoney(sums.expense)}</td>
       <td style="text-align:right; color:${sums.exceeded ? 'var(--error)' : 'var(--text-muted)'};">${Math.round(sums.ratio * 100)}%</td>
@@ -7154,7 +7154,7 @@ function renderWeeklyClosurePanel() {
   });
   const totPct = totIncome > 0 ? Math.round(totExpense / totIncome * 100) : 0;
 
-  let html = `<div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">VocÃª pode validar/justificar cada congregaÃ§Ã£o e fechar (ou reabrir) a semana de qualquer setor.</div>
+  let html = `<div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Você pode validar/justificar cada congregação e fechar (ou reabrir) a semana de qualquer setor.</div>
     <div style="border:1px solid #eee; border-radius:10px; padding:12px; margin-bottom:10px; background:#fafafa;">
       <div style="font-weight:700; margin-bottom:8px;">Resumo por Setor</div>
       <table style="width:100%; border-collapse:collapse; font-size:12px;">
@@ -7187,9 +7187,9 @@ function renderWeeklyClosurePanel() {
     html += `<div style="margin-top:14px; padding-top:12px; border-top:1px solid #eee;">
       <div style="display:flex; justify-content:space-between; align-items:flex-start;">
         <div>
-          <div style="font-weight:700;">Setor ${String(sec.id).padStart(2, '0')} â€” ${sec.name}</div>
-          <div style="font-size:12px; color:var(--text-muted);">Rec. ${fmtMoney(sums.income)} â€¢ Desp. ${fmtMoney(sums.expense)} â€¢ ${Math.round(sums.ratio * 100)}% ${sums.exceeded ? '<span style="color:var(--error); font-weight:700;">EXCEDEU 40%</span>' : ''}</div>
-          <div style="font-size:12px; color:var(--text-muted);">CongregaÃ§Ãµes validadas: ${validated}/${sec.congregations.length}</div>
+          <div style="font-weight:700;">Setor ${String(sec.id).padStart(2, '0')} � ${sec.name}</div>
+          <div style="font-size:12px; color:var(--text-muted);">Rec. ${fmtMoney(sums.income)} ⬢ Desp. ${fmtMoney(sums.expense)} ⬢ ${Math.round(sums.ratio * 100)}% ${sums.exceeded ? '<span style="color:var(--error); font-weight:700;">EXCEDEU 40%</span>' : ''}</div>
+          <div style="font-size:12px; color:var(--text-muted);">Congregações validadas: ${validated}/${sec.congregations.length}</div>
         </div>
         <div style="text-align:right;">${sectorCl ? statusBadge(sectorCl.status) : statusBadge('open')}</div>
       </div>`;
@@ -7202,8 +7202,8 @@ function renderWeeklyClosurePanel() {
       html += `
         <div class="list-item" style="align-items:flex-start; padding-left:10px;">
           <div class="list-item-info">
-            <div class="list-item-title" style="font-size:13px;">${cong.code} â€” ${cong.name}</div>
-            <div class="list-item-sub">Rec. ${fmtMoney(cs.income)} â€¢ Desp. ${fmtMoney(cs.expense)} â€¢ ${Math.round(cs.ratio * 100)}%${cs.exceeded ? ' â€¢ <span style="color:var(--error); font-weight:700;">EXCEDEU 40%</span>' : ''}</div>
+            <div class="list-item-title" style="font-size:13px;">${cong.code} � ${cong.name}</div>
+            <div class="list-item-sub">Rec. ${fmtMoney(cs.income)} ⬢ Desp. ${fmtMoney(cs.expense)} ⬢ ${Math.round(cs.ratio * 100)}%${cs.exceeded ? ' ⬢ <span style="color:var(--error); font-weight:700;">EXCEDEU 40%</span>' : ''}</div>
             ${pendingExpensesBlock(pendingExp)}
           </div>
           <div style="text-align:right;">${statusBadge(st)}${!cl ? `<br><button class="btn btn-outline" style="margin-top:6px; padding:4px 10px; font-size:11px;" ${pendingExp.length ? 'disabled title="Aprove as despesas pendentes antes de fechar"' : ''} onclick="closeCongregationFor(${sec.id}, ${cong.id})">Fechar</button>` : ''}${cl && st === 'closed' ? `<br><button class="btn btn-primary" style="margin-top:6px; padding:6px 12px; font-size:12px;" onclick="validateCongregationClosure(${sec.id}, ${cong.id})">Validar</button>` : ''}${cl ? `<br><button class="btn btn-ghost" style="margin-top:6px; padding:4px 10px; font-size:11px;" onclick="reopenCongregationClosure(${sec.id}, ${cong.id})">Reabrir</button>` : ''}</div>
@@ -7213,14 +7213,14 @@ function renderWeeklyClosurePanel() {
     if (sectorCl) {
       html += `<button class="btn btn-ghost" style="width:100%; margin-top:8px;" onclick="reopenSectorClosure(${sec.id})">Reabrir Semana do Setor</button>`;
     } else {
-      html += `<button class="btn ${allValidated ? 'btn-primary' : 'btn-outline'}" style="width:100%; margin-top:8px;" ${allValidated ? '' : 'disabled'} onclick="closeSectorWeek(${sec.id})">${allValidated ? 'Fechar Semana do Setor' : 'Aguardando validaÃ§Ãµes'}</button>`;
+      html += `<button class="btn ${allValidated ? 'btn-primary' : 'btn-outline'}" style="width:100%; margin-top:8px;" ${allValidated ? '' : 'disabled'} onclick="closeSectorWeek(${sec.id})">${allValidated ? 'Fechar Semana do Setor' : 'Aguardando validações'}</button>`;
     }
     html += `</div>`;
   });
   panel.innerHTML = html;
 }
 
-// ============ PRESTAÃ‡ÃƒO DE CONTAS SEMANAL (DINHEIRO x PIX/POS) ============
+// ============ PRESTA�!ÒO DE CONTAS SEMANAL (DINHEIRO x PIX/POS) ============
 const PRESTACAO_TOLERANCE = 0.01;
 
 // Totais da semana (seg-dom) de um setor, com quebra por forma de pagamento
@@ -7239,11 +7239,11 @@ function prestacaoComputed(sectorId, anyDateInWeek) {
   const pixExpense = expenseBy.pix || 0;
   const otherIncome = incomeBy.outros || 0;
   const otherExpense = expenseBy.outros || 0;
-  // DÃ­zimos/ofertas de casa registrados pelos prÃ³prios membros (destacar na prestaÃ§Ã£o)
+  // Dízimos/ofertas de casa registrados pelos próprios membros (destacar na prestação)
   const memberRecs = recs.filter(r => r.source === 'membro');
   const memberIncome = memberRecs.reduce((s, r) => s + r.value, 0);
   const memberPixIncome = memberRecs.filter(r => receiptPayment(r) === 'pix').reduce((s, r) => s + r.value, 0);
-  const memberDizimo = memberRecs.filter(r => (r.type || '').toLowerCase().startsWith('dÃ­zimo')).reduce((s, r) => s + r.value, 0);
+  const memberDizimo = memberRecs.filter(r => (r.type || '').toLowerCase().startsWith('dízimo')).reduce((s, r) => s + r.value, 0);
   const memberOferta = memberRecs.filter(r => (r.type || '').toLowerCase().startsWith('oferta')).reduce((s, r) => s + r.value, 0);
   return {
     start, end, income, expense, balance: income - expense, incomeBy, expenseBy,
@@ -7268,7 +7268,7 @@ function statusBadgePrestacao(st) {
   return '<span style="background:#ccc; color:#333; padding:2px 8px; border-radius:10px; font-size:11px;">Aberta</span>';
 }
 
-// ---- Rascunho editÃ¡vel (para nÃ£o perder o que foi digitado a cada re-render) ----
+// ---- Rascunho editável (para não perder o que foi digitado a cada re-render) ----
 let prestacaoDraft = null;
 function ensurePrestacaoDraft(sectorId, week, computed, existing) {
   const key = prestacaoId(sectorId, week);
@@ -7285,7 +7285,7 @@ function ensurePrestacaoDraft(sectorId, week, computed, existing) {
   return prestacaoDraft;
 }
 
-// ---- Leitura genÃ©rica de comprovante (imagem/PDF) ----
+// ---- Leitura genérica de comprovante (imagem/PDF) ----
 function readProof(file, cb) {
   if (!file) return cb(null);
   const okType = file.type.startsWith('image/') || file.type === 'application/pdf';
@@ -7330,7 +7330,7 @@ function viewProofData(dataUrl) {
     const url = URL.createObjectURL(blob);
     window.open(url, '_blank');
     setTimeout(() => URL.revokeObjectURL(url), 60000);
-  } catch (e) { showToast('NÃ£o foi possÃ­vel abrir o comprovante', 'error'); }
+  } catch (e) { showToast('Não foi possível abrir o comprovante', 'error'); }
 }
 function viewPrestProof(kind, idx) {
   if (!prestacaoDraft) return;
@@ -7348,7 +7348,7 @@ function proofRow(p, kind, idx, readOnly, sectorId) {
   const isImg = (p.type || '').startsWith('image/');
   const kb = Math.max(1, Math.round((p.size || 0) / 1024));
   const viewCall = readOnly ? `viewPrestacaoProof(${sectorId}, '${kind}', ${idx})` : `viewPrestProof('${kind}', ${idx})`;
-  const removeBtn = readOnly ? '' : `<button type="button" class="btn btn-ghost" style="padding:4px 8px; color:var(--error);" onclick="removePrestProof('${kind}', ${idx})">âœ•</button>`;
+  const removeBtn = readOnly ? '' : `<button type="button" class="btn btn-ghost" style="padding:4px 8px; color:var(--error);" onclick="removePrestProof('${kind}', ${idx})">�S"</button>`;
   return `<div style="display:flex; align-items:center; gap:8px; font-size:12px; background:#fff; border:1px solid #eee; border-radius:8px; padding:6px 8px; margin-top:6px;">
     ${isImg ? `<img src="${p.data}" style="width:32px;height:32px;object-fit:cover;border-radius:6px;">` : `<div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:#eee;border-radius:6px;font-weight:700;">PDF</div>`}
     <div style="flex:1; min-width:0;"><div style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${p.name || 'comprovante'}</div><div style="color:var(--text-muted);">${kb} KB</div></div>
@@ -7357,7 +7357,7 @@ function proofRow(p, kind, idx, readOnly, sectorId) {
   </div>`;
 }
 
-// SÃ³ re-renderiza os indicadores de divergÃªncia (sem perder o foco do campo)
+// Só re-renderiza os indicadores de divergência (sem perder o foco do campo)
 function onPrestValueInput(field, value) {
   if (!prestacaoDraft) return;
   if (field === 'note') { prestacaoDraft.note = value || ''; return; }
@@ -7374,19 +7374,19 @@ function updatePrestDivergences() {
     const ok = Math.abs(v) <= PRESTACAO_TOLERANCE;
     el.style.color = ok ? 'var(--success)' : 'var(--error)';
     el.style.fontWeight = '700';
-    el.textContent = `${v >= 0 ? '+' : 'âˆ’'}${fmtMoney(Math.abs(v))}${ok ? ' âœ“' : ' âš '}`;
+    el.textContent = `${v >= 0 ? '+' : '��'}${fmtMoney(Math.abs(v))}${ok ? ' �S' : ' �a�'}`;
   };
   paint('prestDivCash', (prestacaoDraft.cash || 0) - computed.expectedCash);
   paint('prestDivPix', (prestacaoDraft.pix || 0) - computed.pixIncome);
 }
 function divText(v) {
   const ok = Math.abs(v) <= PRESTACAO_TOLERANCE;
-  return `<span style="color:${ok ? 'var(--success)' : 'var(--error)'}; font-weight:700;">${v >= 0 ? '+' : 'âˆ’'}${fmtMoney(Math.abs(v))}${ok ? ' âœ“' : ' âš '}</span>`;
+  return `<span style="color:${ok ? 'var(--success)' : 'var(--error)'}; font-weight:700;">${v >= 0 ? '+' : '��'}${fmtMoney(Math.abs(v))}${ok ? ' �S' : ' �a�'}</span>`;
 }
 
 function goPreviousWeekForPrestacao() { weekOffset = -1; renderWeeklyClose(); }
 
-// AÃ§Ã£o: tesoureiro do setor salva e envia a prestaÃ§Ã£o Ã  sede
+// Ação: tesoureiro do setor salva e envia a prestação à sede
 async function submitPrestacao() {
   if (currentUser?.role !== 'tesoureiro_setor') return showToast('Apenas o tesoureiro do setor presta contas', 'error');
   const sectorId = currentUser.sectorId;
@@ -7402,7 +7402,7 @@ async function submitPrestacao() {
     return showToast('Anexe ao menos um comprovante de PIX/POS da semana', 'error');
   }
   if (hasDiv && !(draft.note || '').trim()) {
-    return showToast('HÃ¡ divergÃªncia no batimento. Informe a justificativa antes de enviar.', 'error');
+    return showToast('Há divergência no batimento. Informe a justificativa antes de enviar.', 'error');
   }
 
   if (HAS_FETCH_MODE()) {
@@ -7440,15 +7440,15 @@ async function submitPrestacao() {
     Storage.savePrestacao(p);
   }
   prestacaoDraft = null;
-  showToast('PrestaÃ§Ã£o enviada para a sede!', 'success');
+  showToast('Prestação enviada para a sede!', 'success');
   renderWeeklyClose();
 }
 
-// AÃ§Ãµes da sede
+// Ações da sede
 async function approvePrestacao(sectorId) {
-  if (currentUser?.role !== 'sede') return showToast('Apenas a sede valida a prestaÃ§Ã£o', 'error');
+  if (currentUser?.role !== 'sede') return showToast('Apenas a sede valida a prestação', 'error');
   const p = getPrestacao(sectorId, displayedWeekStart());
-  if (!p) return showToast('Sem prestaÃ§Ã£o enviada para este setor', 'error');
+  if (!p) return showToast('Sem prestação enviada para este setor', 'error');
   if (HAS_FETCH_MODE() && p.serverId) {
     try {
       const out = await Api.post('/api/prestacoes/' + encodeURIComponent(p.serverId) + '/approve', {});
@@ -7461,15 +7461,15 @@ async function approvePrestacao(sectorId) {
     p.reviewNote = '';
     Storage.savePrestacao(p);
   }
-  showToast('PrestaÃ§Ã£o aprovada', 'success');
+  showToast('Prestação aprovada', 'success');
   renderWeeklyClose();
 }
 async function rejectPrestacao(sectorId) {
-  if (currentUser?.role !== 'sede') return showToast('Apenas a sede analisa a prestaÃ§Ã£o', 'error');
+  if (currentUser?.role !== 'sede') return showToast('Apenas a sede analisa a prestação', 'error');
   const p = getPrestacao(sectorId, displayedWeekStart());
-  if (!p) return showToast('Sem prestaÃ§Ã£o enviada para este setor', 'error');
-  const note = promptJustification('Descreva o motivo da rejeiÃ§Ã£o / ajuste necessÃ¡rio:');
-  if (!note) return showToast('Informe o motivo da rejeiÃ§Ã£o', 'error');
+  if (!p) return showToast('Sem prestação enviada para este setor', 'error');
+  const note = promptJustification('Descreva o motivo da rejeição / ajuste necessário:');
+  if (!note) return showToast('Informe o motivo da rejeição', 'error');
   if (HAS_FETCH_MODE() && p.serverId) {
     try {
       const out = await Api.post('/api/prestacoes/' + encodeURIComponent(p.serverId) + '/reject', { note });
@@ -7482,13 +7482,13 @@ async function rejectPrestacao(sectorId) {
     p.reviewNote = note;
     Storage.savePrestacao(p);
   }
-  showToast('PrestaÃ§Ã£o rejeitada â€” setor deve ajustar', 'warning');
+  showToast('Prestação rejeitada � setor deve ajustar', 'warning');
   renderWeeklyClose();
 }
 async function reopenPrestacao(sectorId) {
-  if (currentUser?.role !== 'sede') return showToast('Apenas a sede reabre a prestaÃ§Ã£o', 'error');
+  if (currentUser?.role !== 'sede') return showToast('Apenas a sede reabre a prestação', 'error');
   const p = getPrestacao(sectorId, displayedWeekStart());
-  if (!p) return showToast('Sem prestaÃ§Ã£o para reabrir', 'warning');
+  if (!p) return showToast('Sem prestação para reabrir', 'warning');
   if (HAS_FETCH_MODE() && p.serverId) {
     try {
       const out = await Api.post('/api/prestacoes/' + encodeURIComponent(p.serverId) + '/reopen', {});
@@ -7501,7 +7501,7 @@ async function reopenPrestacao(sectorId) {
     p.reviewNote = 'Reaberta pela sede para ajustes.';
     Storage.savePrestacao(p);
   }
-  showToast('PrestaÃ§Ã£o reaberta para ajustes', 'success');
+  showToast('Prestação reaberta para ajustes', 'success');
   renderWeeklyClose();
 }
 
@@ -7528,19 +7528,19 @@ function renderPrestacaoPanel() {
       `<tr><td style="padding:3px 0; color:var(--text-muted);">${label}</td><td style="text-align:right; padding:3px 0; ${color ? 'color:' + color + ';' : ''}">${fmtMoney(value)}</td></tr>`;
 
     const computedTable = `<table style="width:100%; border-collapse:collapse; font-size:13px;">
-      ${flowRow('Entradas â€” Dinheiro', computed.cashIncome)}
-      ${flowRow('Entradas â€” PIX/POS', computed.pixIncome)}
-      ${computed.memberIncome ? flowRow('â†³ DÃ­zimos/ofertas de casa (inclusos no PIX)', computed.memberIncome, 'var(--primary)') : ''}
-      ${computed.otherIncome ? flowRow('Entradas â€” Outras', computed.otherIncome) : ''}
-      ${flowRow('(âˆ’) SaÃ­das â€” Dinheiro', computed.cashExpense, 'var(--error)')}
-      ${flowRow('(âˆ’) SaÃ­das â€” PIX/Outros', computed.pixExpense + computed.otherExpense, 'var(--error)')}
+      ${flowRow('Entradas � Dinheiro', computed.cashIncome)}
+      ${flowRow('Entradas � PIX/POS', computed.pixIncome)}
+      ${computed.memberIncome ? flowRow('� � Dízimos/ofertas de casa (inclusos no PIX)', computed.memberIncome, 'var(--primary)') : ''}
+      ${computed.otherIncome ? flowRow('Entradas � Outras', computed.otherIncome) : ''}
+      ${flowRow('(��) Saídas � Dinheiro', computed.cashExpense, 'var(--error)')}
+      ${flowRow('(��) Saídas � PIX/Outros', computed.pixExpense + computed.otherExpense, 'var(--error)')}
       <tr style="border-top:1px solid #eee;"><td style="padding-top:6px; font-weight:700;">Caixa esperado (dinheiro)</td><td style="text-align:right; padding-top:6px; font-weight:700;">${fmtMoney(computed.expectedCash)}</td></tr>
-      <tr><td style="font-weight:700;">PIX/POS lÃ­quido esperado</td><td style="text-align:right; font-weight:700;">${fmtMoney(computed.pixNet)}</td></tr>
+      <tr><td style="font-weight:700;">PIX/POS líquido esperado</td><td style="text-align:right; font-weight:700;">${fmtMoney(computed.pixNet)}</td></tr>
     </table>
     ${computed.memberIncome ? `<div style="margin-top:8px; border:1px solid var(--primary); border-radius:8px; padding:8px; background:#EEF3F8; font-size:12px;">
-      <strong>DÃ­zimos e ofertas de casa (membros):</strong> ${fmtMoney(computed.memberIncome)}
-      â€” DÃ­zimos ${fmtMoney(computed.memberDizimo)} â€¢ Ofertas ${fmtMoney(computed.memberOferta)}
-      <div style="color:var(--text-muted); margin-top:2px;">Recebidos por PIX de casa e jÃ¡ confirmados pela tesouraria; incluÃ­dos nas entradas acima.</div>
+      <strong>Dízimos e ofertas de casa (membros):</strong> ${fmtMoney(computed.memberIncome)}
+      � Dízimos ${fmtMoney(computed.memberDizimo)} ⬢ Ofertas ${fmtMoney(computed.memberOferta)}
+      <div style="color:var(--text-muted); margin-top:2px;">Recebidos por PIX de casa e já confirmados pela tesouraria; incluídos nas entradas acima.</div>
     </div>` : ''}`;
 
     let proofsHtml = `<div style="margin-top:10px;">
@@ -7551,7 +7551,7 @@ function renderPrestacaoPanel() {
     proofsHtml += `</div>`;
 
     proofsHtml += `<div style="margin-top:10px;">
-      <div style="font-size:12px; color:var(--text-muted);">Comprovantes de PIX/POS ${computed.pixIncome > 0 ? '(obrigatÃ³rio â€” ofertas por PIX/POS)' : ''}</div>`;
+      <div style="font-size:12px; color:var(--text-muted);">Comprovantes de PIX/POS ${computed.pixIncome > 0 ? '(obrigatório � ofertas por PIX/POS)' : ''}</div>`;
     (draft.pixProofs || []).forEach((pr, i) => { proofsHtml += proofRow(pr, 'pix', i, false, sectorId); });
     proofsHtml += `<label class="btn btn-outline" style="margin-top:6px; font-size:12px;">Anexar comprovante(s)<input type="file" accept="image/*,application/pdf" multiple style="display:none;" onchange="onPrestProofPicked(event,'pix')"></label>
     </div>`;
@@ -7559,9 +7559,9 @@ function renderPrestacaoPanel() {
     let statusHtml = '';
     if (existing) {
       statusHtml = `<div style="margin-top:12px; padding:8px; border-radius:8px; background:#fafafa; font-size:12px;">
-        ${statusBadgePrestacao(existing.status)} â€” enviada por ${existing.submittedBy || 'â€”'}${existing.submittedAt ? ' em ' + new Date(existing.submittedAt).toLocaleString('pt-BR') : ''}
+        ${statusBadgePrestacao(existing.status)} � enviada por ${existing.submittedBy || '�'}${existing.submittedAt ? ' em ' + new Date(existing.submittedAt).toLocaleString('pt-BR') : ''}
         ${existing.reviewedBy ? `<br>Conferida por ${existing.reviewedBy}${existing.reviewedAt ? ' em ' + new Date(existing.reviewedAt).toLocaleString('pt-BR') : ''}` : ''}
-        ${existing.reviewNote ? `<br><strong>ObservaÃ§Ã£o da sede:</strong> ${existing.reviewNote}` : ''}
+        ${existing.reviewNote ? `<br><strong>Observação da sede:</strong> ${existing.reviewNote}` : ''}
       </div>`;
     }
 
@@ -7569,42 +7569,42 @@ function renderPrestacaoPanel() {
         <div class="form-group" style="margin:0;">
           <label class="form-label" style="font-size:12px;">Repasse em dinheiro (R$)</label>
           <input type="number" step="0.01" class="form-input" id="prestCash" value="${Number(draft.cash || 0).toFixed(2)}" oninput="onPrestValueInput('cash', this.value)" style="padding:10px; font-size:14px;">
-          <div style="font-size:11px; margin-top:4px;">DivergÃªncia: <span id="prestDivCash">${divText(dCash)}</span></div>
+          <div style="font-size:11px; margin-top:4px;">Divergência: <span id="prestDivCash">${divText(dCash)}</span></div>
         </div>
         <div class="form-group" style="margin:0;">
           <label class="form-label" style="font-size:12px;">Total PIX/POS (R$)</label>
           <input type="number" step="0.01" class="form-input" id="prestPix" value="${Number(draft.pix || 0).toFixed(2)}" oninput="onPrestValueInput('pix', this.value)" style="padding:10px; font-size:14px;">
-          <div style="font-size:11px; margin-top:4px;">DivergÃªncia: <span id="prestDivPix">${divText(dPix)}</span></div>
+          <div style="font-size:11px; margin-top:4px;">Divergência: <span id="prestDivPix">${divText(dPix)}</span></div>
         </div>
       </div>
       ${proofsHtml}
       <div class="form-group" style="margin-top:10px;">
-        <label class="form-label" style="font-size:12px;">Valor enviado para quitaÃ§Ã£o Ã  sede / enviado a mais (R$)</label>
+        <label class="form-label" style="font-size:12px;">Valor enviado para quitação à sede / enviado a mais (R$)</label>
         <input type="number" step="0.01" class="form-input" id="prestAmountSentToSede" value="${Number(draft.amountSentToSede || 0).toFixed(2)}" oninput="onPrestValueInput('amountSentToSede', this.value)" style="padding:10px; font-size:14px;">
-        <div style="font-size:11px; margin-top:4px; color:var(--text-muted); line-height:1.4;">Registre o valor enviado para quitaÃ§Ã£o de despesas (inclusive valor enviado a mais). Se o valor nÃ£o for enviado/confirmado pela sede, o saldo devedor fica negativo e acumulado para as prÃ³ximas semanas.</div>
-        ${existing && (Number(existing.carryOverPrev||0) !== 0 || Number(existing.carryOverBalance||0) !== 0) ? `<div style="margin-top:6px; font-size:12px; padding:8px 10px; border-radius:8px; background:#FFF8E1; border:1px solid #F0D48A; color:#7a5a00;">Saldo acumulado anterior: <strong>${fmtMoney(existing.carryOverPrev||0)}</strong> â€¢ Saldo acumulado desta semana: <strong style="color:${Number(existing.carryOverBalance||0)>0?'var(--error)':'var(--success)'};">${fmtMoney(existing.carryOverBalance||0)}</strong></div>` : ''}
+        <div style="font-size:11px; margin-top:4px; color:var(--text-muted); line-height:1.4;">Registre o valor enviado para quitação de despesas (inclusive valor enviado a mais). Se o valor não for enviado/confirmado pela sede, o saldo devedor fica negativo e acumulado para as próximas semanas.</div>
+        ${existing && (Number(existing.carryOverPrev||0) !== 0 || Number(existing.carryOverBalance||0) !== 0) ? `<div style="margin-top:6px; font-size:12px; padding:8px 10px; border-radius:8px; background:#FFF8E1; border:1px solid #F0D48A; color:#7a5a00;">Saldo acumulado anterior: <strong>${fmtMoney(existing.carryOverPrev||0)}</strong> ⬢ Saldo acumulado desta semana: <strong style="color:${Number(existing.carryOverBalance||0)>0?'var(--error)':'var(--success)'};">${fmtMoney(existing.carryOverBalance||0)}</strong></div>` : ''}
       </div>
       <div class="form-group">
-        <label class="form-label" style="font-size:12px;">Justificativa de divergÃªncia (obrigatÃ³ria se houver diferenÃ§a)</label>
-        <textarea id="prestNote" rows="2" class="form-input" style="padding:10px; font-size:13px;" oninput="onPrestValueInput('note', this.value)" placeholder="Ex.: diferenÃ§a por troco, taxa da maquininha...">${draft.note || ''}</textarea>
+        <label class="form-label" style="font-size:12px;">Justificativa de divergência (obrigatória se houver diferença)</label>
+        <textarea id="prestNote" rows="2" class="form-input" style="padding:10px; font-size:13px;" oninput="onPrestValueInput('note', this.value)" placeholder="Ex.: diferença por troco, taxa da maquininha...">${draft.note || ''}</textarea>
       </div>
-      <button class="btn btn-primary" style="width:100%;" onclick="submitPrestacao()">Salvar prestaÃ§Ã£o e enviar Ã  sede</button>`;
+      <button class="btn btn-primary" style="width:100%;" onclick="submitPrestacao()">Salvar prestação e enviar à sede</button>`;
 
     panel.innerHTML = `
       <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-        Processo: <strong>toda segunda-feira</strong> o tesoureiro do setor presta contas da <strong>semana anterior</strong> (segâ€“dom). Confira o batimento, informe o <strong>repasse em dinheiro</strong> e anexe os <strong>comprovantes de PIX/POS</strong>. A sede confere e valida.
+        Processo: <strong>toda segunda-feira</strong> o tesoureiro do setor presta contas da <strong>semana anterior</strong> (seg�dom). Confira o batimento, informe o <strong>repasse em dinheiro</strong> e anexe os <strong>comprovantes de PIX/POS</strong>. A sede confere e valida.
         <div style="margin-top:8px;"><button class="btn btn-ghost" style="padding:4px 10px; font-size:12px;" onclick="goPreviousWeekForPrestacao()">Prestar contas da semana anterior</button></div>
       </div>
       <div style="border:1px solid #eee; border-radius:10px; padding:12px; background:#fafafa; margin-bottom:6px;">
-        <div style="font-weight:700; margin-bottom:6px;">Batimento da semana â€” ${sector ? sector.name : ''}</div>
+        <div style="font-weight:700; margin-bottom:6px;">Batimento da semana � ${sector ? sector.name : ''}</div>
         ${computedTable}
       </div>
-      ${locked ? `<div style="font-size:12px; color:var(--text-muted); margin-top:8px;">PrestaÃ§Ã£o aprovada pela sede â€” somente leitura.</div>` : editable}
+      ${locked ? `<div style="font-size:12px; color:var(--text-muted); margin-top:8px;">Prestação aprovada pela sede � somente leitura.</div>` : editable}
       ${statusHtml}`;
     return;
   }
 
-  // ---- sede: conferÃªncia e validaÃ§Ã£o ----
+  // ---- sede: conferência e validação ----
   let rows = '';
   let pendingCount = 0;
   let memberTotalAll = 0;
@@ -7616,16 +7616,16 @@ function renderPrestacaoPanel() {
     const dCash = p ? (Number(p.declaredCash) - c.expectedCash) : null;
     const dPix = p ? (Number(p.declaredPix) - c.pixIncome) : null;
     const divCell = (d) => d == null
-      ? '<td style="text-align:right; color:var(--text-muted);">â€”</td>'
-      : `<td style="text-align:right; color:${Math.abs(d) <= PRESTACAO_TOLERANCE ? 'var(--success)' : 'var(--error)'};">${d >= 0 ? '+' : 'âˆ’'}${fmtMoney(Math.abs(d))}</td>`;
+      ? '<td style="text-align:right; color:var(--text-muted);">�</td>'
+      : `<td style="text-align:right; color:${Math.abs(d) <= PRESTACAO_TOLERANCE ? 'var(--success)' : 'var(--error)'};">${d >= 0 ? '+' : '��'}${fmtMoney(Math.abs(d))}</td>`;
     rows += `<tr>
-      <td style="padding:4px 0;">${String(sec.id).padStart(2, '0')} â€” ${sec.name}</td>
+      <td style="padding:4px 0;">${String(sec.id).padStart(2, '0')} � ${sec.name}</td>
       <td style="text-align:right;">${fmtMoney(c.cashIncome)}</td>
       <td style="text-align:right;">${fmtMoney(c.pixIncome)}</td>
       <td style="text-align:right;">${fmtMoney(c.expectedCash)}</td>
       ${divCell(dCash)}
       ${divCell(dPix)}
-      <td style="text-align:center;">${p ? statusBadgePrestacao(p.status) : '<span style="color:var(--text-muted); font-size:11px;">Sem prestaÃ§Ã£o</span>'}</td>
+      <td style="text-align:center;">${p ? statusBadgePrestacao(p.status) : '<span style="color:var(--text-muted); font-size:11px;">Sem prestação</span>'}</td>
     </tr>`;
   });
 
@@ -7636,9 +7636,9 @@ function renderPrestacaoPanel() {
     detail += `<div style="margin-top:14px; padding-top:12px; border-top:1px solid #eee;">
       <div style="display:flex; justify-content:space-between; align-items:flex-start;">
         <div>
-          <div style="font-weight:700;">Setor ${String(sec.id).padStart(2, '0')} â€” ${sec.name}</div>
-          <div style="font-size:12px; color:var(--text-muted);">Caixa esperado ${fmtMoney(c.expectedCash)} â€¢ PIX/POS esperado ${fmtMoney(c.pixIncome)}</div>
-          ${c.memberIncome ? `<div style="font-size:12px; color:var(--primary); margin-top:2px;">â†³ DÃ­zimos/ofertas de casa (membros): ${fmtMoney(c.memberIncome)} â€” DÃ­zimo ${fmtMoney(c.memberDizimo)} â€¢ Oferta ${fmtMoney(c.memberOferta)}</div>` : ''}
+          <div style="font-weight:700;">Setor ${String(sec.id).padStart(2, '0')} � ${sec.name}</div>
+          <div style="font-size:12px; color:var(--text-muted);">Caixa esperado ${fmtMoney(c.expectedCash)} ⬢ PIX/POS esperado ${fmtMoney(c.pixIncome)}</div>
+          ${c.memberIncome ? `<div style="font-size:12px; color:var(--primary); margin-top:2px;">� � Dízimos/ofertas de casa (membros): ${fmtMoney(c.memberIncome)} � Dízimo ${fmtMoney(c.memberDizimo)} ⬢ Oferta ${fmtMoney(c.memberOferta)}</div>` : ''}
         </div>
         <div style="text-align:right;">${p ? statusBadgePrestacao(p.status) : statusBadgePrestacao('open')}</div>
       </div>`;
@@ -7649,11 +7649,11 @@ function renderPrestacaoPanel() {
       const okC = Math.abs(dCash) <= PRESTACAO_TOLERANCE;
       const okP = Math.abs(dPix) <= PRESTACAO_TOLERANCE;
       detail += `<div style="font-size:12px; margin-top:6px;">
-        Repasse declarado: <strong>${fmtMoney(p.declaredCash)}</strong> â€” div. <span style="color:${okC ? 'var(--success)' : 'var(--error)'};">${dCash >= 0 ? '+' : 'âˆ’'}${fmtMoney(Math.abs(dCash))}${okC ? ' âœ“' : ' âš '}</span><br>
-        PIX/POS declarado: <strong>${fmtMoney(p.declaredPix)}</strong> â€” div. <span style="color:${okP ? 'var(--success)' : 'var(--error)'};">${dPix >= 0 ? '+' : 'âˆ’'}${fmtMoney(Math.abs(dPix))}${okP ? ' âœ“' : ' âš '}</span>
+        Repasse declarado: <strong>${fmtMoney(p.declaredCash)}</strong> � div. <span style="color:${okC ? 'var(--success)' : 'var(--error)'};">${dCash >= 0 ? '+' : '��'}${fmtMoney(Math.abs(dCash))}${okC ? ' �S' : ' �a�'}</span><br>
+        PIX/POS declarado: <strong>${fmtMoney(p.declaredPix)}</strong> � div. <span style="color:${okP ? 'var(--success)' : 'var(--error)'};">${dPix >= 0 ? '+' : '��'}${fmtMoney(Math.abs(dPix))}${okP ? ' �S' : ' �a�'}</span>
       </div>`;
       if (p.note) detail += `<div style="font-size:12px; margin-top:4px;"><strong>Justificativa:</strong> ${p.note}</div>`;
-      if (p.reviewNote) detail += `<div style="font-size:12px; margin-top:4px;"><strong>ObservaÃ§Ã£o:</strong> ${p.reviewNote}</div>`;
+      if (p.reviewNote) detail += `<div style="font-size:12px; margin-top:4px;"><strong>Observação:</strong> ${p.reviewNote}</div>`;
       let proofs = '';
       if (p.repasseProof) proofs += proofRow(p.repasseProof, 'repasse', -1, true, sec.id);
       (p.pixProofs || []).forEach((pr, i) => { proofs += proofRow(pr, 'pix', i, true, sec.id); });
@@ -7666,20 +7666,20 @@ function renderPrestacaoPanel() {
           <button class="btn btn-outline" style="flex:1; color:var(--error);" onclick="rejectPrestacao(${sec.id})">Rejeitar</button>
         </div>`;
       } else if (p.status === 'approved') {
-        detail += `<button class="btn btn-ghost" style="width:100%; margin-top:10px;" onclick="reopenPrestacao(${sec.id})">Reabrir prestaÃ§Ã£o</button>`;
+        detail += `<button class="btn btn-ghost" style="width:100%; margin-top:10px;" onclick="reopenPrestacao(${sec.id})">Reabrir prestação</button>`;
       } else if (p.status === 'rejected') {
         detail += `<div style="font-size:11px; color:var(--text-muted); margin-top:6px;">Aguardando ajuste do setor.</div>`;
       }
     } else {
-      detail += `<div style="font-size:12px; color:var(--text-muted); margin-top:6px;">Sem prestaÃ§Ã£o enviada nesta semana.</div>`;
+      detail += `<div style="font-size:12px; color:var(--text-muted); margin-top:6px;">Sem prestação enviada nesta semana.</div>`;
     }
     detail += `</div>`;
   });
 
   panel.innerHTML = `
     <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-      ConferÃªncia das prestaÃ§Ãµes por setor (segâ€“dom). ${pendingCount ? `<strong>${pendingCount} prestaÃ§Ã£o(Ãµes) aguardando sua anÃ¡lise.</strong>` : 'Nenhuma prestaÃ§Ã£o aguardando anÃ¡lise.'}
-      ${memberTotalAll ? `<div style="margin-top:6px; color:var(--primary);"><strong>DÃ­zimos e ofertas de casa (membros) na semana: ${fmtMoney(memberTotalAll)}</strong> â€” jÃ¡ incluÃ­dos nas entradas PIX de cada setor.</div>` : ''}
+      Conferência das prestações por setor (seg�dom). ${pendingCount ? `<strong>${pendingCount} prestação(ões) aguardando sua análise.</strong>` : 'Nenhuma prestação aguardando análise.'}
+      ${memberTotalAll ? `<div style="margin-top:6px; color:var(--primary);"><strong>Dízimos e ofertas de casa (membros) na semana: ${fmtMoney(memberTotalAll)}</strong> � já incluídos nas entradas PIX de cada setor.</div>` : ''}
     </div>
     <div style="border:1px solid #eee; border-radius:10px; padding:12px; background:#fafafa;">
       <table style="width:100%; border-collapse:collapse; font-size:12px;">
@@ -7699,15 +7699,15 @@ function renderPrestacaoPanel() {
 }
 
 // ============ INDICADOR: SETORES PENDENTES DE FECHAMENTO ============
-// Semana de referÃªncia = semana corrente (segâ€“dom), a mesma semana 0 usada
-// pelo Fechamento Semanal e pela PrestaÃ§Ã£o de Contas (displayedWeekStart).
+// Semana de referência = semana corrente (seg�dom), a mesma semana 0 usada
+// pelo Fechamento Semanal e pela Prestação de Contas (displayedWeekStart).
 function pendingClosureWeek() {
   return startOfWeekMonday(new Date());
 }
 
-// Garante que o card de pendÃªncias use os fechamentos atualizados do servidor.
-// Sem isso, logo apÃ³s o login o cache local pode estar vazio/antigo e todas as
-// congregaÃ§Ãµes apareceriam como "Aberta" mesmo jÃ¡ tendo fechado.
+// Garante que o card de pendências use os fechamentos atualizados do servidor.
+// Sem isso, logo após o login o cache local pode estar vazio/antigo e todas as
+// congregações apareceriam como "Aberta" mesmo já tendo fechado.
 let pendingClosuresRefreshKey = null;
 function ensurePendingClosuresFresh(week) {
   if (!HAS_FETCH_MODE()) return;
@@ -7719,17 +7719,17 @@ function ensurePendingClosuresFresh(week) {
       await refreshWeekClosures(week);
       renderPendingClosures();
     } catch (e) {
-      pendingClosuresRefreshKey = null; // permite nova tentativa no prÃ³ximo render
+      pendingClosuresRefreshKey = null; // permite nova tentativa no próximo render
     }
   })();
 }
 
-// Valor da prestaÃ§Ã£o a repassar (dinheiro) de um setor numa semana
+// Valor da prestação a repassar (dinheiro) de um setor numa semana
 function prestacaoRepassFor(sectorId, week) {
   const p = getPrestacao(sectorId, week);
   if (p) return { value: Number(p.declaredCash) || 0, source: 'informado', prestacao: p };
   const c = prestacaoComputed(sectorId, week);
-  // Repasse em dinheiro nunca Ã© negativo (caixa deficitÃ¡rio: o que se entrega Ã© zero)
+  // Repasse em dinheiro nunca é negativo (caixa deficitário: o que se entrega é zero)
   return { value: Math.max(0, c.expectedCash), source: 'previsto', prestacao: null };
 }
 
@@ -7747,26 +7747,26 @@ function renderPendingClosures() {
 
   card.style.display = 'block';
   if (grid) grid.classList.add('has-pending');
-  $('pendingClosuresMeta').textContent = `${isoWeekInfo(week).label} â€¢ ${range} (segâ€“dom)`;
+  $('pendingClosuresMeta').textContent = `${isoWeekInfo(week).label} ⬢ ${range} (seg�dom)`;
 
-  // TÃ­tulo/legenda variam por perfil: a sede acompanha setores; o setor
-  // acompanha as congregaÃ§Ãµes que ainda nÃ£o fecharam/validaram a semana.
+  // Título/legenda variam por perfil: a sede acompanha setores; o setor
+  // acompanha as congregações que ainda não fecharam/validaram a semana.
   const titleEl = $('pendingClosuresTitle');
   const hintEl = $('pendingClosuresHint');
   if (role === 'tesoureiro_setor') {
-    if (titleEl) titleEl.textContent = 'CongregaÃ§Ãµes Pendentes';
-    if (hintEl) hintEl.textContent = 'Fechamento congregaÃ§Ã£o â†’ setor';
+    if (titleEl) titleEl.textContent = 'Congregações Pendentes';
+    if (hintEl) hintEl.textContent = 'Fechamento congregação �  setor';
     renderPendingCongregationsForSector(week);
     return;
   }
   if (titleEl) titleEl.textContent = 'Setores Pendentes de Fechamento';
-  if (hintEl) hintEl.textContent = 'Repasse da prestaÃ§Ã£o (dinheiro)';
+  if (hintEl) hintEl.textContent = 'Repasse da prestação (dinheiro)';
 
   const pending = sectorsData.filter(sec => !getClosureFor('setor', sec.id, null, week));
   $('pendingClosuresCount').textContent = pending.length ? `(${pending.length})` : '';
 
   if (!pending.length) {
-    $('pendingClosuresList').innerHTML = `<div style="color:var(--success); font-size:13px; padding:6px 0;">Todos os setores fecharam a semana. âœ“</div>`;
+    $('pendingClosuresList').innerHTML = `<div style="color:var(--success); font-size:13px; padding:6px 0;">Todos os setores fecharam a semana. �S</div>`;
     return;
   }
 
@@ -7778,8 +7778,8 @@ function renderPendingClosures() {
     const srcTxt = r.source === 'informado' ? 'declarado' : 'previsto';
     return `<div class="list-item" style="align-items:flex-start;">
       <div class="list-item-info">
-        <div class="list-item-title">${String(sec.id).padStart(2, '0')} â€” ${sec.name}</div>
-        <div class="list-item-sub">Repasse ${srcTxt}: <strong style="color:var(--text);">${fmtMoney(r.value)}</strong> â€¢ PrestaÃ§Ã£o: ${badge}</div>
+        <div class="list-item-title">${String(sec.id).padStart(2, '0')} � ${sec.name}</div>
+        <div class="list-item-sub">Repasse ${srcTxt}: <strong style="color:var(--text);">${fmtMoney(r.value)}</strong> ⬢ Prestação: ${badge}</div>
       </div>
       <button class="btn btn-outline" style="padding:6px 12px; font-size:12px; white-space:nowrap;" onclick="openPendingWeekClose()">Ver</button>
     </div>`;
@@ -7791,14 +7791,14 @@ function renderPendingClosures() {
     </div>`;
 }
 
-// Perfil setor: relaÃ§Ã£o das congregaÃ§Ãµes do setor que ainda estÃ£o em aberto
-// (nÃ£o fecharam) ou fechadas aguardando validaÃ§Ã£o do prÃ³prio setor.
+// Perfil setor: relação das congregações do setor que ainda estão em aberto
+// (não fecharam) ou fechadas aguardando validação do próprio setor.
 function renderPendingCongregationsForSector(week) {
   const sector = sectorsData.find(s => s.id === currentUser?.sectorId);
   const listEl = $('pendingClosuresList');
   if (!sector) {
     $('pendingClosuresCount').textContent = '';
-    if (listEl) listEl.innerHTML = `<div style="color:var(--text-muted); font-size:13px; padding:6px 0;">Setor nÃ£o encontrado.</div>`;
+    if (listEl) listEl.innerHTML = `<div style="color:var(--text-muted); font-size:13px; padding:6px 0;">Setor não encontrado.</div>`;
     return;
   }
 
@@ -7814,22 +7814,22 @@ function renderPendingCongregationsForSector(week) {
   $('pendingClosuresCount').textContent = items.length ? `(${items.length})` : '';
 
   if (!items.length) {
-    if (listEl) listEl.innerHTML = `<div style="color:var(--success); font-size:13px; padding:6px 0;">Todas as congregaÃ§Ãµes do setor fecharam e foram validadas nesta semana. âœ“</div>`;
+    if (listEl) listEl.innerHTML = `<div style="color:var(--success); font-size:13px; padding:6px 0;">Todas as congregações do setor fecharam e foram validadas nesta semana. �S</div>`;
     return;
   }
 
   const rows = items.map(({ cong, cl, status, sums, pendingExp }) => {
     const pct = Math.round((sums.ratio || 0) * 100);
     const money = (sums.income || sums.expense)
-      ? `Rec. ${fmtMoney(sums.income)} â€¢ Desp. ${fmtMoney(sums.expense)} â€¢ ${pct}%`
+      ? `Rec. ${fmtMoney(sums.income)} ⬢ Desp. ${fmtMoney(sums.expense)} ⬢ ${pct}%`
       : 'Sem movimentos na semana';
     const action = status === 'open'
       ? `<button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:11px; white-space:nowrap;" ${pendingExp.length ? 'disabled title="Aprove as despesas pendentes antes de fechar"' : ''} onclick="closeCongregationForWeek(${sector.id}, ${cong.id}, '${wk}')">Fechar</button>`
       : `<button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:11px; white-space:nowrap;" onclick="validateCongregationClosureForWeek(${sector.id}, ${cong.id}, '${wk}')">Validar</button>`;
     return `<div class="list-item" style="align-items:flex-start;">
       <div class="list-item-info">
-        <div class="list-item-title" style="font-size:13px;">${esc(cong.code)} â€” ${esc(cong.name)}</div>
-        <div class="list-item-sub">${money}${sums.exceeded ? ' â€¢ <span style="color:var(--error); font-weight:700;">EXCEDEU 40%</span>' : ''}</div>
+        <div class="list-item-title" style="font-size:13px;">${esc(cong.code)} � ${esc(cong.name)}</div>
+        <div class="list-item-sub">${money}${sums.exceeded ? ' ⬢ <span style="color:var(--error); font-weight:700;">EXCEDEU 40%</span>' : ''}</div>
         ${cl && cl.justification ? `<div class="list-item-sub" style="color:var(--text-muted);"><strong>Just.:</strong> ${esc(cl.justification)}</div>` : ''}
         ${pendingExpensesBlock(pendingExp)}
       </div>
@@ -7874,7 +7874,7 @@ function refreshWeekAlertBanner() {
   $('weekAlertBanner').style.display = 'block';
 }
 
-// ---- AÃ§Ãµes do fluxo ----
+// ---- Ações do fluxo ----
 function promptJustification(msg) {
   if (typeof window !== 'undefined' && typeof window.prompt === 'function') {
     return (window.prompt(msg) || '').trim();
@@ -7894,14 +7894,14 @@ function parseWeekKeyLocal(key) {
   return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
 }
 
-// Resolve a semana de uma aÃ§Ã£o: chave "YYYY-MM-DD", Date ou semana exibida
+// Resolve a semana de uma ação: chave "YYYY-MM-DD", Date ou semana exibida
 function resolveWeekRef(weekRef) {
   if (!weekRef) return displayedWeekStart();
   if (weekRef instanceof Date) return startOfWeekMonday(weekRef);
   return parseWeekKeyLocal(weekRef) || displayedWeekStart();
 }
 
-// Fecha a semana de uma congregaÃ§Ã£o a partir do painel do setor/sede (semana exibida)
+// Fecha a semana de uma congregação a partir do painel do setor/sede (semana exibida)
 function _closingMoney(v) { return fmtMoney(Number(v) || 0); }
 
 function closingExpenseBreakdown(scopeFilter, weekRef) {
@@ -7912,7 +7912,7 @@ function closingExpenseBreakdown(scopeFilter, weekRef) {
   });
   const sum = arr => arr.reduce((s, e) => s + (Number(e.value) || 0), 0);
   const paid = list.filter(e => expenseReviewState(e) === 'paid');
-  const aQuitar = list.filter(e => expenseReviewState(e) === 'approved'); // aprovadas, ainda nÃ£o marcadas como pagas
+  const aQuitar = list.filter(e => expenseReviewState(e) === 'approved'); // aprovadas, ainda não marcadas como pagas
   const pending = list.filter(e => ['pending', 'flagged'].includes(expenseReviewState(e)));
   const sentToSede = list.filter(e => !!e.sentToSede);
   return {
@@ -7945,12 +7945,12 @@ function closingSummaryHtml({ title, periodLabel, income, expense, paidTotal, aQ
   const saldoColor = saldo < 0 ? 'var(--error)' : 'var(--success)';
   const rows = [
     ['Recebimentos (entradas)', _closingMoney(income), 'var(--success)'],
-    ['SaÃ­das/despesas (total)', _closingMoney(expense), 'var(--error)'],
+    ['Saídas/despesas (total)', _closingMoney(expense), 'var(--error)'],
     ['Despesas pagas/quitadas', _closingMoney(paidTotal), ''],
-    ['Despesas a quitar (nÃ£o pagas)', _closingMoney(aQuitarTotal), aQuitarTotal > 0 ? 'var(--warning)' : ''],
+    ['Despesas a quitar (não pagas)', _closingMoney(aQuitarTotal), aQuitarTotal > 0 ? 'var(--warning)' : ''],
   ];
-  if (sentToSedeTotal > 0) rows.push(['Despesas enviadas Ã  sede', _closingMoney(sentToSedeTotal), 'var(--primary)']);
-  rows.push(['Saldo do perÃ­odo', _closingMoney(saldo), saldoColor]);
+  if (sentToSedeTotal > 0) rows.push(['Despesas enviadas à sede', _closingMoney(sentToSedeTotal), 'var(--primary)']);
+  rows.push(['Saldo do período', _closingMoney(saldo), saldoColor]);
 
   let settlementHtml = '';
   if (settlement) {
@@ -7968,23 +7968,23 @@ function closingSummaryHtml({ title, periodLabel, income, expense, paidTotal, aQ
           <div style="display:flex; justify-content:space-between; gap:10px;"><span>A quitar (valor total)</span><strong style="color:${aQuitar>0?'var(--warning)':''};">${_closingMoney(aQuitar)}</strong></div>
           <div style="display:flex; justify-content:space-between; gap:10px;"><span>Provisionado para quitar</span><strong>${_closingMoney(provisioned)}</strong></div>
           <div style="display:flex; justify-content:space-between; gap:10px;"><span>Falta provisionar / quitar</span><strong style="color:${toProvision>0?'var(--error)':'var(--success)'};">${_closingMoney(toProvision)}</strong></div>
-          <div style="display:flex; justify-content:space-between; gap:10px;"><span>Enviadas Ã  sede para quitaÃ§Ã£o</span><strong style="color:${enviada>0?'var(--primary)':''};">${_closingMoney(enviada)}</strong></div>
+          <div style="display:flex; justify-content:space-between; gap:10px;"><span>Enviadas à sede para quitação</span><strong style="color:${enviada>0?'var(--primary)':''};">${_closingMoney(enviada)}</strong></div>
         </div>
         ${(aQuitar > 0 || enviada > 0 || toProvision > 0) ? `<div style="margin-top:10px; font-size:12px; color:#7a4a00; line-height:1.45; background:#FFF8E1; border:1px solid #F0D48A; padding:10px; border-radius:8px;">
-          <strong>AtenÃ§Ã£o:</strong> valores <strong>a quitar/enviados Ã  sede</strong> devem ser provisionados e enviados para quitaÃ§Ã£o. Se o valor nÃ£o for enviado, o fechamento fica <strong>negativo/devedor</strong> e o saldo pendente fica <strong>acumulado para as prÃ³ximas semanas</strong> atÃ© a quitaÃ§Ã£o.
+          <strong>Atenção:</strong> valores <strong>a quitar/enviados à sede</strong> devem ser provisionados e enviados para quitação. Se o valor não for enviado, o fechamento fica <strong>negativo/devedor</strong> e o saldo pendente fica <strong>acumulado para as próximas semanas</strong> até a quitação.
         </div>` : ''}
       </div>`;
   }
 
   const pendingWarn = pendingCount > 0
-    ? `<div style="margin-top:10px; padding:10px; border-radius:8px; background:#FDECEA; border:1px solid #F5C6C6; color:#8a1f1f; font-size:12px; line-height:1.45;"><strong>Bloqueio:</strong> hÃ¡ ${pendingCount} despesa(s) aguardando aprovaÃ§Ã£o (${_closingMoney(pendingTotal)}). Aprove antes de fechar.</div>`
+    ? `<div style="margin-top:10px; padding:10px; border-radius:8px; background:#FDECEA; border:1px solid #F5C6C6; color:#8a1f1f; font-size:12px; line-height:1.45;"><strong>Bloqueio:</strong> há ${pendingCount} despesa(s) aguardando aprovação (${_closingMoney(pendingTotal)}). Aprove antes de fechar.</div>`
     : '';
 
   const remittanceField = showRemittanceField ? `
     <div style="margin-top:12px; padding:12px; border-radius:10px; background:#F8FAF8; border:1px solid #D7E7D8;">
-      <label style="display:block; font-size:12px; font-weight:700; color:var(--text); margin-bottom:6px;">Valor enviado para quitaÃ§Ã£o / enviado a mais (R$)</label>
+      <label style="display:block; font-size:12px; font-weight:700; color:var(--text); margin-bottom:6px;">Valor enviado para quitação / enviado a mais (R$)</label>
       <input id="${extraNoteFieldId || 'closeRemittanceAmount'}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" style="width:100%; padding:10px 12px; border:1px solid #cfd8dc; border-radius:8px; font-size:14px;" />
-      <div style="margin-top:6px; font-size:11px; color:var(--text-muted); line-height:1.4;">Informe o valor que estÃ¡ sendo enviado agora para quitaÃ§Ã£o (inclusive valor a mais). O recebedor deve conferir: se nÃ£o foi enviado, o saldo fica negativo e acumulado para a prÃ³xima semana.</div>
+      <div style="margin-top:6px; font-size:11px; color:var(--text-muted); line-height:1.4;">Informe o valor que está sendo enviado agora para quitação (inclusive valor a mais). O recebedor deve conferir: se não foi enviado, o saldo fica negativo e acumulado para a próxima semana.</div>
     </div>` : '';
 
   return `
@@ -7996,7 +7996,7 @@ function closingSummaryHtml({ title, periodLabel, income, expense, paidTotal, aQ
       ${pendingWarn}
       ${settlementHtml}
       ${remittanceField}
-      <div style="margin-top:12px; padding:10px 12px; border-radius:8px; background:#FFF8E1; border:1px solid #F0D48A; color:#7a5a00; font-size:13px; line-height:1.45;"><strong>Tem certeza que deseja fechar?</strong> Confira os valores acima. ApÃ³s fechar, a semana fica registrada para prestaÃ§Ã£o de contas.</div>
+      <div style="margin-top:12px; padding:10px 12px; border-radius:8px; background:#FFF8E1; border:1px solid #F0D48A; color:#7a5a00; font-size:13px; line-height:1.45;"><strong>Tem certeza que deseja fechar?</strong> Confira os valores acima. Após fechar, a semana fica registrada para prestação de contas.</div>
     </div>`;
 }
 
@@ -8016,16 +8016,16 @@ async function closeCongregationFor(sectorId, congregationId, weekRef) {
 
   const pendingExp = pendingExpensesInWeek(scopeCong(sectorId, congregationId), wk);
   if (pendingExp.length && currentUser?.role !== 'sede') {
-    const listHtml = pendingExp.map(e => `<li style="margin:6px 0;">${esc(e.category || 'Despesa')} â€” ${fmtMoney(e.value || 0)} <span style="color:#8a6d00;">(aguardando aprovaÃ§Ã£o do setor)</span></li>`).join('');
-    return showModalHtml('NÃ£o Ã© possÃ­vel fechar a semana', `
+    const listHtml = pendingExp.map(e => `<li style="margin:6px 0;">${esc(e.category || 'Despesa')} � ${fmtMoney(e.value || 0)} <span style="color:#8a6d00;">(aguardando aprovação do setor)</span></li>`).join('');
+    return showModalHtml('Não é possível fechar a semana', `
       <div style="text-align:left; font-size:13px; line-height:1.5;">
         <div style="padding:10px 12px; background:#FFF8E1; border:1px solid #F0D48A; border-radius:8px; color:#7a5a00; margin-bottom:10px;">
-          <strong>Existem ${pendingExp.length} despesa(s) pendente(s) de aprovaÃ§Ã£o pelo setor.</strong>
+          <strong>Existem ${pendingExp.length} despesa(s) pendente(s) de aprovação pelo setor.</strong>
         </div>
-        <p>Para fechar a semana, Ã© necessÃ¡rio:</p>
+        <p>Para fechar a semana, é necessário:</p>
         <ul style="margin:6px 0 10px 18px;">
-          <li><strong>AprovaÃ§Ã£o do setor</strong> (o setor deve aprovar/rejeitar as despesas), <strong>ou</strong></li>
-          <li><strong>Excluir/cancelar a despesa</strong> do movimento (se foi lanÃ§ada errada) enquanto o movimento estiver aberto.</li>
+          <li><strong>Aprovação do setor</strong> (o setor deve aprovar/rejeitar as despesas), <strong>ou</strong></li>
+          <li><strong>Excluir/cancelar a despesa</strong> do movimento (se foi lançada errada) enquanto o movimento estiver aberto.</li>
         </ul>
         <div style="font-weight:700; margin-bottom:4px;">Despesas pendentes:</div>
         <ul style="margin:0 0 0 18px; padding:0;">${listHtml}</ul>
@@ -8090,7 +8090,7 @@ async function closeCongregationFor(sectorId, congregationId, weekRef) {
   }, { confirmLabel: 'Sim, fechar semana', confirmClass: 'btn-primary' });
 }
 
-// Fecha uma congregaÃ§Ã£o numa semana explÃ­cita (usado pelo card do painel do setor)
+// Fecha uma congregação numa semana explícita (usado pelo card do painel do setor)
 function closeCongregationForWeek(sectorId, congregationId, weekKey) {
   return closeCongregationFor(sectorId, congregationId, weekKey);
 }
@@ -8104,15 +8104,15 @@ function canManageClosureScope(sectorId) {
 }
 
 async function validateCongregationClosure(sectorId, congregationId, weekRef) {
-  if (!canManageClosureScope(sectorId)) return showToast('Sem permissÃ£o para validar este setor', 'error');
+  if (!canManageClosureScope(sectorId)) return showToast('Sem permissão para validar este setor', 'error');
   const wk = resolveWeekRef(weekRef);
   const cl = getClosureFor('congregacao', sectorId, congregationId, wk);
-  if (!cl) return showToast('CongregaÃ§Ã£o ainda nÃ£o fechou a semana', 'error');
+  if (!cl) return showToast('Congregação ainda não fechou a semana', 'error');
 
   let justification = cl.justification || '';
   if (cl.exceeded && !justification) {
     justification = promptJustification('Despesas excederam 40% das receitas. Justifique o excedente autorizado:');
-    if (!justification) return showToast('Justificativa obrigatÃ³ria para validar o excedente', 'error');
+    if (!justification) return showToast('Justificativa obrigatória para validar o excedente', 'error');
   }
 
   if (HAS_FETCH_MODE()) {
@@ -8130,12 +8130,12 @@ async function validateCongregationClosure(sectorId, congregationId, weekRef) {
       registerExcessAlert('congregacao', sectorId, congregationId, wk, weekSumsFor(scopeCong(sectorId, congregationId), wk), justification);
     }
   }
-  showToast('Fechamento da congregaÃ§Ã£o validado', 'success');
+  showToast('Fechamento da congregação validado', 'success');
   renderWeeklyClose();
   if ($('screenDashboard')?.classList.contains('active')) renderDashboard();
 }
 
-// Valida uma congregaÃ§Ã£o numa semana explÃ­cita (usado pelo card do painel do setor)
+// Valida uma congregação numa semana explícita (usado pelo card do painel do setor)
 function validateCongregationClosureForWeek(sectorId, congregationId, weekKey) {
   return validateCongregationClosure(sectorId, congregationId, weekKey);
 }
@@ -8206,37 +8206,37 @@ async function closeSectorWeek(sectorId, weekRef) {
   }, { confirmLabel: 'Sim, fechar setor', confirmClass: 'btn-primary' });
 }
 
-// Reabrir fechamentos (sede ou tesoureiro de setor responsÃ¡vel)
+// Reabrir fechamentos (sede ou tesoureiro de setor responsável)
 function reopenCongregationClosure(sectorId, congregationId) {
-  if (!canManageClosureScope(sectorId)) return showToast('Sem permissÃ£o para reabrir', 'error');
+  if (!canManageClosureScope(sectorId)) return showToast('Sem permissão para reabrir', 'error');
   const wk = displayedWeekStart();
   const cl = getClosureFor('congregacao', sectorId, congregationId, wk);
-  if (!cl) return showToast('Fechamento nÃ£o encontrado', 'warning');
-  showModal('Reabrir semana', 'Reabrir o fechamento desta congregaÃ§Ã£o? O fechamento do setor tambÃ©m serÃ¡ reaberto.', async () => {
+  if (!cl) return showToast('Fechamento não encontrado', 'warning');
+  showModal('Reabrir semana', 'Reabrir o fechamento desta congregação? O fechamento do setor também será reaberto.', async () => {
     if (HAS_FETCH_MODE()) {
       try { await Api.post('/api/closures/' + encodeURIComponent(cl.id) + '/reopen'); }
       catch (e) { return apiErrorToast(e); }
-      try { await refreshWeekClosures(wk); } catch (e) { /* mantÃ©m cache local */ }
+      try { await refreshWeekClosures(wk); } catch (e) { /* mantém cache local */ }
     } else {
       Storage.deleteWeekClosure(cl.id);
       const scl = getClosureFor('setor', sectorId, null, wk);
       if (scl) Storage.deleteWeekClosure(scl.id);
     }
-    showToast('Semana da congregaÃ§Ã£o reaberta', 'success');
+    showToast('Semana da congregação reaberta', 'success');
     renderWeeklyClose();
   });
 }
 
 function reopenSectorClosure(sectorId) {
-  if (!canManageClosureScope(sectorId)) return showToast('Sem permissÃ£o para reabrir este setor', 'error');
+  if (!canManageClosureScope(sectorId)) return showToast('Sem permissão para reabrir este setor', 'error');
   const wk = displayedWeekStart();
   const scl = getClosureFor('setor', sectorId, null, wk);
-  if (!scl) return showToast('Fechamento do setor nÃ£o encontrado', 'warning');
-  showModal('Reabrir semana do setor', 'Reabrir o fechamento do setor? As congregaÃ§Ãµes permanecem validadas.', async () => {
+  if (!scl) return showToast('Fechamento do setor não encontrado', 'warning');
+  showModal('Reabrir semana do setor', 'Reabrir o fechamento do setor? As congregações permanecem validadas.', async () => {
     if (HAS_FETCH_MODE()) {
       try { await Api.post('/api/closures/' + encodeURIComponent(scl.id) + '/reopen'); }
       catch (e) { return apiErrorToast(e); }
-      try { await refreshWeekClosures(wk); } catch (e) { /* mantÃ©m cache local */ }
+      try { await refreshWeekClosures(wk); } catch (e) { /* mantém cache local */ }
     } else {
       Storage.deleteWeekClosure(scl.id);
     }
@@ -8301,25 +8301,25 @@ function renderAdminAlerts() {
     if (a.type === 'cadastro_pendente') {
       const s = a.sectorId != null ? sectorsData.find(x => x.id === a.sectorId) : null;
       const c = s && a.congregationId != null ? s.congregations.find(x => x.id === a.congregationId) : null;
-      const local = c ? `Setor ${String(a.sectorId).padStart(2, '0')} â€¢ ${c.code} â€” ${c.name}`
-        : s ? `Setor ${String(a.sectorId).padStart(2, '0')} â€” ${s.name}`
-        : 'Sem setor/congregaÃ§Ã£o definidos';
+      const local = c ? `Setor ${String(a.sectorId).padStart(2, '0')} ⬢ ${c.code} � ${c.name}`
+        : s ? `Setor ${String(a.sectorId).padStart(2, '0')} � ${s.name}`
+        : 'Sem setor/congregação definidos';
       return `<div class="list-item" style="align-items:flex-start;">
         <div class="list-item-info">
-          <div class="list-item-title" style="color:var(--warning);">${a.name || 'Pessoa sem nome'} â€” cÃ³digo ${a.memberCode}</div>
+          <div class="list-item-title" style="color:var(--warning);">${a.name || 'Pessoa sem nome'} � código ${a.memberCode}</div>
           <div class="list-item-sub">${local}</div>
-          <div class="list-item-sub" style="color:var(--text-muted);">Cadastro criado no balcÃ£o com dados parciais. Solicite ao membro completar o cadastro no aplicativo (cÃ³digo ${a.memberCode}).</div>
+          <div class="list-item-sub" style="color:var(--text-muted);">Cadastro criado no balcão com dados parciais. Solicite ao membro completar o cadastro no aplicativo (código ${a.memberCode}).</div>
         </div>
         <button class="btn btn-ghost" style="padding:6px 10px; font-size:12px;" onclick="dismissAlert('${a.id}')">Marcar lido</button>
       </div>`;
     }
     const s = sectorsData.find(x => x.id === a.sectorId);
     const c = s?.congregations.find(x => x.id === a.congregationId);
-    const local = c ? `Setor ${String(a.sectorId).padStart(2, '0')} â€¢ ${c.code} â€” ${c.name}` : `Setor ${String(a.sectorId).padStart(2, '0')} â€” ${s ? s.name : ''}`;
+    const local = c ? `Setor ${String(a.sectorId).padStart(2, '0')} ⬢ ${c.code} � ${c.name}` : `Setor ${String(a.sectorId).padStart(2, '0')} � ${s ? s.name : ''}`;
     return `<div class="list-item" style="align-items:flex-start;">
       <div class="list-item-info">
         <div class="list-item-title" style="color:var(--error);">${local}</div>
-        <div class="list-item-sub">Semana de ${a.weekStart.split('-').reverse().join('/')} â€¢ Despesas ${fmtMoney(a.expense)} de ${fmtMoney(a.income)} (<strong>${Math.round(a.ratio * 100)}%</strong>, limite 40%)</div>
+        <div class="list-item-sub">Semana de ${a.weekStart.split('-').reverse().join('/')} ⬢ Despesas ${fmtMoney(a.expense)} de ${fmtMoney(a.income)} (<strong>${Math.round(a.ratio * 100)}%</strong>, limite 40%)</div>
         <div class="list-item-sub" style="color:var(--text-muted);">${a.justification ? '<strong>Justificativa:</strong> ' + a.justification : 'Sem justificativa (aguardando tesoureiro de setor)'}</div>
       </div>
       <button class="btn btn-ghost" style="padding:6px 10px; font-size:12px;" onclick="dismissAlert('${a.id}')">Marcar lido</button>
@@ -8340,7 +8340,7 @@ async function dismissAlert(id) {
   showToast('Alerta arquivado', 'success');
 }
 
-// ============ ENTRIES SCREEN (LanÃ§amentos) ============
+// ============ ENTRIES SCREEN (Lançamentos) ============
 let currentFilter = 'all';
 let currentEntriesStatus = 'all'; // 'all' | 'pending'
 
@@ -8369,7 +8369,7 @@ function renderEntriesScreen() {
   // Filtros (status + tipos)
   const types = [...new Set(allReceipts.map(r => r.type))];
   filterChips.innerHTML = `
-    <button class="btn ${currentEntriesStatus==='pending'?'btn-primary':'btn-outline'}" onclick="filterEntriesStatus('pending')" style="font-size:12px; padding:6px 12px; ${pendingCount ? 'border-color:var(--warning);' : ''}">â³ Aguardando confirmaÃ§Ã£o PIX${pendingCount ? ' ('+pendingCount+')' : ''}</button>
+    <button class="btn ${currentEntriesStatus==='pending'?'btn-primary':'btn-outline'}" onclick="filterEntriesStatus('pending')" style="font-size:12px; padding:6px 12px; ${pendingCount ? 'border-color:var(--warning);' : ''}">⏳ Aguardando confirmação PIX${pendingCount ? ' ('+pendingCount+')' : ''}</button>
     <button class="btn ${currentEntriesStatus==='all' && currentFilter==='all'?'btn-primary':'btn-outline'}" onclick="currentEntriesStatus='all'; filterEntries('all');" style="font-size:12px; padding:6px 12px;">Todos</button>
     ${types.map(t => `<button class="btn ${currentEntriesStatus!=='pending' && currentFilter===t?'btn-primary':'btn-outline'}" onclick="filterEntries('${t}')" style="font-size:12px; padding:6px 12px;">${t}</button>`).join('')}
   `;
@@ -8385,7 +8385,7 @@ function renderEntriesScreen() {
     if (currentEntriesStatus === 'pending') {
       note.style.display = 'block';
       note.style.cssText = 'display:block; margin:10px 0 0; padding:12px 14px; border-radius:10px; background:#FFF8E1; border:1px solid #F0D48A; color:#7a5a00; font-size:13px; line-height:1.45;';
-      note.innerHTML = '<strong>Confirme somente depois que o PIX cair na conta da igreja.</strong><br>Ao confirmar, o valor entra no saldo/fechamento da congregaÃ§Ã£o. Se ainda nÃ£o caiu, deixe pendente.';
+      note.innerHTML = '<strong>Confirme somente depois que o PIX cair na conta da igreja.</strong><br>Ao confirmar, o valor entra no saldo/fechamento da congregação. Se ainda não caiu, deixe pendente.';
     } else {
       note.style.display = 'none';
       note.innerHTML = '';
@@ -8408,7 +8408,7 @@ function renderEntriesScreen() {
     return `<div class="list-item" style="display:flex; align-items:center; gap:8px;">
       <div class="list-item-info" style="flex:1;" onclick="viewReceiptDetail('${r.id}')">
         <div class="list-item-title">${r.person.name}${r.source === 'membro' ? ' <span style="font-size:10px; color:var(--primary);">(membro)</span>' : ''}</div>
-        <div class="list-item-sub">${r.type} â€¢ ${fmtDate(new Date(r.date))} ${fmtTime(new Date(r.date))} â€¢ Recibo ${r.number}</div>
+        <div class="list-item-sub">${r.type} ⬢ ${fmtDate(new Date(r.date))} ${fmtTime(new Date(r.date))} ⬢ Recibo ${r.number}</div>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
         ${canConfirm ? `<button class="btn btn-primary" style="padding:6px 10px; font-size:12px;" onclick="confirmReceiptPix('${r.id}')">Confirmar PIX</button>` : ''}
@@ -8418,7 +8418,7 @@ function renderEntriesScreen() {
     </div>`;
   }).join('');
 
-  // Resumo (pendentes nÃ£o entram nos totais)
+  // Resumo (pendentes não entram nos totais)
   const confirmed = confirmedOnly(filtered);
   const pending = filtered.filter(isPendingReceipt);
   const total = confirmed.reduce((s,r) => s+r.value, 0);
@@ -8433,7 +8433,7 @@ function renderEntriesScreen() {
   summaryEl.style.display = 'block';
 }
 
-// Quem pode confirmar o recebimento de um PIX (dÃ­zimo/oferta de membro)
+// Quem pode confirmar o recebimento de um PIX (dízimo/oferta de membro)
 function canConfirmReceipt(r) {
   const u = currentUser;
   if (!u) return false;
@@ -8447,14 +8447,14 @@ function showMovementClosedPopup(kindLabel, scopeLabel) {
   const msg = `
     <div style="text-align:left; font-size:13px; line-height:1.55;">
       <div style="padding:10px 12px; background:#FDECEA; border:1px solid #F5C6C6; border-radius:8px; color:#8a1f1f; margin-bottom:10px;">
-        <strong>Movimento fechado (${esc(scopeLabel)}).</strong> NÃ£o Ã© possÃ­vel cadastrar ${esc(kindLabel)} nesta semana/perÃ­odo.
+        <strong>Movimento fechado (${esc(scopeLabel)}).</strong> Não é possível cadastrar ${esc(kindLabel)} nesta semana/período.
       </div>
-      <p style="margin:0;">Para registrar este lanÃ§amento, escolha uma <strong>prÃ³xima data em movimento aberto</strong> ou solicite a <strong>reabertura</strong> Ã  instÃ¢ncia superior.</p>
+      <p style="margin:0;">Para registrar este lançamento, escolha uma <strong>próxima data em movimento aberto</strong> ou solicite a <strong>reabertura</strong> à instância superior.</p>
     </div>`;
   if (typeof showModalHtml === 'function') {
-    showModalHtml('LanÃ§amento nÃ£o permitido', msg, () => {}, { confirmLabel: 'Entendi', confirmClass: 'btn-primary' });
+    showModalHtml('Lançamento não permitido', msg, () => {}, { confirmLabel: 'Entendi', confirmClass: 'btn-primary' });
   } else {
-    showToast(`Movimento fechado (${scopeLabel}). Lance na prÃ³xima data aberta ou solicite reabertura Ã  instÃ¢ncia superior.`, 'error');
+    showToast(`Movimento fechado (${scopeLabel}). Lance na próxima data aberta ou solicite reabertura à instância superior.`, 'error');
   }
 }
 
@@ -8462,7 +8462,7 @@ function assertMovementOpenForEntry(sectorId, congregationId, date, kindLabel) {
   const dt = date ? new Date(date) : new Date();
   if (congregationId) {
     const wkCl = getClosureFor('congregacao', sectorId, congregationId, dt);
-    if (wkCl) { showMovementClosedPopup(kindLabel, 'semana da congregaÃ§Ã£o'); return false; }
+    if (wkCl) { showMovementClosedPopup(kindLabel, 'semana da congregação'); return false; }
     const dayCl = (Storage.getClosures()||[]).find(c => Number(c.congregationId) === Number(congregationId) && dateKey(new Date(c.date)) === dateKey(dt));
     if (dayCl) { showMovementClosedPopup(kindLabel, 'dia fechado'); return false; }
     if (sectorId) {
@@ -8483,7 +8483,7 @@ function canDeleteReceipt(r) {
   if (!u || !r) return false;
   const roleOk = (u.role === 'sede') || (u.role === 'tesoureiro_setor' && r.sectorId === u.sectorId) || (u.role === 'tesoureiro_congregacao' && r.congregationId === u.congregationId) || (u.role === 'coletor' && String(r.createdBy) === String(u.name));
   if (!roleOk) return false;
-  // enquanto movimento estiver aberto (semana da congregaÃ§Ã£o nÃ£o fechada)
+  // enquanto movimento estiver aberto (semana da congregação não fechada)
   if (u.role !== 'sede') {
     const wk = startOfWeekMonday(new Date(r.date || new Date()));
     const cl = getClosureFor('congregacao', r.sectorId, r.congregationId, wk);
@@ -8494,16 +8494,16 @@ function canDeleteReceipt(r) {
 
 async function deleteReceiptEntry(id) {
   const r = Storage.getReceipts().find(x => String(x.id) === String(id));
-  if (!r) return showToast('LanÃ§amento nÃ£o encontrado', 'error');
-  if (!canDeleteReceipt(r)) return showToast('Movimento fechado ou sem permissÃ£o para excluir este lanÃ§amento.', 'error');
-  if (!confirm('Tem certeza que deseja excluir este lanÃ§amento?\n\n' + (r.person?.name || 'â€”') + ' â€¢ ' + (r.type || '') + ' â€¢ ' + fmtMoney(r.value || 0) + '\n\nEsta aÃ§Ã£o nÃ£o pode ser desfeita.')) return;
+  if (!r) return showToast('Lançamento não encontrado', 'error');
+  if (!canDeleteReceipt(r)) return showToast('Movimento fechado ou sem permissão para excluir este lançamento.', 'error');
+  if (!confirm('Tem certeza que deseja excluir este lançamento?\n\n' + (r.person?.name || '�') + ' ⬢ ' + (r.type || '') + ' ⬢ ' + fmtMoney(r.value || 0) + '\n\nEsta ação não pode ser desfeita.')) return;
   if (HAS_FETCH_MODE() && isOnline()) {
     try {
       await Api.delete('/api/receipts/' + encodeURIComponent(id));
     } catch (e) { return apiErrorToast(e); }
   }
   Storage.set('adm_receipts', Storage.getReceipts().filter(x => String(x.id) !== String(id)));
-  showToast('LanÃ§amento excluÃ­do.', 'success');
+  showToast('Lançamento excluído.', 'success');
   if ($('screenReceipt')?.classList.contains('active')) { if (history.length > 1) goBack(); else navigate('screenModule'); }
   if ($('screenEntries')?.classList.contains('active')) renderEntriesScreen();
   if ($('screenDay')?.classList.contains('active') && typeof renderDayMovement === 'function') renderDayMovement();
@@ -8515,13 +8515,13 @@ async function deleteReceiptEntry(id) {
 async function confirmReceiptPix(id) {
   const r = Storage.getReceipts().find(x => String(x.id) === String(id));
   if (!r) return;
-  if (!isOnline() || !HAS_FETCH_MODE()) return showToast('Sem internet â€” confirme quando estiver online', 'warning');
-  if (!confirm('Confirmar que este PIX jÃ¡ caiu na conta da igreja?\n\n' + (r.person?.name || 'Membro') + ' â€” ' + (r.type || 'ContribuiÃ§Ã£o') + ' â€” ' + fmtMoney(r.value || 0) + '\n\nSÃ³ confirme se o valor jÃ¡ estiver no extrato/conta da igreja.')) return;
+  if (!isOnline() || !HAS_FETCH_MODE()) return showToast('Sem internet � confirme quando estiver online', 'warning');
+  if (!confirm('Confirmar que este PIX já caiu na conta da igreja?\n\n' + (r.person?.name || 'Membro') + ' � ' + (r.type || 'Contribuição') + ' � ' + fmtMoney(r.value || 0) + '\n\nSó confirme se o valor já estiver no extrato/conta da igreja.')) return;
   try {
     const out = await Api.put('/api/receipts/' + encodeURIComponent(id) + '/confirm', {});
     const upd = mapReceipt(out.receipt);
     Storage.saveReceipt(upd);
-    showToast('PIX confirmado! O valor entrou nos totais da congregaÃ§Ã£o.', 'success');
+    showToast('PIX confirmado! O valor entrou nos totais da congregação.', 'success');
   } catch (e) {
     return apiErrorToast(e);
   }
@@ -8616,7 +8616,7 @@ init();
 function fix(){
   var nav=document.getElementById('bottombar');
   if(!nav)return;
-  // Previne "Touch to Search" / seleÃ§Ã£o no Android Chrome
+  // Previne "Touch to Search" / seleção no Android Chrome
   if(!nav._bfNav){
     nav._bfNav=true;
     nav.style.touchAction='manipulation';
@@ -8682,25 +8682,25 @@ function _finPopulatePayableScope(){
   function fillCongs(){
     var sid = ss.value;
     var list = congs.filter(function(c){ return !sid || String(c.sectorId) === String(sid); });
-    cs.innerHTML = (fixedCong ? '' : '<option value="">Selecione congregaÃ§Ã£o</option>') +
-      list.map(function(c){ return '<option value="'+c.id+'">'+esc(c.code ? c.code + ' â€” ' + (c.name || '') : (c.name || ('#'+c.id)))+'</option>'; }).join('');
+    cs.innerHTML = (fixedCong ? '' : '<option value="">Selecione congregação</option>') +
+      list.map(function(c){ return '<option value="'+c.id+'">'+esc(c.code ? c.code + ' � ' + (c.name || '') : (c.name || ('#'+c.id)))+'</option>'; }).join('');
     if (fixedCong) cs.value = String(currentUser?.congregationId ?? '');
     cs.disabled = fixedCong;
   }
   ss.onchange = fillCongs; fillCongs(); ss.dataset.scope = scopeKey;
 }
 
-// Badge Ãºnico para os dois blocos (em aprovaÃ§Ã£o / aprovadas), com linguagem de leigo.
+// Badge único para os dois blocos (em aprovação / aprovadas), com linguagem de leigo.
 function _finBadge(status){
   var s = String(status || '');
-  if (s === 'paid_by_setor') return '<span class="finance-badge pending">Aguardando validaÃ§Ã£o da sede</span>';
+  if (s === 'paid_by_setor') return '<span class="finance-badge pending">Aguardando validação da sede</span>';
   if (s === 'paid_by_sede') return '<span class="finance-badge paid">Paga pela sede</span>';
   if (['paid','quitada'].indexOf(s) >= 0) return '<span class="finance-badge paid">Paga</span>';
   if (['approved','reviewed','scheduled','confirmado','approved_by_sede'].indexOf(s) >= 0) return '<span class="finance-badge approved">Aprovada</span>';
   if (s === 'partially_paid') return '<span class="finance-badge approved">Aprovada (parcial)</span>';
-  if (['pending','pending_approval','draft','flagged','preparando'].indexOf(s) >= 0) return '<span class="finance-badge pending">Em aprovaÃ§Ã£o</span>';
+  if (['pending','pending_approval','draft','flagged','preparando'].indexOf(s) >= 0) return '<span class="finance-badge pending">Em aprovação</span>';
   if (['voided','rejected','canceled'].indexOf(s) >= 0) return '<span class="finance-badge overdue">Cancelada</span>';
-  return '<span class="finance-badge">' + esc(s || 'â€”') + '</span>';
+  return '<span class="finance-badge">' + esc(s || '�') + '</span>';
 }
 function _finLocalScope(e){
   var u = currentUser || {};
@@ -8726,7 +8726,7 @@ async function renderFinanceControl() {
   var qstr = _finQS();
   var extra = qstr ? ('&' + qstr.slice(1)) : '';
   try {
-    // Cada consulta Ã© independente: se uma falhar, as demais ainda mostram a tela.
+    // Cada consulta é independente: se uma falhar, as demais ainda mostram a tela.
     var results = await Promise.allSettled([
       Api.get('/api/finance/overview' + qstr),
       Api.get('/api/finance/pending' + qstr),
@@ -8752,21 +8752,21 @@ async function renderFinanceControl() {
     var ob = ov.obligations || {};
     var pr = ov.projected || {};
     var offline = !ok(0);
-    if ($('finIncome')) $('finIncome').textContent = offline ? 'â€”' : _finMoney(r.income);
+    if ($('finIncome')) $('finIncome').textContent = offline ? '�' : _finMoney(r.income);
     if ($('finExpense')) $('finExpense').textContent = offline ? _finMoney(localExpenses.filter(isExpenseApproved).reduce(function(a,e){ return a + Number(e.value||0); },0)) : _finMoney(r.expense);
     var bal = Number(r.balance || 0);
-    if ($('finBalance')) { $('finBalance').textContent = offline ? 'â€”' : _finMoney(bal); $('finBalance').style.color = (!offline && bal < 0) ? 'var(--error)' : ''; }
-    if ($('finObligations')) $('finObligations').textContent = offline ? 'â€”' : (_finMoney(ob.openAmount) + ' (' + (ob.openCount||0) + ')');
+    if ($('finBalance')) { $('finBalance').textContent = offline ? '�' : _finMoney(bal); $('finBalance').style.color = (!offline && bal < 0) ? 'var(--error)' : ''; }
+    if ($('finObligations')) $('finObligations').textContent = offline ? '�' : (_finMoney(ob.openAmount) + ' (' + (ob.openCount||0) + ')');
     var pbal = Number(pr.balance != null ? pr.balance : (bal - Number(ob.openAmount||0)));
-    if ($('finProjected')) { $('finProjected').textContent = offline ? 'â€”' : _finMoney(pbal); $('finProjected').style.color = (!offline && pbal < 0) ? 'var(--error)' : ''; }
+    if ($('finProjected')) { $('finProjected').textContent = offline ? '�' : _finMoney(pbal); $('finProjected').style.color = (!offline && pbal < 0) ? 'var(--error)' : ''; }
     if ($('finPending')) $('finPending').textContent = offline ? (pendItems.length + ' item(ns)') : ((Number(p.incomeCount||0) + Number(p.expenseCount||0) + Number(ob.pendingApprovalCount||0)) + ' item(ns)');
-    if ($('financeScopeInfo')) $('financeScopeInfo').textContent = (offline ? 'Sem conexÃ£o â€” mostrando dados salvos no aparelho. ' : '') + 'Perfil: ' + esc((currentUser&&currentUser.name)||'') + ' (' + esc((currentUser&&currentUser.role)||'') + ') Â· Atualizado: ' + new Date(ov.generatedAt||Date.now()).toLocaleString('pt-BR');
+    if ($('financeScopeInfo')) $('financeScopeInfo').textContent = (offline ? 'Sem conexão � mostrando dados salvos no aparelho. ' : '') + 'Perfil: ' + esc((currentUser&&currentUser.name)||'') + ' (' + esc((currentUser&&currentUser.role)||'') + ') · Atualizado: ' + new Date(ov.generatedAt||Date.now()).toLocaleString('pt-BR');
     if ($('financeBreakdown')) {
       if (offline) {
         $('financeBreakdown').textContent = 'Conecte-se para atualizar entradas, saldo e contas da sede.';
       } else {
         var ib = r.incomeByPayment || {}; var eb = r.expenseByPayment || {};
-        $('financeBreakdown').innerHTML = 'Entradas a conferir: <strong>' + _finMoney(p.income) + '</strong> (' + (p.incomeCount||0) + ') Â· Despesas em aprovaÃ§Ã£o: <strong>' + _finMoney(p.expense) + '</strong> (' + (p.expenseCount||0) + ') Â· Contas vencidas: <strong>' + (ob.overdueCount||0) + '</strong><br>Por forma (realizado) â€” Entradas: dinheiro ' + _finMoney(ib.dinheiro) + ', pix ' + _finMoney(ib.pix) + ' Â· SaÃ­das: dinheiro ' + _finMoney(eb.dinheiro) + ', pix ' + _finMoney(eb.pix) + ', outros ' + _finMoney(eb.outros);
+        $('financeBreakdown').innerHTML = 'Entradas a conferir: <strong>' + _finMoney(p.income) + '</strong> (' + (p.incomeCount||0) + ') · Despesas em aprovação: <strong>' + _finMoney(p.expense) + '</strong> (' + (p.expenseCount||0) + ') · Contas vencidas: <strong>' + (ob.overdueCount||0) + '</strong><br>Por forma (realizado) � Entradas: dinheiro ' + _finMoney(ib.dinheiro) + ', pix ' + _finMoney(ib.pix) + ' · Saídas: dinheiro ' + _finMoney(eb.dinheiro) + ', pix ' + _finMoney(eb.pix) + ', outros ' + _finMoney(eb.outros);
       }
     }
 
@@ -8788,21 +8788,21 @@ function renderFinancePendingList(items) {
   var el = $('financePendingList');
   if (!el) return;
   var list = (items || []).filter(function(it){ return ['expense','payable','settlement'].indexOf(it.kind) >= 0; });
-  if (!list.length) { el.innerHTML = '<div class="finance-empty">Nada aguardando aprovaÃ§Ã£o. Tudo em dia por aqui.</div>'; return; }
+  if (!list.length) { el.innerHTML = '<div class="finance-empty">Nada aguardando aprovação. Tudo em dia por aqui.</div>'; return; }
   el.innerHTML = list.map(function(it){
     var kindLabel = it.kind === 'expense' ? 'Despesa' : (it.kind === 'payable' ? 'Conta a pagar' : 'Acerto da semana');
-    var proof = (it.kind === 'expense' && it.meta && it.meta.hasProof) ? ' Â· com comprovante' : '';
+    var proof = (it.kind === 'expense' && it.meta && it.meta.hasProof) ? ' · com comprovante' : '';
     var date = it.date ? new Date(it.date).toLocaleDateString('pt-BR') : '';
     var note = it.reviewNote ? '<div class="finance-item-meta">Obs: ' + esc(it.reviewNote) + '</div>' : '';
     var actions = '';
     if (it.kind === 'expense' && currentUser && currentUser.role === 'tesoureiro_congregacao') {
-      actions = '<div class="finance-item-meta">A congregaÃ§Ã£o nÃ£o aprova as prÃ³prias despesas. Aguardando o setor/sede.</div>';
+      actions = '<div class="finance-item-meta">A congregação não aprova as próprias despesas. Aguardando o setor/sede.</div>';
     } else if (it.kind === 'expense') {
       actions = '<button type="button" class="btn btn-primary" onclick="reviewFinanceItem(\'expense\',\'' + esc(it.id) + '\',\'approve\')">Aprovar</button> '
         + '<button type="button" class="btn btn-outline" onclick="reviewFinanceItem(\'expense\',\'' + esc(it.id) + '\',\'flag\')">Sinalizar</button> '
         + '<button type="button" class="btn btn-outline" style="color:var(--error);" onclick="reviewFinanceItem(\'expense\',\'' + esc(it.id) + '\',\'reject\')">Rejeitar</button>';
     } else if (it.kind === 'payable' && currentUser && currentUser.role === 'tesoureiro_congregacao') {
-      actions = '<div class="finance-item-meta">Aguardando aprovaÃ§Ã£o do setor/sede.</div>';
+      actions = '<div class="finance-item-meta">Aguardando aprovação do setor/sede.</div>';
     } else if (it.kind === 'payable') {
       actions = '<button type="button" class="btn btn-primary" onclick="payableAction(\'' + esc(it.id) + '\',\'approve\')">Aprovar</button> '
         + '<button type="button" class="btn btn-outline" style="color:var(--error);" onclick="payableAction(\'' + esc(it.id) + '\',\'cancel\')">Cancelar</button>';
@@ -8810,10 +8810,10 @@ function renderFinancePendingList(items) {
       actions = '<button type="button" class="btn btn-primary" onclick="acertoValidate(\'' + esc(it.id) + '\',\'approved\')">Validar acerto</button> '
         + '<button type="button" class="btn btn-outline" onclick="acertoValidate(\'' + esc(it.id) + '\',\'flagged\')">Sinalizar</button>';
     } else {
-      actions = '<div class="finance-item-meta">Aguardando validaÃ§Ã£o da sede.</div>';
+      actions = '<div class="finance-item-meta">Aguardando validação da sede.</div>';
     }
-    return '<div class="finance-item"><div class="finance-item-head"><div><div class="finance-item-title">' + esc(kindLabel) + ' Â· ' + esc(it.label||'') + '</div>'
-      + '<div class="finance-item-meta">' + esc(date) + ' Â· ' + _finMoney(it.value) + (it.payment ? (' Â· ' + esc(it.payment)) : '') + proof + '</div>' + note + '</div>'
+    return '<div class="finance-item"><div class="finance-item-head"><div><div class="finance-item-title">' + esc(kindLabel) + ' · ' + esc(it.label||'') + '</div>'
+      + '<div class="finance-item-meta">' + esc(date) + ' · ' + _finMoney(it.value) + (it.payment ? (' · ' + esc(it.payment)) : '') + proof + '</div>' + note + '</div>'
       + _finBadge(it.status || it.reviewStatus) + '</div>'
       + (actions ? ('<div class="finance-item-actions">' + actions + '</div>') : '') + '</div>';
   }).join('');
@@ -8823,11 +8823,11 @@ function renderFinanceReceiptList(items) {
   var el = $('financeReceiptList');
   if (!el) return;
   var list = items || [];
-  if (!list.length) { el.innerHTML = '<div class="finance-empty">Nenhuma entrada aguardando conferÃªncia.</div>'; return; }
+  if (!list.length) { el.innerHTML = '<div class="finance-empty">Nenhuma entrada aguardando conferência.</div>'; return; }
   el.innerHTML = list.map(function(it){
     var date = it.date ? new Date(it.date).toLocaleDateString('pt-BR') : '';
     return '<div class="finance-item"><div class="finance-item-head"><div><div class="finance-item-title">' + esc(it.label||'Entrada') + '</div>'
-      + '<div class="finance-item-meta">' + esc(date) + ' Â· ' + _finMoney(it.value) + (it.payment ? (' Â· ' + esc(it.payment)) : '') + '</div></div>'
+      + '<div class="finance-item-meta">' + esc(date) + ' · ' + _finMoney(it.value) + (it.payment ? (' · ' + esc(it.payment)) : '') + '</div></div>'
       + _finBadge(it.status) + '</div><div class="finance-item-actions">'
       + '<button type="button" class="btn btn-primary" onclick="reviewFinanceItem(\'receipt\',\'' + esc(it.id) + '\',\'approve\')">Conferir</button> '
       + '<button type="button" class="btn btn-outline" onclick="reviewFinanceItem(\'receipt\',\'' + esc(it.id) + '\',\'flag\')">Sinalizar</button></div></div>';
@@ -8856,10 +8856,10 @@ function renderFinanceApprovedList(payables, expenses, filter) {
     rows.push({
       date: p.dueDate || p.createdAt || '',
       html: '<div class="finance-item"><div class="finance-item-head"><div>'
-        + '<div class="finance-item-title">' + esc(p.category||'Conta a pagar') + (p.payee ? (' Â· ' + esc(p.payee)) : '') + '</div>'
-        + '<div class="finance-item-meta">Vencimento ' + esc((p.dueDate||'').slice(0,10)) + ' Â· ' + _finMoney(p.amount)
-        + (Number(p.amountPaid||0) > 0 ? (' Â· pago ' + _finMoney(p.amountPaid)) : '')
-        + (overdue ? ' Â· <span style="color:var(--error);font-weight:700;">vencida</span>' : '')
+        + '<div class="finance-item-title">' + esc(p.category||'Conta a pagar') + (p.payee ? (' · ' + esc(p.payee)) : '') + '</div>'
+        + '<div class="finance-item-meta">Vencimento ' + esc((p.dueDate||'').slice(0,10)) + ' · ' + _finMoney(p.amount)
+        + (Number(p.amountPaid||0) > 0 ? (' · pago ' + _finMoney(p.amountPaid)) : '')
+        + (overdue ? ' · <span style="color:var(--error);font-weight:700;">vencida</span>' : '')
         + (p.description ? ('<br>' + esc(p.description)) : '') + '</div></div>'
         + _finBadge(st) + '</div>' + (actions ? ('<div class="finance-item-actions">' + actions + '</div>') : '') + '</div>'
     });
@@ -8872,8 +8872,8 @@ function renderFinanceApprovedList(payables, expenses, filter) {
     rows.push({
       date: e.date || createdAtOf(e),
       html: '<div class="finance-item"><div class="finance-item-head"><div>'
-        + '<div class="finance-item-title">' + esc(e.category||'Despesa') + (e.description ? (' Â· ' + esc(e.description)) : '') + '</div>'
-        + '<div class="finance-item-meta">' + esc((e.date||'').slice(0,10)) + ' Â· ' + _finMoney(e.value) + (e.payment ? (' Â· ' + esc(e.payment)) : '') + '</div></div>'
+        + '<div class="finance-item-title">' + esc(e.category||'Despesa') + (e.description ? (' · ' + esc(e.description)) : '') + '</div>'
+        + '<div class="finance-item-meta">' + esc((e.date||'').slice(0,10)) + ' · ' + _finMoney(e.value) + (e.payment ? (' · ' + esc(e.payment)) : '') + '</div></div>'
         + _finBadge(st) + '</div><div class="finance-item-actions">'
         + '<button type="button" class="btn btn-outline" style="color:var(--error);" onclick="cancelExpenseItem(\'' + esc(e.id) + '\')">Cancelar despesa</button></div></div>'
     });
@@ -8907,33 +8907,33 @@ async function createPayable(){
   var dueDate = (($('payDue')||{}).value||'').trim();
   var sectorId = Number(($('paySector')||{}).value);
   var congregationId = Number(($('payCong')||{}).value);
-  // A congregaÃ§Ã£o sÃ³ pode lanÃ§ar no prÃ³prio vÃ­nculo, independente do DOM.
+  // A congregação só pode lançar no próprio vínculo, independente do DOM.
   if (currentUser?.role === 'tesoureiro_congregacao') {
     sectorId = currentUser.sectorId;
     congregationId = currentUser.congregationId;
   }
-  if (!category || !(amount>0) || !dueDate || !sectorId || !congregationId) { showToast('Preencha categoria, valor, vencimento, setor e congregaÃ§Ã£o', 'error'); return; }
+  if (!category || !(amount>0) || !dueDate || !sectorId || !congregationId) { showToast('Preencha categoria, valor, vencimento, setor e congregação', 'error'); return; }
 
-  // Regra: nÃ£o permitir lanÃ§amento em movimento fechado (dia/semana)
+  // Regra: não permitir lançamento em movimento fechado (dia/semana)
   const payDate = new Date(dueDate + 'T12:00:00');
   await refreshWeekClosures(payDate).catch(()=>{});
   if (!assertMovementOpenForEntry(sectorId, congregationId, payDate, 'conta a pagar/despesa')) return;
 
-  // ConfirmaÃ§Ã£o antes de salvar (evita retrabalho/reabertura)
+  // Confirmação antes de salvar (evita retrabalho/reabertura)
   const _secP = (sectorsData||[]).find(s => String(s.id) === String(sectorId));
   const _congP = _secP ? (_secP.congregations||[]).find(c => String(c.id) === String(congregationId)) : null;
-  const _destP = _congP ? (_congP.code + ' - ' + _congP.name) : (_secP ? _secP.name : 'â€”');
-  const _okP = await confirmModalHtml('Confirmar lanÃ§amento de conta a pagar', `
+  const _destP = _congP ? (_congP.code + ' - ' + _congP.name) : (_secP ? _secP.name : '�');
+  const _okP = await confirmModalHtml('Confirmar lançamento de conta a pagar', `
     <div style="text-align:left; font-size:13px; line-height:1.55;">
-      <p style="margin:0 0 10px; color:var(--text-muted);">Confira os dados antes de salvar. Isso evita lanÃ§amento errado e retrabalho.</p>
+      <p style="margin:0 0 10px; color:var(--text-muted);">Confira os dados antes de salvar. Isso evita lançamento errado e retrabalho.</p>
       <div style="display:grid; gap:8px;">
         <div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Tipo/Categoria</span><strong>${esc(category)}</strong></div>
         <div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Valor</span><strong style="color:var(--primary);">${fmtMoney(amount)}</strong></div>
         <div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Vencimento/Data</span><strong>${fmtDate(payDate)}</strong></div>
-        <div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>CongregaÃ§Ã£o/Setor</span><strong>${esc(_destP)}</strong></div>
+        <div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Congregação/Setor</span><strong>${esc(_destP)}</strong></div>
         ${(($('payPayee')||{}).value||'').trim() ? `<div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eee;"><span>Favorecido</span><strong>${esc((($('payPayee')||{}).value||'').trim())}</strong></div>` : ''}
       </div>
-    </div>`, { confirmLabel: 'Confirmar lanÃ§amento', confirmClass: 'btn-primary' });
+    </div>`, { confirmLabel: 'Confirmar lançamento', confirmClass: 'btn-primary' });
   if (!_okP) return;
 
   try {
@@ -8948,14 +8948,14 @@ async function createPayable(){
       congregationId: congregationId,
       status: 'pending_approval'
     });
-    showToast('Conta a pagar registrada (aguardando aprovaÃ§Ã£o)', 'success');
+    showToast('Conta a pagar registrada (aguardando aprovação)', 'success');
     ['payCategory','payPayee','payAmount','payDue','payDesc'].forEach(function(id){ if($(id)) $(id).value=''; });
     if ($('payableFormWrap')) $('payableFormWrap').style.display='none';
     renderFinanceControl();
   } catch(e){
     const msg = (e&&e.message)||'Falha ao salvar conta a pagar';
     if (/movimento fechado|semana fechada|dia fechado/i.test(msg)) {
-      showModalHtml('LanÃ§amento nÃ£o permitido', `<div style="text-align:left; font-size:13px; line-height:1.55;"><div style="padding:10px 12px; background:#FDECEA; border:1px solid #F5C6C6; border-radius:8px; color:#8a1f1f; margin-bottom:10px;"><strong>Movimento fechado.</strong></div><p style="margin:0;">${esc(msg)}</p></div>`, () => {}, { confirmLabel: 'Entendi', confirmClass: 'btn-primary' });
+      showModalHtml('Lançamento não permitido', `<div style="text-align:left; font-size:13px; line-height:1.55;"><div style="padding:10px 12px; background:#FDECEA; border:1px solid #F5C6C6; border-radius:8px; color:#8a1f1f; margin-bottom:10px;"><strong>Movimento fechado.</strong></div><p style="margin:0;">${esc(msg)}</p></div>`, () => {}, { confirmLabel: 'Entendi', confirmClass: 'btn-primary' });
     } else {
       showToast(msg,'error');
     }
@@ -8977,7 +8977,7 @@ function _readProofFile(file){
     var max = 2 * 1024 * 1024;
     function done(data){ resolve({ name: file.name, type: file.type || 'application/octet-stream', size: file.size, data: data }); }
     if (file.type === 'application/pdf') {
-      if (file.size > max) return reject(new Error('Comprovante PDF deve ter no mÃ¡ximo 2MB'));
+      if (file.size > max) return reject(new Error('Comprovante PDF deve ter no máximo 2MB'));
       var r = new FileReader();
       r.onload = function(){ done(r.result); };
       r.onerror = function(){ reject(new Error('Falha ao ler comprovante')); };
@@ -8989,14 +8989,14 @@ function _readProofFile(file){
       r2.onload = function(){
         var data = r2.result;
         if (file.size <= max) return done(data);
-        // compressÃ£o simples
+        // compressão simples
         var img = new Image();
         img.onload = function(){
           var maxDim = 1600, w=img.width,h=img.height, scale=Math.min(1,maxDim/Math.max(w,h));
           var c=document.createElement('canvas'); c.width=Math.round(w*scale); c.height=Math.round(h*scale);
           c.getContext('2d').drawImage(img,0,0,c.width,c.height);
           var out=c.toDataURL('image/jpeg',0.78);
-          if (out.length > max * 1.37) return reject(new Error('Imagem do comprovante ficou grande demais (mÃ¡x. 2MB). Tente outra foto.'));
+          if (out.length > max * 1.37) return reject(new Error('Imagem do comprovante ficou grande demais (máx. 2MB). Tente outra foto.'));
           done(out);
         };
         img.onerror = function(){ reject(new Error('Falha ao processar imagem do comprovante')); };
@@ -9007,7 +9007,7 @@ function _readProofFile(file){
       return;
     }
     // fallback
-    if (file.size > max) return reject(new Error('Comprovante deve ter no mÃ¡ximo 2MB'));
+    if (file.size > max) return reject(new Error('Comprovante deve ter no máximo 2MB'));
     var r3 = new FileReader();
     r3.onload = function(){ done(r3.result); };
     r3.onerror = function(){ reject(new Error('Falha ao ler comprovante')); };
@@ -9022,9 +9022,9 @@ function payPayable(id, remaining){
   if ($('payablePayDate')) $('payablePayDate').value = new Date().toISOString().slice(0,10);
   if ($('payablePayMethod')) $('payablePayMethod').value = 'pix';
   if ($('payablePayProof')) $('payablePayProof').value = '';
-  if ($('payablePayProofName')) $('payablePayProofName').textContent = 'Comprovante obrigatÃ³rio para validar o pagamento.';
+  if ($('payablePayProofName')) $('payablePayProofName').textContent = 'Comprovante obrigatório para validar o pagamento.';
   if ($('payablePayNote')) $('payablePayNote').value = '';
-  if ($('payablePayInfo')) $('payablePayInfo').textContent = 'Saldo em aberto: ' + _finMoney(remaining) + '. Ao confirmar, a saÃ­da realizada serÃ¡ gerada automaticamente.';
+  if ($('payablePayInfo')) $('payablePayInfo').textContent = 'Saldo em aberto: ' + _finMoney(remaining) + '. Ao confirmar, a saída realizada será gerada automaticamente.';
   if ($('payablePayModal')) $('payablePayModal').style.display = 'block';
   var inp = $('payablePayProof');
   if (inp && !inp.dataset.bound) { inp.dataset.bound='1'; inp.addEventListener('change', function(){ if($('payablePayProofName')) $('payablePayProofName').textContent = (inp.files&&inp.files[0]) ? ('Arquivo: '+inp.files[0].name) : ''; }); }
@@ -9040,11 +9040,11 @@ async function submitPayablePayment(){
   var note = (($('payablePayNote')||{}).value||'').trim();
   var file = $('payablePayProof') && $('payablePayProof').files ? $('payablePayProof').files[0] : null;
   if (!id || !(amount>0) || !paidAt) { showToast('Informe valor e data do pagamento', 'error'); return; }
-  if (!file) { showToast('Comprovante Ã© obrigatÃ³rio para registrar o pagamento', 'error'); return; }
+  if (!file) { showToast('Comprovante é obrigatório para registrar o pagamento', 'error'); return; }
   try {
     var comprovante = await _readProofFile(file);
     await Api.post('/api/payables/' + encodeURIComponent(id) + '/pay', { amount: amount, paidAt: paidAt, payment: payment, note: note || null, comprovante: comprovante });
-    showToast('Pagamento registrado e saÃ­da realizada gerada', 'success');
+    showToast('Pagamento registrado e saída realizada gerada', 'success');
     closePayablePayModal();
     renderFinanceControl();
   } catch (e) {
@@ -9060,7 +9060,7 @@ async function reviewFinanceItem(kind, id, action) {
   }
   var note = '';
   try {
-    var v = window.prompt('ObservaÃ§Ã£o (opcional):');
+    var v = window.prompt('Observação (opcional):');
     if (v === null) return;
     note = v || '';
   } catch(e) { note = ''; }
@@ -9073,12 +9073,12 @@ async function reviewFinanceItem(kind, id, action) {
       arr.push(mapped);
       Storage.set('adm_expenses', arr);
     }
-    showToast('ValidaÃ§Ã£o registrada', 'success');
+    showToast('Validação registrada', 'success');
     if (kind === 'expense' && $('screenWeeklyClose')?.classList.contains('active')) renderWeeklyClose();
     renderFinanceControl();
   } catch (e) {
     console.error('[finance review]', e);
-    showToast((e && e.message) ? e.message : 'Falha ao validar lanÃ§amento', 'error');
+    showToast((e && e.message) ? e.message : 'Falha ao validar lançamento', 'error');
   }
 }
 window.renderFinanceControl = renderFinanceControl;
@@ -9093,60 +9093,60 @@ window.submitPayablePayment = submitPayablePayment;
 
 // ============ SETORES E SEDE (Fatia A) + CONSULTAS (Fatia B) ============
 function _scopeLabel(){
-  if (!currentUser) return 'â€”';
+  if (!currentUser) return '�';
   var role = ROLE_LABELS[currentUser.role] || currentUser.role || '';
-  if (currentUser.role === 'sede') return '<strong>Sede</strong> â€” visÃ£o geral (todos os setores e congregaÃ§Ãµes)';
-  if (currentUser.role === 'tesoureiro_setor') return '<strong>Setor</strong> ' + esc(currentUser.sectorId != null ? ('#'+currentUser.sectorId) : 'â€”') + ' â€” vocÃª vÃª as congregaÃ§Ãµes do seu setor (' + esc(role) + ')';
-  if (currentUser.role === 'tesoureiro_congregacao') return '<strong>CongregaÃ§Ã£o</strong> ' + esc(currentUser.congregationId != null ? ('#'+currentUser.congregationId) : 'â€”') + ' (setor ' + esc(currentUser.sectorId != null ? ('#'+currentUser.sectorId) : 'â€”') + ') â€” acesso ao seu local (' + esc(role) + ')';
-  return '<strong>' + esc(role) + '</strong> â€” acesso conforme seu perfil';
+  if (currentUser.role === 'sede') return '<strong>Sede</strong> � visão geral (todos os setores e congregações)';
+  if (currentUser.role === 'tesoureiro_setor') return '<strong>Setor</strong> ' + esc(currentUser.sectorId != null ? ('#'+currentUser.sectorId) : '�') + ' � você vê as congregações do seu setor (' + esc(role) + ')';
+  if (currentUser.role === 'tesoureiro_congregacao') return '<strong>Congregação</strong> ' + esc(currentUser.congregationId != null ? ('#'+currentUser.congregationId) : '�') + ' (setor ' + esc(currentUser.sectorId != null ? ('#'+currentUser.sectorId) : '�') + ') � acesso ao seu local (' + esc(role) + ')';
+  return '<strong>' + esc(role) + '</strong> � acesso conforme seu perfil';
 }
 function _sectorName(id){
   var list = (typeof sectorsData !== 'undefined' && sectorsData) ? sectorsData : (typeof SECTORS !== 'undefined' ? SECTORS : []);
   var s = list.filter(function(x){ return String(x.id)===String(id); })[0];
-  return s ? (s.name || ('Setor '+s.id)) : (id!=null ? ('Setor '+id) : 'â€”');
+  return s ? (s.name || ('Setor '+s.id)) : (id!=null ? ('Setor '+id) : '�');
 }
 function _congName(sectorId, congId){
   var list = (typeof sectorsData !== 'undefined' && sectorsData) ? sectorsData : (typeof SECTORS !== 'undefined' ? SECTORS : []);
   var s = list.filter(function(x){ return String(x.id)===String(sectorId); })[0];
   var cs = (s && s.congregations) ? s.congregations : [];
   var c = cs.filter(function(x){ return String(x.id)===String(congId); })[0];
-  return c ? (c.name || c.code || ('#'+c.id)) : (congId!=null ? ('#'+congId) : 'â€”');
+  return c ? (c.name || c.code || ('#'+c.id)) : (congId!=null ? ('#'+congId) : '�');
 }
 function _canPickSector(){ return currentUser && (currentUser.role === 'sede' || currentUser.role === 'tesoureiro_setor'); }
 function _canPickCong(){ return currentUser && (currentUser.role === 'sede' || currentUser.role === 'tesoureiro_setor'); }
 
 function renderStructureScreen(){
   if (!canManage(currentUser)) { showToast('Acesso restrito', 'error'); return navigate('screenAdmin'); }
-  if ($('structureContext')) $('structureContext').innerHTML = 'VocÃª estÃ¡ em: ' + _scopeLabel();
+  if ($('structureContext')) $('structureContext').innerHTML = 'Você está em: ' + _scopeLabel();
   var el = $('structureContent'); if (!el) return;
   var sectors = (typeof getManageableSectors === 'function') ? getManageableSectors(currentUser) : ((typeof sectorsData !== 'undefined' && sectorsData) ? sectorsData : []);
   var html = '';
 
   if (currentUser.role === 'sede') {
     html += '<div class="card" style="margin-bottom:12px; border-left:4px solid var(--primary,#2563eb);">'
-      + '<h3 class="card-title">Sede â€” visÃ£o geral (consolidado)</h3>'
-      + '<p style="font-size:13px; color:var(--text-muted); margin:0 0 10px;">Acompanhe tudo (todos os setores e congregaÃ§Ãµes), valide lanÃ§amentos e consulte o consolidado.</p>'
+      + '<h3 class="card-title">Sede � visão geral (consolidado)</h3>'
+      + '<p style="font-size:13px; color:var(--text-muted); margin:0 0 10px;">Acompanhe tudo (todos os setores e congregações), valide lançamentos e consulte o consolidado.</p>'
       + '<div style="display:flex; gap:8px; flex-wrap:wrap;">'
       + '<button type="button" class="btn btn-primary" onclick="navigate(\'screenConsultas\')">Consultas (consolidado)</button>'
       + '<button type="button" class="btn btn-secondary" onclick="navigate(\'screenFinanceControl\')">Controle Financeiro</button>'
-      + '<button type="button" class="btn btn-outline" onclick="navigate(\'screenDashboard\')">Painel e RelatÃ³rios</button>'
+      + '<button type="button" class="btn btn-outline" onclick="navigate(\'screenDashboard\')">Painel e Relatórios</button>'
       + '</div></div>';
   }
 
   html += '<div class="card" style="margin-bottom:12px;">'
     + '<h3 class="card-title">Setores' + (currentUser.role==='sede' ? '' : ' (no seu acesso)') + '</h3>'
-    + '<p style="font-size:13px; color:var(--text-muted); margin:0 0 10px;">Toque em um setor para ver suas congregaÃ§Ãµes e consultar os lanÃ§amentos daquele local.</p>';
+    + '<p style="font-size:13px; color:var(--text-muted); margin:0 0 10px;">Toque em um setor para ver suas congregações e consultar os lançamentos daquele local.</p>';
   if (!sectors || !sectors.length) {
-    html += '<div style="font-size:13px; color:var(--text-muted);">Nenhum setor disponÃ­vel no seu acesso.</div>';
+    html += '<div style="font-size:13px; color:var(--text-muted);">Nenhum setor disponível no seu acesso.</div>';
   } else {
     html += sectors.map(function(sec){
       var congs = (sec.congregations || []);
       var congHtml = congs.length ? ('<div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">' + congs.map(function(c){
         return '<button type="button" class="btn btn-outline" style="padding:6px 10px; font-size:12px;" onclick="openConsultasScope('+Number(sec.id)+','+Number(c.id)+')">' + esc(c.name||c.code||('#'+c.id)) + '</button>';
-      }).join('') + '</div>') : '<div style="font-size:12px; color:var(--text-muted); margin-top:6px;">Sem congregaÃ§Ãµes cadastradas.</div>';
+      }).join('') + '</div>') : '<div style="font-size:12px; color:var(--text-muted); margin-top:6px;">Sem congregações cadastradas.</div>';
       return '<div style="padding:12px; border:1px solid var(--border,#e5e7eb); border-radius:10px; margin-bottom:10px;">'
         + '<div style="display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap;">'
-        + '<div><strong>' + esc(sec.name || ('Setor '+sec.id)) + '</strong><div style="font-size:12px; color:var(--text-muted);">' + congs.length + ' congregaÃ§Ã£o(Ãµes)</div></div>'
+        + '<div><strong>' + esc(sec.name || ('Setor '+sec.id)) + '</strong><div style="font-size:12px; color:var(--text-muted);">' + congs.length + ' congregação(ões)</div></div>'
         + '<button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:12px;" onclick="openConsultasScope('+Number(sec.id)+',null)">Consultar setor</button>'
         + '</div>' + congHtml + '</div>';
     }).join('');
@@ -9154,11 +9154,11 @@ function renderStructureScreen(){
   html += '</div>';
 
   html += '<div class="card">'
-    + '<h3 class="card-title">Atalhos rÃ¡pidos</h3>'
+    + '<h3 class="card-title">Atalhos rápidos</h3>'
     + '<div style="display:flex; gap:8px; flex-wrap:wrap;">'
-    + '<button type="button" class="btn btn-outline" onclick="navigate(\'screenConsultas\')">Consultas de lanÃ§amentos</button>'
+    + '<button type="button" class="btn btn-outline" onclick="navigate(\'screenConsultas\')">Consultas de lançamentos</button>'
     + '<button type="button" class="btn btn-outline" onclick="navigate(\'screenFinanceControl\')">Controle Financeiro</button>'
-    + ((currentUser.role==='sede'||currentUser.role==='tesoureiro_setor') ? '<button type="button" class="btn btn-outline" onclick="navigate(\'screenCongregationRegister\')">Cadastrar CongregaÃ§Ãµes</button>' : '')
+    + ((currentUser.role==='sede'||currentUser.role==='tesoureiro_setor') ? '<button type="button" class="btn btn-outline" onclick="navigate(\'screenCongregationRegister\')">Cadastrar Congregações</button>' : '')
     + (currentUser.role==='sede' ? '<button type="button" class="btn btn-outline" onclick="navigate(\'screenSectorRegister\')">Cadastrar Setores</button>' : '')
     + '<button type="button" class="btn btn-outline" onclick="navigate(\'screenAdmin\')">Gerir (menu)</button>'
     + '</div></div>';
@@ -9190,7 +9190,7 @@ function applyConsultasPeriod(){
   else if (p==='week') { var day=(now.getDay()+6)%7; from.setDate(now.getDate()-day); }
   else if (p==='30') { from.setDate(now.getDate()-29); }
   else if (p==='month') { from = new Date(now.getFullYear(), now.getMonth(), 1); }
-  else { _cqUpdateChips('custom'); return; } // personalizado: mantÃ©m as datas escolhidas
+  else { _cqUpdateChips('custom'); return; } // personalizado: mantém as datas escolhidas
   if ($('cqFrom')) $('cqFrom').value = _cqIso(from);
   if ($('cqTo')) $('cqTo').value = _cqIso(to);
   _cqUpdateChips(p);
@@ -9212,18 +9212,18 @@ function fillConsultasCongs(){
   var sid = ss.value;
   var congs = getManageableCongregations(currentUser)
     .filter(function(c){ return !sid || String(c.sectorId)===String(sid); });
-  cs.innerHTML = '<option value="">Todas (no meu acesso)</option>' + congs.map(function(c){ return '<option value="'+c.id+'">'+esc(c.code ? c.code + ' â€” ' + (c.name||'') : (c.name||('#'+c.id)))+'</option>'; }).join('');
+  cs.innerHTML = '<option value="">Todas (no meu acesso)</option>' + congs.map(function(c){ return '<option value="'+c.id+'">'+esc(c.code ? c.code + ' � ' + (c.name||'') : (c.name||('#'+c.id)))+'</option>'; }).join('');
 }
 function _populateConsultasScope(){
   var ss=$('cqSector'), cs=$('cqCong'); if(!ss||!cs) return;
   var isCong = !!(currentUser && currentUser.role === 'tesoureiro_congregacao');
-  // CongregaÃ§Ã£o nÃ£o vÃª o filtro de setor: sÃ³ existe a prÃ³pria congregaÃ§Ã£o.
+  // Congregação não vê o filtro de setor: só existe a própria congregação.
   if($('cqSectorGroup')) $('cqSectorGroup').style.display = isCong ? 'none' : '';
   var sectors = (typeof getManageableSectors === 'function') ? getManageableSectors(currentUser) : ((typeof sectorsData !== 'undefined' && sectorsData) ? sectorsData : []);
   ss.innerHTML = '<option value="">Todos (no meu acesso)</option>' + sectors.map(function(s){ return '<option value="'+s.id+'">'+esc(s.name||('Setor '+s.id))+'</option>'; }).join('');
   if (currentUser && currentUser.role === 'tesoureiro_setor' && currentUser.sectorId!=null) ss.value = String(currentUser.sectorId);
   if (currentUser && currentUser.role === 'tesoureiro_congregacao' && currentUser.sectorId!=null) ss.value = String(currentUser.sectorId);
-  // Ao trocar de perfil na mesma sessÃ£o, sede/setor nÃ£o herdam filtros do perfil anterior.
+  // Ao trocar de perfil na mesma sessão, sede/setor não herdam filtros do perfil anterior.
   if (currentUser && currentUser.role === 'sede') ss.value = '';
   if (!_canPickSector()) ss.disabled = true; else ss.disabled = false;
   fillConsultasCongs();
@@ -9278,10 +9278,10 @@ async function loadConsultasResumo(){
   } catch(e) {
     console.error('[consultas] resumo', e);
     consultasResumo=null;
-    if($('cqStatusText')) $('cqStatusText').textContent='NÃ£o foi possÃ­vel carregar o resumo agora. Tente novamente.';
-    if($('cqStatusBadge')) { $('cqStatusBadge').textContent='Sem conexÃ£o'; $('cqStatusBadge').className='cq-badge alert'; }
-    if($('cqCongAcerto')) $('cqCongAcerto').innerHTML='<div class="cq-empty">Resumo indisponÃ­vel no momento.</div>';
-    if($('cqSectorAcerto')) $('cqSectorAcerto').innerHTML='<div class="cq-empty">Resumo indisponÃ­vel no momento.</div>';
+    if($('cqStatusText')) $('cqStatusText').textContent='Não foi possível carregar o resumo agora. Tente novamente.';
+    if($('cqStatusBadge')) { $('cqStatusBadge').textContent='Sem conexão'; $('cqStatusBadge').className='cq-badge alert'; }
+    if($('cqCongAcerto')) $('cqCongAcerto').innerHTML='<div class="cq-empty">Resumo indisponível no momento.</div>';
+    if($('cqSectorAcerto')) $('cqSectorAcerto').innerHTML='<div class="cq-empty">Resumo indisponível no momento.</div>';
     if($('cqContributorsList')) $('cqContributorsList').innerHTML='';
     if($('cqContributorsInfo')) $('cqContributorsInfo').textContent='';
   }
@@ -9296,18 +9296,18 @@ function renderConsultasResumo(data){
   var t=data.totals||{};
   var from=(($('cqFrom')||{}).value||'').trim();
   var to=(($('cqTo')||{}).value||'').trim();
-  var period=(from||to) ? ('PerÃ­odo: '+esc(from||'inÃ­cio')+' a '+esc(to||'hoje')) : '';
+  var period=(from||to) ? ('Período: '+esc(from||'início')+' a '+esc(to||'hoje')) : '';
 
   if($('cqScopeTitle')) $('cqScopeTitle').textContent=(data.scope&&data.scope.label)||'Resumo do movimento';
   if($('cqStatusText')) {
     var isCong = !!(currentUser && currentUser.role === 'tesoureiro_congregacao');
-    var privacy = isCong ? '<br><span style="font-size:12px; font-weight:700;">VocÃª visualiza somente os dados da sua congregaÃ§Ã£o. Dados do setor e de outras congregaÃ§Ãµes sÃ£o confidenciais.</span>' : '';
-    $('cqStatusText').innerHTML='<strong>'+esc((data.overall&&data.overall.label)||'Resumo atualizado')+'</strong> Â· '+esc((data.week&&data.week.label)||'')+(period?(' Â· '+period):'')+'<br><span style="font-size:12px;">Atualizado em '+esc(new Date(data.period&&data.period.generatedAt||Date.now()).toLocaleTimeString('pt-BR'))+'. Enquanto a semana estÃ¡ aberta, novos lanÃ§amentos entram aqui automaticamente ao atualizar a tela.</span>'+privacy;
+    var privacy = isCong ? '<br><span style="font-size:12px; font-weight:700;">Você visualiza somente os dados da sua congregação. Dados do setor e de outras congregações são confidenciais.</span>' : '';
+    $('cqStatusText').innerHTML='<strong>'+esc((data.overall&&data.overall.label)||'Resumo atualizado')+'</strong> · '+esc((data.week&&data.week.label)||'')+(period?(' · '+period):'')+'<br><span style="font-size:12px;">Atualizado em '+esc(new Date(data.period&&data.period.generatedAt||Date.now()).toLocaleTimeString('pt-BR'))+'. Enquanto a semana está aberta, novos lançamentos entram aqui automaticamente ao atualizar a tela.</span>'+privacy;
   }
   if($('cqStatusBadge')) {
     var tone=(data.overall&&data.overall.tone)||'ok';
     $('cqStatusBadge').className='cq-badge '+(tone==='alert'?'alert':(tone==='wait'?'wait':'ok'));
-    $('cqStatusBadge').textContent=tone==='alert'?'Precisa de atenÃ§Ã£o':(tone==='wait'?'Aguardando validaÃ§Ã£o':'Tudo certo');
+    $('cqStatusBadge').textContent=tone==='alert'?'Precisa de atenção':(tone==='wait'?'Aguardando validação':'Tudo certo');
   }
   if($('cqKpiIncome')) $('cqKpiIncome').textContent=_finMoney(t.income||0);
   if($('cqKpiExpense')) $('cqKpiExpense').textContent=_finMoney(t.expense||0);
@@ -9326,18 +9326,18 @@ function renderConsultasClosingActions(data){
   var html='';
   if(role==='tesoureiro_congregacao') {
     var mine=(data.congregations||[]).filter(function(c){ return Number(c.id)===Number(currentUser.congregationId); })[0];
-    if(mine && mine.canClose) html+='<button type="button" class="btn btn-primary" onclick="cqCloseCong('+Number(mine.sectorId)+','+Number(mine.id)+')">Fechar a semana da minha congregaÃ§Ã£o</button>';
-    else if(mine && mine.closure && mine.closure.status==='closed') html+='<p class="cq-help">Sua congregaÃ§Ã£o jÃ¡ fechou. Aguarde a validaÃ§Ã£o do setor.</p>';
-    else if(mine && mine.closure && mine.closure.status==='validated') html+='<p class="cq-help">Semana fechada e validada. Pronto para a prestaÃ§Ã£o de contas.</p>';
-    else html+='<p class="cq-help">Ajuste as pendÃªncias abaixo para liberar o fechamento da semana.</p>';
+    if(mine && mine.canClose) html+='<button type="button" class="btn btn-primary" onclick="cqCloseCong('+Number(mine.sectorId)+','+Number(mine.id)+')">Fechar a semana da minha congregação</button>';
+    else if(mine && mine.closure && mine.closure.status==='closed') html+='<p class="cq-help">Sua congregação já fechou. Aguarde a validação do setor.</p>';
+    else if(mine && mine.closure && mine.closure.status==='validated') html+='<p class="cq-help">Semana fechada e validada. Pronto para a prestação de contas.</p>';
+    else html+='<p class="cq-help">Ajuste as pendências abaixo para liberar o fechamento da semana.</p>';
   } else if(role==='tesoureiro_setor') {
     var canCloseSec=(data.sectors||[]).filter(function(s){ return s.canClose; });
     var toValidate=(data.congregations||[]).filter(function(c){ return c.canValidate; });
     if(canCloseSec.length) html+='<button type="button" class="btn btn-primary" onclick="cqCloseSector('+Number(canCloseSec[0].id)+')">Fechar a semana do setor</button>';
-    else if(toValidate.length) html+='<button type="button" class="btn btn-secondary" onclick="cqValidateCong(\''+esc(toValidate[0].closure.id)+'\')">Validar prÃ³ximo fechamento</button>';
-    else html+='<p class="cq-help">Acompanhe os fechamentos das congregaÃ§Ãµes para liberar o fechamento do setor.</p>';
+    else if(toValidate.length) html+='<button type="button" class="btn btn-secondary" onclick="cqValidateCong(\''+esc(toValidate[0].closure.id)+'\')">Validar próximo fechamento</button>';
+    else html+='<p class="cq-help">Acompanhe os fechamentos das congregações para liberar o fechamento do setor.</p>';
   } else if(role==='sede') {
-    html+='<p class="cq-help">A sede acompanha e valida os fechamentos. Use os botÃµes em cada linha quando o acerto estiver correto.</p>';
+    html+='<p class="cq-help">A sede acompanha e valida os fechamentos. Use os botões em cada linha quando o acerto estiver correto.</p>';
   }
   box.innerHTML=html;
 }
@@ -9345,16 +9345,16 @@ function renderConsultasClosingActions(data){
 function _cqAcertoMeta(c, isSector){
   var parts=[];
   parts.push('Entradas '+_finMoney(c.income||0));
-  parts.push('SaÃ­das '+_finMoney(c.expense||0));
+  parts.push('Saídas '+_finMoney(c.expense||0));
   parts.push('Saldo '+_finMoney(c.balance||0));
   if(isSector) {
-    parts.push((c.validatedCongregations||0)+'/'+ (c.congregations||0)+' congregaÃ§Ãµes validadas');
-    if(c.prestacao&&c.prestacao.label) parts.push('PrestaÃ§Ã£o: '+c.prestacao.label);
+    parts.push((c.validatedCongregations||0)+'/'+ (c.congregations||0)+' congregações validadas');
+    if(c.prestacao&&c.prestacao.label) parts.push('Prestação: '+c.prestacao.label);
   } else {
-    if(c.pendingExpenses) parts.push(c.pendingExpenses+' despesa(s) aguardando aprovaÃ§Ã£o');
+    if(c.pendingExpenses) parts.push(c.pendingExpenses+' despesa(s) aguardando aprovação');
     if(c.openPayables) parts.push('Contas em aberto: '+_finMoney(c.openPayables));
   }
-  return esc(parts.join(' Â· '));
+  return esc(parts.join(' · '));
 }
 
 function renderConsultasAcerto(data){
@@ -9372,13 +9372,13 @@ function renderConsultasAcerto(data){
       if(c.closure&&c.closure.status==='validated') actions+='<button type="button" class="btn btn-outline" onclick="cqReopenCong(\''+esc(c.closure.id)+'\')">Reabrir</button>';
       return '<div class="cq-acerto-row">'
         + '<div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start; flex-wrap:wrap;">'
-        + '<div class="cq-acerto-title">'+esc(c.name||('CongregaÃ§Ã£o '+c.id))+'</div>'
+        + '<div class="cq-acerto-title">'+esc(c.name||('Congregação '+c.id))+'</div>'
         + _cqBadge(c.statusLabel||'', c.tone)
         + '</div>'
         + '<div class="cq-acerto-meta">'+_cqAcertoMeta(c,false)+'</div>'
         + (actions?('<div class="cq-acerto-actions">'+actions+'</div>'):'')
         + '</div>';
-    }).join('') : '<div class="cq-empty">Nenhuma congregaÃ§Ã£o no seu acesso.</div>';
+    }).join('') : '<div class="cq-empty">Nenhuma congregação no seu acesso.</div>';
   }
   if(sectorBox) {
     if(isCong) { sectorBox.innerHTML=''; return; }
@@ -9389,14 +9389,14 @@ function renderConsultasAcerto(data){
       if(s.closure&&s.closure.status==='validated') actions+='<button type="button" class="btn btn-outline" onclick="cqReopenSector(\''+esc(s.closure.id)+'\')">Reabrir</button>';
       var settlement=s.settlement||{};
       var extra=[];
-      if(settlement.enviadaSede) extra.push('Enviado Ã  sede: '+_finMoney(settlement.enviadaSede));
+      if(settlement.enviadaSede) extra.push('Enviado à sede: '+_finMoney(settlement.enviadaSede));
       if(settlement.aQuitarAmount) extra.push('A quitar: '+_finMoney(settlement.aQuitarAmount));
       return '<div class="cq-acerto-row">'
         + '<div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start; flex-wrap:wrap;">'
         + '<div class="cq-acerto-title">'+esc(s.name||('Setor '+s.id))+'</div>'
         + _cqBadge(s.statusLabel||'', s.tone)
         + '</div>'
-        + '<div class="cq-acerto-meta">'+_cqAcertoMeta(s,true)+(extra.length?(' Â· '+esc(extra.join(' Â· '))):'')+'</div>'
+        + '<div class="cq-acerto-meta">'+_cqAcertoMeta(s,true)+(extra.length?(' · '+esc(extra.join(' · '))):'')+'</div>'
         + (actions?('<div class="cq-acerto-actions">'+actions+'</div>'):'')
         + '</div>';
     }).join('') : '<div class="cq-empty">Nenhum setor no seu acesso.</div>';
@@ -9419,7 +9419,7 @@ async function cqValidateCong(closureId){
   var justification=(cl&&cl.closure&&cl.closure.justification)||'';
   if(cl&&cl.exceeded&&!justification) {
     justification=promptJustification('Despesas acima de 40% das entradas. Informe a justificativa:');
-    if(!justification) return showToast('Justificativa obrigatÃ³ria para validar com excedente','error');
+    if(!justification) return showToast('Justificativa obrigatória para validar com excedente','error');
   }
   try {
     await Api.post('/api/closures/'+encodeURIComponent(closureId)+'/validate',{ justification:justification });
@@ -9434,7 +9434,7 @@ async function cqCloseSector(sectorId){
 }
 
 function cqReopenCong(closureId){
-  showModal('Reabrir fechamento','Reabrir o fechamento desta congregaÃ§Ã£o? O fechamento do setor tambÃ©m serÃ¡ reaberto.',async function(){
+  showModal('Reabrir fechamento','Reabrir o fechamento desta congregação? O fechamento do setor também será reaberto.',async function(){
     try { await Api.post('/api/closures/'+encodeURIComponent(closureId)+'/reopen'); showToast('Fechamento reaberto','success'); await refreshConsultas(); }
     catch(e){ apiErrorToast(e); }
   });
@@ -9458,14 +9458,14 @@ function renderConsultasContributors(){
   var total=list.reduce(function(a,c){ return a+Number(c.total||0); },0);
   if($('cqContributorsInfo')) {
     $('cqContributorsInfo').textContent=list.length
-      ? (list.length+' membro(s) contribuÃ­ram no perÃ­odo escolhido Â· total '+_finMoney(total)+'. Toque nos filtros para trocar o perÃ­odo.')
+      ? (list.length+' membro(s) contribuíram no período escolhido · total '+_finMoney(total)+'. Toque nos filtros para trocar o período.')
       : 'Nenhum membro contribuiu neste recorte.';
   }
   if(!$('cqContributorsList')) return;
-  if(!list.length){ $('cqContributorsList').innerHTML='<div class="cq-empty">Sem contribuiÃ§Ãµes no perÃ­odo selecionado.</div>'; return; }
-  $('cqContributorsList').innerHTML='<table class="cq-table"><thead><tr><th>Membro</th><th>CÃ³digo</th><th>Telefone</th><th style="text-align:right;">DÃ­zimos</th><th style="text-align:right;">ContribuiÃ§Ãµes</th><th style="text-align:right;">Total</th></tr></thead><tbody>'
+  if(!list.length){ $('cqContributorsList').innerHTML='<div class="cq-empty">Sem contribuições no período selecionado.</div>'; return; }
+  $('cqContributorsList').innerHTML='<table class="cq-table"><thead><tr><th>Membro</th><th>Código</th><th>Telefone</th><th style="text-align:right;">Dízimos</th><th style="text-align:right;">Contribuições</th><th style="text-align:right;">Total</th></tr></thead><tbody>'
     + list.map(function(c){
-      return '<tr><td>'+esc(c.name||'â€”')+'</td><td>'+esc(c.memberCode||'â€”')+'</td><td>'+esc(c.phone||'â€”')+'</td>'
+      return '<tr><td>'+esc(c.name||'�')+'</td><td>'+esc(c.memberCode||'�')+'</td><td>'+esc(c.phone||'�')+'</td>'
         + '<td class="right">'+String(c.titheCount||0)+'</td><td class="right">'+String(c.count||0)+'</td><td class="right">'+_finMoney(c.total||0)+'</td></tr>';
     }).join('')
     + '</tbody></table>';
@@ -9478,64 +9478,64 @@ function _cqSheet(rows, cols){
 }
 
 function exportConsultasExcel(){
-  if(typeof XLSX==='undefined') return showToast('Biblioteca Excel nÃ£o carregada','error');
+  if(typeof XLSX==='undefined') return showToast('Biblioteca Excel não carregada','error');
   var d=consultasResumo;
   if(!d) return showToast('Carregue o resumo antes de exportar','warning');
   var wb=XLSX.utils.book_new();
   var t=d.totals||{};
   var sheet=_cqSheet([
-    ['CONSULTAS â€” RESUMO EM TEMPO REAL'],
+    ['CONSULTAS � RESUMO EM TEMPO REAL'],
     ['Emitido por', currentUser&&currentUser.name||''],
-    ['PerÃ­odo', (($('cqFrom')||{}).value||'inÃ­cio')+' a '+(($('cqTo')||{}).value||'hoje')],
+    ['Período', (($('cqFrom')||{}).value||'início')+' a '+(($('cqTo')||{}).value||'hoje')],
     ['Semana', (d.week&&d.week.label)||''],
     [],
     ['Entradas', t.income||0],
-    ['SaÃ­das pagas', t.expense||0],
+    ['Saídas pagas', t.expense||0],
     ['Saldo para acerto', t.balance||0],
     ['Contas em aberto', t.payablesOpen||0],
-    ['Membros que contribuÃ­ram', t.contributors||0],
+    ['Membros que contribuíram', t.contributors||0],
   ], [28,22]);
   XLSX.utils.book_append_sheet(wb,sheet,'Resumo');
   var isCong=!!(currentUser && currentUser.role === 'tesoureiro_congregacao');
   var congHeader=isCong
-    ? ['CongregaÃ§Ã£o','Entradas','SaÃ­das','Saldo','Despesas pendentes','SituaÃ§Ã£o']
-    : ['CongregaÃ§Ã£o','Setor','Entradas','SaÃ­das','Saldo','Despesas pendentes','SituaÃ§Ã£o'];
+    ? ['Congregação','Entradas','Saídas','Saldo','Despesas pendentes','Situação']
+    : ['Congregação','Setor','Entradas','Saídas','Saldo','Despesas pendentes','Situação'];
   var congWidths=isCong ? [26,14,14,14,18,34] : [26,22,14,14,14,18,34];
   XLSX.utils.book_append_sheet(wb,_cqSheet(
     [congHeader].concat((d.congregations||[]).map(function(c){
       return isCong
         ? [c.name,c.income,c.expense,c.balance,c.pendingExpenses,c.statusLabel]
         : [c.name,c.sectorName,c.income,c.expense,c.balance,c.pendingExpenses,c.statusLabel];
-    })), congWidths), 'Acerto congregaÃ§Ã£o x setor');
-  // CongregaÃ§Ã£o nÃ£o recebe nem exporta dados da instÃ¢ncia superior (setor Ã— sede).
+    })), congWidths), 'Acerto congregação x setor');
+  // Congregação não recebe nem exporta dados da instância superior (setor � sede).
   if(!isCong) {
     XLSX.utils.book_append_sheet(wb,_cqSheet(
-      [['Setor','Entradas','SaÃ­das','Saldo','CongregaÃ§Ãµes validadas','PrestaÃ§Ã£o','SituaÃ§Ã£o']].concat((d.sectors||[]).map(function(s){
+      [['Setor','Entradas','Saídas','Saldo','Congregações validadas','Prestação','Situação']].concat((d.sectors||[]).map(function(s){
         return [s.name,s.income,s.expense,s.balance,(s.validatedCongregations||0)+'/'+(s.congregations||0),(s.prestacao&&s.prestacao.label)||'',s.statusLabel];
       })), [24,14,14,14,20,24,34]), 'Acerto setor x sede');
   }
   XLSX.utils.book_append_sheet(wb,_cqSheet(
-    [['Membro','CÃ³digo','Telefone','DÃ­zimos','ContribuiÃ§Ãµes','Total']].concat(_cqFilteredContributors().map(function(c){
+    [['Membro','Código','Telefone','Dízimos','Contribuições','Total']].concat(_cqFilteredContributors().map(function(c){
       return [c.name,c.memberCode,c.phone,c.titheCount||0,c.count||0,c.total||0];
     })), [30,16,18,12,16,14]), 'Dizimistas');
   if(consultasRowsCache.length) {
     XLSX.utils.book_append_sheet(wb,_cqSheet(
-      [['Data','Tipo','DescriÃ§Ã£o','Valor','Forma','SituaÃ§Ã£o']].concat(consultasRowsCache.map(function(r){
+      [['Data','Tipo','Descrição','Valor','Forma','Situação']].concat(consultasRowsCache.map(function(r){
         var dt=r.date?new Date(r.date):null;
         return [dt&&!isNaN(dt.getTime())?dt.toLocaleDateString('pt-BR'):'',r.kind||'',r.label||'',r.value||0,r.payment||'',r.status||''];
-      })), [12,14,42,14,12,20]), 'LanÃ§amentos');
+      })), [12,14,42,14,12,20]), 'Lançamentos');
   }
   XLSX.writeFile(wb,'Consultas_'+dateKey(new Date())+'.xlsx');
-  showToast('RelatÃ³rio exportado em Excel','success');
+  showToast('Relatório exportado em Excel','success');
 }
 
 function exportConsultasDizimistasExcel(){
-  if(typeof XLSX==='undefined') return showToast('Biblioteca Excel nÃ£o carregada','error');
+  if(typeof XLSX==='undefined') return showToast('Biblioteca Excel não carregada','error');
   var list=_cqFilteredContributors();
   if(!list.length) return showToast('Nenhum dizimista para exportar','warning');
   var wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,_cqSheet(
-    [['Membro','CÃ³digo','Telefone','Quantidade de dÃ­zimos','Total dos dÃ­zimos','ContribuiÃ§Ãµes','Total geral','Ãšltima contribuiÃ§Ã£o']]
+    [['Membro','Código','Telefone','Quantidade de dízimos','Total dos dízimos','Contribuições','Total geral','�altima contribuição']]
       .concat(list.map(function(c){
         return [c.name,c.memberCode,c.phone,c.titheCount||0,c.titheTotal||0,c.count||0,c.total||0,c.lastDate?new Date(c.lastDate).toLocaleDateString('pt-BR'):''];
       })), [30,16,18,20,18,16,14,18]), 'Dizimistas');
@@ -9550,34 +9550,34 @@ function printConsultas(){
   var list=_cqFilteredContributors();
   var escHtml=function(v){ return esc(v); };
   var isCong=!!(currentUser && currentUser.role === 'tesoureiro_congregacao');
-  // CongregaÃ§Ã£o nÃ£o imprime a instÃ¢ncia superior (setor Ã— sede).
+  // Congregação não imprime a instância superior (setor � sede).
   var sectorHtml='';
   if(!isCong) {
-    sectorHtml='<h2>Acerto setor Ã— sede</h2><table><tr><th>Setor</th><th>Entradas</th><th>SaÃ­das</th><th>Saldo</th><th>SituaÃ§Ã£o</th></tr>'
+    sectorHtml='<h2>Acerto setor � sede</h2><table><tr><th>Setor</th><th>Entradas</th><th>Saídas</th><th>Saldo</th><th>Situação</th></tr>'
       + (d.sectors||[]).map(function(s){ return '<tr><td>'+escHtml(s.name)+'</td><td class="right">'+_finMoney(s.income)+'</td><td class="right">'+_finMoney(s.expense)+'</td><td class="right">'+_finMoney(s.balance)+'</td><td>'+escHtml(s.statusLabel)+'</td></tr>'; }).join('')
       + '</table>';
   }
   var w=window.open('','_blank');
   if(!w) return showToast('Permita pop-ups para imprimir','error');
-  w.document.write('<html><head><title>Consultas â€” resumo e dizimistas</title><style>'
+  w.document.write('<html><head><title>Consultas � resumo e dizimistas</title><style>'
     + 'body{font-family:Arial,sans-serif;padding:24px;color:#1a1a1a;font-size:13px;}'
     + 'h1{font-size:20px;color:#1B3A5C;margin:0 0 4px;} h2{font-size:15px;color:#1B3A5C;margin-top:22px;}'
     + '.meta{color:#666;margin-bottom:16px;} table{width:100%;border-collapse:collapse;margin-top:10px;}'
     + 'th{background:#1B3A5C;color:#fff;padding:7px;text-align:left;} td{border-bottom:1px solid #ddd;padding:6px 7px;}'
     + '.right{text-align:right;} .summary div{display:inline-block;margin-right:22px;font-size:15px;}'
     + '@media print{button{display:none;}}</style></head><body>'
-    + '<h1>RelatÃ³rio de Consultas</h1>'
-    + '<div class="meta">'+escHtml((d.scope&&d.scope.label)||'')+' Â· '+escHtml((d.week&&d.week.label)||'')
-    + ' Â· '+escHtml(($('cqFrom')||{}).value||'inÃ­cio')+' a '+escHtml(($('cqTo')||{}).value||'hoje')
-    + ' Â· Emitido por '+escHtml((currentUser&&currentUser.name)||'')+'</div>'
-    + '<div class="summary"><div><strong>Entradas:</strong> '+_finMoney(t.income||0)+'</div><div><strong>SaÃ­das:</strong> '+_finMoney(t.expense||0)+'</div><div><strong>Saldo:</strong> '+_finMoney(t.balance||0)+'</div><div><strong>Contribuintes:</strong> '+(t.contributors||0)+'</div></div>'
-    + '<h2>Acerto congregaÃ§Ã£o Ã— setor</h2><table><tr><th>CongregaÃ§Ã£o</th><th>Entradas</th><th>SaÃ­das</th><th>Saldo</th><th>SituaÃ§Ã£o</th></tr>'
+    + '<h1>Relatório de Consultas</h1>'
+    + '<div class="meta">'+escHtml((d.scope&&d.scope.label)||'')+' · '+escHtml((d.week&&d.week.label)||'')
+    + ' · '+escHtml(($('cqFrom')||{}).value||'início')+' a '+escHtml(($('cqTo')||{}).value||'hoje')
+    + ' · Emitido por '+escHtml((currentUser&&currentUser.name)||'')+'</div>'
+    + '<div class="summary"><div><strong>Entradas:</strong> '+_finMoney(t.income||0)+'</div><div><strong>Saídas:</strong> '+_finMoney(t.expense||0)+'</div><div><strong>Saldo:</strong> '+_finMoney(t.balance||0)+'</div><div><strong>Contribuintes:</strong> '+(t.contributors||0)+'</div></div>'
+    + '<h2>Acerto congregação � setor</h2><table><tr><th>Congregação</th><th>Entradas</th><th>Saídas</th><th>Saldo</th><th>Situação</th></tr>'
     + (d.congregations||[]).map(function(c){ return '<tr><td>'+escHtml(c.name)+'</td><td class="right">'+_finMoney(c.income)+'</td><td class="right">'+_finMoney(c.expense)+'</td><td class="right">'+_finMoney(c.balance)+'</td><td>'+escHtml(c.statusLabel)+'</td></tr>'; }).join('')
-    + '</table>' + sectorHtml + '<h2>Lista de dizimistas e contribuintes ('+list.length+')</h2><table><tr><th>Membro</th><th>CÃ³digo</th><th>Telefone</th><th class="right">DÃ­zimos</th><th class="right">ContribuiÃ§Ãµes</th><th class="right">Total</th></tr>'
-    + list.map(function(c){ return '<tr><td>'+escHtml(c.name)+'</td><td>'+escHtml(c.memberCode||'â€”')+'</td><td>'+escHtml(c.phone||'â€”')+'</td><td class="right">'+String(c.titheCount||0)+'</td><td class="right">'+String(c.count||0)+'</td><td class="right">'+_finMoney(c.total)+'</td></tr>'; }).join('')
+    + '</table>' + sectorHtml + '<h2>Lista de dizimistas e contribuintes ('+list.length+')</h2><table><tr><th>Membro</th><th>Código</th><th>Telefone</th><th class="right">Dízimos</th><th class="right">Contribuições</th><th class="right">Total</th></tr>'
+    + list.map(function(c){ return '<tr><td>'+escHtml(c.name)+'</td><td>'+escHtml(c.memberCode||'�')+'</td><td>'+escHtml(c.phone||'�')+'</td><td class="right">'+String(c.titheCount||0)+'</td><td class="right">'+String(c.count||0)+'</td><td class="right">'+_finMoney(c.total)+'</td></tr>'; }).join('')
     + '</table><p style="margin-top:18px;"><button onclick="window.print()">Imprimir / salvar como PDF</button></p></body></html>');
   w.document.close();
-  showToast('RelatÃ³rio aberto para impressÃ£o','success');
+  showToast('Relatório aberto para impressão','success');
 }
 
 function _cqStatusMatch(kind, raw, want){
@@ -9646,15 +9646,15 @@ async function runConsultas(){
         var row = { kind: pack.k, raw: it };
         if (pack.k==='receipt') {
           row.date = it.date; row.value = Number(it.value||0); row.payment = String(it.payment||'');
-          row.label = (it.type||'Entrada') + (it.personName ? (' â€” '+it.personName) : '');
+          row.label = (it.type||'Entrada') + (it.personName ? (' � '+it.personName) : '');
           row.status = it.status||''; row.sectorId=it.sectorId; row.congregationId=it.congregationId;
         } else if (pack.k==='expense') {
           row.date = it.date; row.value = Number(it.value||0); row.payment = String(it.payment||'');
-          row.label = (it.category||'Despesa') + (it.payee ? (' â€” '+it.payee) : '') + (it.description ? (': '+it.description) : '');
+          row.label = (it.category||'Despesa') + (it.payee ? (' � '+it.payee) : '') + (it.description ? (': '+it.description) : '');
           row.status = it.status||''; row.sectorId=it.sectorId; row.congregationId=it.congregationId;
         } else {
           row.date = it.dueDate || it.paidAt || it.createdAt; row.value = Number(it.amount||0); row.payment = String(it.payment||'');
-          row.label = (it.category||'Conta a pagar') + (it.payee ? (' â€” '+it.payee) : '');
+          row.label = (it.category||'Conta a pagar') + (it.payee ? (' � '+it.payee) : '');
           row.status = it.status||''; row.sectorId=it.sectorId; row.congregationId=it.congregationId; row.open = Math.max(0, Number(it.amount||0)-Number(it.amountPaid||0));
         }
         // client-side filters
@@ -9679,30 +9679,30 @@ async function runConsultas(){
       if (rev==='pending' || rev==='flagged' || st==='pending_approval' || st==='draft') pend++;
     });
     var saldo = sumIn - sumOut;
-    if($('consultasSummary')) $('consultasSummary').innerHTML = '<strong>'+rows.length+'</strong> lanÃ§amento(s) encontrado(s) no perÃ­odo ' + esc(from) + ' a ' + esc(to) + (sectorId||congId ? (' Â· filtro por local aplicado') : (currentUser.role==='sede'?' Â· Sede (consolidado)':'')) + (pend?(' Â· <span style="color:var(--warning,#b45309);">'+pend+' em anÃ¡lise/pendente</span>'):'') + '.';
+    if($('consultasSummary')) $('consultasSummary').innerHTML = '<strong>'+rows.length+'</strong> lançamento(s) encontrado(s) no período ' + esc(from) + ' a ' + esc(to) + (sectorId||congId ? (' · filtro por local aplicado') : (currentUser.role==='sede'?' · Sede (consolidado)':'')) + (pend?(' · <span style="color:var(--warning,#b45309);">'+pend+' em análise/pendente</span>'):'') + '.';
     if($('consultasTotals')) $('consultasTotals').innerHTML =
       '<div class="confirm-item" style="min-width:140px;"><div class="confirm-label">Entradas</div><div class="confirm-value">'+_finMoney(sumIn)+'</div></div>'
-      + '<div class="confirm-item" style="min-width:140px;"><div class="confirm-label">SaÃ­das (pagas)</div><div class="confirm-value">'+_finMoney(sumOut)+'</div></div>'
+      + '<div class="confirm-item" style="min-width:140px;"><div class="confirm-label">Saídas (pagas)</div><div class="confirm-value">'+_finMoney(sumOut)+'</div></div>'
       + '<div class="confirm-item" style="min-width:140px;"><div class="confirm-label">Saldo do recorte</div><div class="confirm-value" style="color:'+(saldo<0?'var(--error)':'inherit')+'">'+_finMoney(saldo)+'</div></div>'
       + (sumPayOpen>0 ? '<div class="confirm-item" style="min-width:140px;"><div class="confirm-label">Contas a pagar (aberto)</div><div class="confirm-value">'+_finMoney(sumPayOpen)+'</div></div>' : '');
 
-    if (!rows.length) { if($('consultasResults')) $('consultasResults').innerHTML = '<div style="font-size:13px; color:var(--text-muted);">Nenhum lanÃ§amento encontrado com esses filtros.</div>'; return; }
-    var kindLabel = {receipt:'Entrada', expense:'SaÃ­da', payable:'Conta a pagar'};
+    if (!rows.length) { if($('consultasResults')) $('consultasResults').innerHTML = '<div style="font-size:13px; color:var(--text-muted);">Nenhum lançamento encontrado com esses filtros.</div>'; return; }
+    var kindLabel = {receipt:'Entrada', expense:'Saída', payable:'Conta a pagar'};
     $('consultasResults').innerHTML = rows.slice(0,500).map(function(r){
       var d = r.date ? new Date(r.date).toLocaleDateString('pt-BR') : '';
-      var loc = (r.sectorId!=null||r.congregationId!=null) ? (' Â· ' + esc(_sectorName(r.sectorId)) + (r.congregationId!=null ? (' / '+esc(_congName(r.sectorId,r.congregationId))) : '')) : '';
-      var st = esc((r.raw&&r.raw.status)||''); var rev = (r.raw&&r.raw.reviewStatus&&r.raw.reviewStatus!=='none') ? (' Â· revisÃ£o: '+esc(r.raw.reviewStatus)) : '';
-      var val = r.kind==='payable' ? (_finMoney(r.value) + (r.open!=null && r.open!==r.value ? (' Â· aberto '+_finMoney(r.open)) : '')) : _finMoney(r.value);
-      var proofBtn = (r.kind==='receipt' && r.raw && r.raw.comprovante) ? (' <button class="btn btn-ghost" style="padding:2px 8px; font-size:11px; color:var(--primary);" onclick="viewReceiptProof(\''+esc(String(r.raw.id||''))+'\')">ðŸ“Ž Comprovante</button>') : ((r.kind==='receipt' && r.raw && r.raw.proofPending) ? (' <span style="font-size:11px; color:var(--warning,#b45309); font-weight:600;">â³ comprovante pendente</span> <button class="btn btn-ghost" style="padding:2px 8px; font-size:11px; color:var(--primary);" onclick="attachReceiptProof(\''+esc(String(r.raw.id||''))+'\')">Anexar foto</button>') : ((r.kind==='receipt' && r.raw && (r.raw.payment==='pix'||r.raw.payment==='cartao') && !r.raw.comprovante) ? (' <span style="font-size:11px; color:var(--error); font-weight:600;">sem comprovante</span> <button class="btn btn-ghost" style="padding:2px 8px; font-size:11px; color:var(--primary);" onclick="attachReceiptProof(\''+esc(String(r.raw.id||''))+'\')">Anexar foto</button>') : ''));
+      var loc = (r.sectorId!=null||r.congregationId!=null) ? (' · ' + esc(_sectorName(r.sectorId)) + (r.congregationId!=null ? (' / '+esc(_congName(r.sectorId,r.congregationId))) : '')) : '';
+      var st = esc((r.raw&&r.raw.status)||''); var rev = (r.raw&&r.raw.reviewStatus&&r.raw.reviewStatus!=='none') ? (' · revisão: '+esc(r.raw.reviewStatus)) : '';
+      var val = r.kind==='payable' ? (_finMoney(r.value) + (r.open!=null && r.open!==r.value ? (' · aberto '+_finMoney(r.open)) : '')) : _finMoney(r.value);
+      var proofBtn = (r.kind==='receipt' && r.raw && r.raw.comprovante) ? (' <button class="btn btn-ghost" style="padding:2px 8px; font-size:11px; color:var(--primary);" onclick="viewReceiptProof(\''+esc(String(r.raw.id||''))+'\')">�x} Comprovante</button>') : ((r.kind==='receipt' && r.raw && r.raw.proofPending) ? (' <span style="font-size:11px; color:var(--warning,#b45309); font-weight:600;">⏳ comprovante pendente</span> <button class="btn btn-ghost" style="padding:2px 8px; font-size:11px; color:var(--primary);" onclick="attachReceiptProof(\''+esc(String(r.raw.id||''))+'\')">Anexar foto</button>') : ((r.kind==='receipt' && r.raw && (r.raw.payment==='pix'||r.raw.payment==='cartao') && !r.raw.comprovante) ? (' <span style="font-size:11px; color:var(--error); font-weight:600;">sem comprovante</span> <button class="btn btn-ghost" style="padding:2px 8px; font-size:11px; color:var(--primary);" onclick="attachReceiptProof(\''+esc(String(r.raw.id||''))+'\')">Anexar foto</button>') : ''));
       return '<div style="padding:10px 0; border-bottom:1px solid var(--border,#eee);">'
-        + '<div><strong>'+esc(kindLabel[r.kind]||r.kind)+'</strong> Â· '+esc(r.label)+'</div>'
-        + '<div style="font-size:12px; color:var(--text-muted); margin-top:2px;">'+esc(d)+' Â· '+val+' Â· '+esc(r.payment||'-')+' Â· situaÃ§Ã£o: '+st+rev+loc+proofBtn+'</div>'
+        + '<div><strong>'+esc(kindLabel[r.kind]||r.kind)+'</strong> · '+esc(r.label)+'</div>'
+        + '<div style="font-size:12px; color:var(--text-muted); margin-top:2px;">'+esc(d)+' · '+val+' · '+esc(r.payment||'-')+' · situação: '+st+rev+loc+proofBtn+'</div>'
         + '</div>';
-    }).join('') + (rows.length>500 ? '<div style="font-size:12px; color:var(--text-muted); margin-top:8px;">Mostrando 500 de '+rows.length+'. Refine o perÃ­odo/filtros para ver mais.</div>' : '');
+    }).join('') + (rows.length>500 ? '<div style="font-size:12px; color:var(--text-muted); margin-top:8px;">Mostrando 500 de '+rows.length+'. Refine o período/filtros para ver mais.</div>' : '');
   } catch(e) {
     console.error('[consultas]', e);
     if($('consultasSummary')) $('consultasSummary').textContent = 'Falha ao consultar.';
-    showToast((e&&e.message)||'Falha ao consultar lanÃ§amentos','error');
+    showToast((e&&e.message)||'Falha ao consultar lançamentos','error');
   }
 }
 
@@ -9730,12 +9730,12 @@ window.exportConsultasDizimistasExcel = exportConsultasDizimistasExcel;
 window.printConsultas = printConsultas;
 
 
-// ============ FATIA 1: ACERTO SEMANAL (quitadas / a quitar / enviadas Ã  sede / provisÃ£o sede) ============
+// ============ FATIA 1: ACERTO SEMANAL (quitadas / a quitar / enviadas à sede / provisão sede) ============
 let acertoSedeSectorId = null;
 function acertoSectorOptionsHtml(selected) {
   const list = (typeof sectorsData !== 'undefined' && Array.isArray(sectorsData)) ? sectorsData : [];
-  return '<option value="">Selecione o setorâ€¦</option>' + list.map(s =>
-    `<option value="${s.id}" ${Number(selected) === Number(s.id) ? 'selected' : ''}>${String(s.id).padStart(2, '0')} â€” ${esc(s.name)}</option>`
+  return '<option value="">Selecione o setor⬦</option>' + list.map(s =>
+    `<option value="${s.id}" ${Number(selected) === Number(s.id) ? 'selected' : ''}>${String(s.id).padStart(2, '0')} � ${esc(s.name)}</option>`
   ).join('');
 }
 function acertoSelectSector(v) {
@@ -9749,18 +9749,18 @@ async function loadAcertoItems(sectorId, weekStart) {
   return await Api.get('/api/acerto/items?week=' + encodeURIComponent(wk) + '&sectorId=' + encodeURIComponent(sid));
 }
 function _acertoMoney(v){ return (typeof fmt==='function')?fmt(v||0):('R$ '+Number(v||0).toFixed(2).replace('.',',')); }
-function _acertoDispLabel(d){ return d==='quitada'?'Quitada (jÃ¡ paga)':(d==='enviada_sede'?'Enviada para a sede':'A quitar (falta pagar)'); }
+function _acertoDispLabel(d){ return d==='quitada'?'Quitada (já paga)':(d==='enviada_sede'?'Enviada para a sede':'A quitar (falta pagar)'); }
 function _acertoRow(it, isSede){
   const val = _acertoMoney(it.amount);
   const paid = Number(it.amountPaid||0);
   const prov = Number(it.amountProvisioned||0);
   const rem = Number(it.remaining!=null?it.remaining:(it.disposition==='quitada'?Math.max(0,Number(it.amount||0)-paid):Math.max(0,Number(it.amount||0)-Math.max(paid,prov))));
-  let meta = val + (paid>0?(' Â· pago '+_acertoMoney(paid)):'') + (prov>0?(' Â· provisionado '+_acertoMoney(prov)):'') + (it.disposition==='quitada'?(' Â· <strong>remanescente '+_acertoMoney(rem)+'</strong>'):(rem!==Number(it.amount||0)?(' Â· falta '+_acertoMoney(rem)):''));
-  if (it.isBasic) meta += ' Â· <span style="color:#0369a1;">conta bÃ¡sica</span>';
-  if (it.responsible==='sede') meta += ' Â· responsÃ¡vel: sede';
+  let meta = val + (paid>0?(' · pago '+_acertoMoney(paid)):'') + (prov>0?(' · provisionado '+_acertoMoney(prov)):'') + (it.disposition==='quitada'?(' · <strong>remanescente '+_acertoMoney(rem)+'</strong>'):(rem!==Number(it.amount||0)?(' · falta '+_acertoMoney(rem)):''));
+  if (it.isBasic) meta += ' · <span style="color:#0369a1;">conta básica</span>';
+  if (it.responsible==='sede') meta += ' · responsável: sede';
   const v = it.sedeValidationStatus||'pending';
-  const vLabel = v==='approved'?'validado (sede)':(v==='rejected'?'rejeitado (sede)':(v==='flagged'?'sinalizado (sede)':(it.status==='paid_by_setor'?'aguardando validaÃ§Ã£o da sede':'aguardando validaÃ§Ã£o')));
-  meta += ' Â· <span style="color:'+(v==='approved'?'var(--success)':(v==='rejected'?'var(--error)':'var(--warning,#b45309)'))+'">'+vLabel+'</span>';
+  const vLabel = v==='approved'?'validado (sede)':(v==='rejected'?'rejeitado (sede)':(v==='flagged'?'sinalizado (sede)':(it.status==='paid_by_setor'?'aguardando validação da sede':'aguardando validação')));
+  meta += ' · <span style="color:'+(v==='approved'?'var(--success)':(v==='rejected'?'var(--error)':'var(--warning,#b45309)'))+'">'+vLabel+'</span>';
   let actions = '';
   if (it.disposition !== 'enviada_sede' && it.disposition !== 'quitada') {
     actions += `<button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:12px;" onclick="acertoSetDisposition('${it.id}','quitada')">Marcar quitada</button> `;
@@ -9794,7 +9794,7 @@ async function renderAcertoBlock() {
     if (role === 'sede') {
       host.innerHTML = `<div class="card" style="padding:12px;">
         <h3 class="card-title" style="margin:0 0 6px;">Acerto do setor (sede)</h3>
-        <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Selecione o setor para ver e validar o acerto da semana exibida: contas quitadas, a quitar, enviadas Ã  sede e provisÃ£o/repasse. Pagamentos executados pelo setor aparecem aqui e aguardam validaÃ§Ã£o da sede.</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Selecione o setor para ver e validar o acerto da semana exibida: contas quitadas, a quitar, enviadas à sede e provisão/repasse. Pagamentos executados pelo setor aparecem aqui e aguardam validação da sede.</div>
         <select class="form-input" id="acertoSectorSelect" onchange="acertoSelectSector(this.value)">${acertoSectorOptionsHtml(null)}</select>
       </div>`;
     } else {
@@ -9813,32 +9813,32 @@ async function renderAcertoBlock() {
     const aQuitar = items.filter(x=>x.disposition==='a_quitar');
     const enviadas = items.filter(x=>x.disposition==='enviada_sede');
     const isSede = role === 'sede';
-    const head = `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;"><h3 class="card-title" style="margin:0;">Acerto do setor (Fatia 1) â€” contas quitadas / a quitar</h3><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">${isSede ? `<select class="form-input" style="width:auto;max-width:240px;padding:6px 8px;font-size:12px;" onchange="acertoSelectSector(this.value)">${acertoSectorOptionsHtml(sectorId)}</select>` : ''}<button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:12px;" onclick="acertoSync(${sectorId})">Atualizar/prÃ©-registrar contas</button></div></div>
-      <div style="font-size:12px;color:var(--text-muted);margin:6px 0 10px;">Tudo previamente registrado no acerto. Pagamentos executados pelo setor constam aqui e ficam <strong>pendentes de validaÃ§Ã£o da sede (admin)</strong>. Contas bÃ¡sicas sem recurso podem ser enviadas Ã  sede.</div>
+    const head = `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;"><h3 class="card-title" style="margin:0;">Acerto do setor (Fatia 1) � contas quitadas / a quitar</h3><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">${isSede ? `<select class="form-input" style="width:auto;max-width:240px;padding:6px 8px;font-size:12px;" onchange="acertoSelectSector(this.value)">${acertoSectorOptionsHtml(sectorId)}</select>` : ''}<button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:12px;" onclick="acertoSync(${sectorId})">Atualizar/pré-registrar contas</button></div></div>
+      <div style="font-size:12px;color:var(--text-muted);margin:6px 0 10px;">Tudo previamente registrado no acerto. Pagamentos executados pelo setor constam aqui e ficam <strong>pendentes de validação da sede (admin)</strong>. Contas básicas sem recurso podem ser enviadas à sede.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
         <div class="confirm-item" style="min-width:150px;"><div class="confirm-label">Quitadas (pago)</div><div class="confirm-value">${_acertoMoney(sum.quitadasPaid)}</div></div>
         <div class="confirm-item" style="min-width:150px;"><div class="confirm-label">Remanescente a prestar contas</div><div class="confirm-value">${_acertoMoney(sum.quitadasRemaining)}</div></div>
         <div class="confirm-item" style="min-width:150px;"><div class="confirm-label">A quitar (valor)</div><div class="confirm-value">${_acertoMoney(sum.aQuitarAmount)}</div></div>
-        <div class="confirm-item" style="min-width:150px;"><div class="confirm-label">Provisionado p/ quitaÃ§Ã£o</div><div class="confirm-value">${_acertoMoney(sum.aQuitarProvisioned)}</div></div>
-        <div class="confirm-item" style="min-width:150px;"><div class="confirm-label">Enviadas Ã  sede</div><div class="confirm-value">${_acertoMoney(sum.enviadaSede)}</div></div>
+        <div class="confirm-item" style="min-width:150px;"><div class="confirm-label">Provisionado p/ quitação</div><div class="confirm-value">${_acertoMoney(sum.aQuitarProvisioned)}</div></div>
+        <div class="confirm-item" style="min-width:150px;"><div class="confirm-label">Enviadas à sede</div><div class="confirm-value">${_acertoMoney(sum.enviadaSede)}</div></div>
       </div>`;
     const sec = (title, arr, hint) => `<div style="margin-top:10px;"><h4 style="margin:0 0 4px;font-size:14px;">${title}</h4>${hint?('<div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">'+hint+'</div>'):''}${arr.length?arr.map(it=>_acertoRow(it,isSede)).join(''):'<div style="font-size:13px;color:var(--text-muted);">Nenhuma conta neste grupo.</div>'}</div>`;
     host.innerHTML = '<div class="card" style="padding:12px;">' + head
-      + sec('Contas quitadas (prestar contas do remanescente)', quitadas, 'JÃ¡ pagas. No acerto, preste contas do valor remanescente.')
-      + sec('Contas a quitar (provisionar valor para quitaÃ§Ã£o)', aQuitar, 'Falta pagar: informe o valor provisionado. Se o setor nÃ£o tiver, a sede pode provisionar/repasse futuramente.')
-      + sec('Enviadas para pagamento na sede', enviadas, 'Contas (ex.: energia, Ã¡gua, internet) encaminhadas para a sede pagar.')
+      + sec('Contas quitadas (prestar contas do remanescente)', quitadas, 'Já pagas. No acerto, preste contas do valor remanescente.')
+      + sec('Contas a quitar (provisionar valor para quitação)', aQuitar, 'Falta pagar: informe o valor provisionado. Se o setor não tiver, a sede pode provisionar/repasse futuramente.')
+      + sec('Enviadas para pagamento na sede', enviadas, 'Contas (ex.: energia, água, internet) encaminhadas para a sede pagar.')
       + '</div>';
   } catch(e) {
     console.warn('[acerto]', e);
-    host.innerHTML = '<div class="card" style="padding:12px;"><strong>Acerto (Fatia 1)</strong><div style="font-size:13px;color:var(--error);margin-top:6px;">NÃ£o foi possÃ­vel carregar o acerto. '+((e&&e.message)?e.message:'')+' (reinicie o backend apÃ³s <code>npx prisma generate</code> para ativar os novos endpoints).</div></div>';
+    host.innerHTML = '<div class="card" style="padding:12px;"><strong>Acerto (Fatia 1)</strong><div style="font-size:13px;color:var(--error);margin-top:6px;">Não foi possível carregar o acerto. '+((e&&e.message)?e.message:'')+' (reinicie o backend após <code>npx prisma generate</code> para ativar os novos endpoints).</div></div>';
   }
 }
 async function acertoSync(sectorId){ try{ const wk=(typeof displayedWeekStart==='function')?displayedWeekStart():new Date(); await Api.post('/api/acerto/items/sync?week='+encodeURIComponent(wk.toISOString().slice(0,10))+'&sectorId='+encodeURIComponent(sectorId|| (currentUser&&currentUser.sectorId)),{}); if(typeof showToast==='function') showToast('Acerto atualizado','success'); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha ao atualizar acerto','error'); } }
-async function acertoSetDisposition(id, disp){ try{ const body={disposition:disp}; if(disp==='quitada'){ const v=prompt('Valor pago (R$) â€” deixe em branco para manter:',''); if(v===null) return; if(v!=='') body.amountPaid=Number(String(v).replace(',','.')); } await Api.put('/api/acerto/items/'+encodeURIComponent(id), body); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha','error'); } }
-async function acertoSetProvisioned(id, amount){ try{ const v=prompt('Valor provisionado para quitaÃ§Ã£o (R$):', String(amount||'')); if(v===null) return; const n=Number(String(v).replace(',','.')); if(!(n>=0)) return; await Api.put('/api/acerto/items/'+encodeURIComponent(id), { amountProvisioned:n }); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha','error'); } }
-async function acertoSendToSede(id){ try{ if(!confirm('Enviar esta conta para pagamento na sede?')) return; await Api.post('/api/acerto/items/'+encodeURIComponent(id)+'/send-to-sede',{ note:'Enviada pelo setor (sem recurso ou conta bÃ¡sica)' }); if(typeof showToast==='function') showToast('Conta enviada para a sede','success'); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha','error'); } }
-async function acertoSedeFund(id){ try{ const v=prompt('Valor da provisÃ£o/repasse da sede ao setor (R$):',''); if(v===null) return; const n=Number(String(v).replace(',','.')); if(!(n>0)) { alert('Informe um valor vÃ¡lido'); return; } await Api.post('/api/acerto/items/'+encodeURIComponent(id)+'/sede-funding',{ amount:n, note:'ProvisÃ£o pela sede (repasse futuro ao setor)' }); if(typeof showToast==='function') showToast('ProvisÃ£o registrada','success'); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha','error'); } }
-async function acertoValidate(id, status){ try{ await Api.put('/api/acerto/items/'+encodeURIComponent(id)+'/validate',{ status }); if(typeof showToast==='function') showToast('ValidaÃ§Ã£o registrada','success'); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha','error'); } }
+async function acertoSetDisposition(id, disp){ try{ const body={disposition:disp}; if(disp==='quitada'){ const v=prompt('Valor pago (R$) � deixe em branco para manter:',''); if(v===null) return; if(v!=='') body.amountPaid=Number(String(v).replace(',','.')); } await Api.put('/api/acerto/items/'+encodeURIComponent(id), body); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha','error'); } }
+async function acertoSetProvisioned(id, amount){ try{ const v=prompt('Valor provisionado para quitação (R$):', String(amount||'')); if(v===null) return; const n=Number(String(v).replace(',','.')); if(!(n>=0)) return; await Api.put('/api/acerto/items/'+encodeURIComponent(id), { amountProvisioned:n }); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha','error'); } }
+async function acertoSendToSede(id){ try{ if(!confirm('Enviar esta conta para pagamento na sede?')) return; await Api.post('/api/acerto/items/'+encodeURIComponent(id)+'/send-to-sede',{ note:'Enviada pelo setor (sem recurso ou conta básica)' }); if(typeof showToast==='function') showToast('Conta enviada para a sede','success'); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha','error'); } }
+async function acertoSedeFund(id){ try{ const v=prompt('Valor da provisão/repasse da sede ao setor (R$):',''); if(v===null) return; const n=Number(String(v).replace(',','.')); if(!(n>0)) { alert('Informe um valor válido'); return; } await Api.post('/api/acerto/items/'+encodeURIComponent(id)+'/sede-funding',{ amount:n, note:'Provisão pela sede (repasse futuro ao setor)' }); if(typeof showToast==='function') showToast('Provisão registrada','success'); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha','error'); } }
+async function acertoValidate(id, status){ try{ await Api.put('/api/acerto/items/'+encodeURIComponent(id)+'/validate',{ status }); if(typeof showToast==='function') showToast('Validação registrada','success'); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha','error'); } }
 
 try {
   if (typeof renderPrestacaoPanel === 'function') {
@@ -9848,7 +9848,7 @@ try {
 } catch(e) {}
 
 async function acertoSettleBySede(id){ try{ if(!confirm('Registrar que a SEDE pagou direto ao credor? (conta quitada/validada pela sede)')) return; await Api.post('/api/acerto/items/'+encodeURIComponent(id)+'/settle-by-sede',{ note:'Pago diretamente pela sede ao credor' }); if(typeof showToast==='function') showToast('Pagamento direto pela sede registrado','success'); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha','error'); } }
-async function acertoReleaseToSector(id){ try{ if(!confirm('Liberar repasse da sede ao setor para esta conta? (o setor quitarÃ¡ o credor com o recurso repassado)')) return; await Api.post('/api/acerto/items/'+encodeURIComponent(id)+'/release-to-sector',{ note:'Repasse da sede liberado ao setor' }); if(typeof showToast==='function') showToast('Repasse liberado ao setor','success'); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha','error'); } }
+async function acertoReleaseToSector(id){ try{ if(!confirm('Liberar repasse da sede ao setor para esta conta? (o setor quitará o credor com o recurso repassado)')) return; await Api.post('/api/acerto/items/'+encodeURIComponent(id)+'/release-to-sector',{ note:'Repasse da sede liberado ao setor' }); if(typeof showToast==='function') showToast('Repasse liberado ao setor','success'); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha','error'); } }
 
 window.renderAcertoBlock = renderAcertoBlock; window.acertoSettleBySede = acertoSettleBySede; window.acertoReleaseToSector = acertoReleaseToSector;
 window.acertoSync = acertoSync; window.acertoSetDisposition = acertoSetDisposition; window.acertoSetProvisioned = acertoSetProvisioned;
