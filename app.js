@@ -3172,8 +3172,8 @@ function navigate(screenId) {
     renderServiceSummary();
   }
   if (screenId === 'screenCongregation') renderCongregationScreen();
-  if (screenId === 'screenModule') { Promise.resolve(renderModuleHome()).finally(()=>renderExpenseIndicatorCard()); renderExpenseIndicatorCard(); if (!window.__expenseAlertRatioSynced) { window.__expenseAlertRatioSynced = true; syncExpenseAlertRatioFromServer().then(()=>{ if($('screenModule')?.classList.contains('active') || $('screenDashboard')?.classList.contains('active')) renderExpenseIndicatorCard(); }).catch(()=>{}); } }
-  if (screenId === 'screenDay') renderDayMovement();
+  if (screenId === 'screenModule') { Promise.resolve(refreshWeekClosures(new Date())).catch(()=>{}).then(()=>syncServiceClosuresFromServer(new Date()).catch(()=>{})).finally(()=>{ Promise.resolve(renderModuleHome()).finally(()=>renderExpenseIndicatorCard()); }); renderExpenseIndicatorCard(); if (!window.__expenseAlertRatioSynced) { window.__expenseAlertRatioSynced = true; syncExpenseAlertRatioFromServer().then(()=>{ if($('screenModule')?.classList.contains('active') || $('screenDashboard')?.classList.contains('active')) renderExpenseIndicatorCard(); }).catch(()=>{}); } }
+  if (screenId === 'screenDay') { Promise.resolve(refreshWeekClosures(new Date())).catch(()=>{}).then(()=>syncServiceClosuresFromServer(new Date()).catch(()=>{})).finally(()=>renderDayMovement()); }
   if (screenId === 'screenNewReceipt') { renderReceiptContext(); renderExpenseIndicatorCard(); }
 
   // Coletor/congregação: mantém o status de fechamento da semana atualizado ao abrir
