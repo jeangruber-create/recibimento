@@ -483,7 +483,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
         <div style="width:80px; height:80px; border-radius:20px; background:var(--primary); display:flex; align-items:center; justify-content:center; margin:0 auto 16px;">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
         </div>
-        <h1 style="font-size:28px; font-weight:700; color:var(--primary);">ASSEMBLEIA DE DEUS MISS�"ES</h1>
+        <h1 style="font-size:28px; font-weight:700; color:var(--primary);">ASSEMBLEIA DE DEUS MISSÕES</h1>
         <p style="color:var(--text-muted); margin-top:4px;">Sistema de Recebimentos</p>
       </div>
       <div class="card">
@@ -497,20 +497,20 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
         </div>
         <button class="btn btn-primary btn-lg" id="btnLogin" style="margin-top:8px;">Entrar</button>
       </div>
-      <button class="btn btn-outline" id="btnGoRegister" style="margin-top:14px;">Sou membro � quero me cadastrar</button>
+      <button class="btn btn-outline" id="btnGoRegister" style="margin-top:14px;">Sou membro — quero me cadastrar</button>
       <p style="text-align:center; color:var(--text-muted); font-size:13px; margin-top:16px; line-height:1.8;">
         <strong>Usuários de teste</strong> (senha: 123456)<br>
-        <span style="color:var(--primary); font-weight:600;">admin@adm.org.br</span> � Tesouraria Sede (tudo)<br>
-        <span style="color:var(--primary); font-weight:600;">sede@admin.org.br</span> � Tesouraria Sede (recepção semanal)<br>
-        <span style="color:var(--accent-dark); font-weight:600;">setor@adm.org.br</span> � Tesoureiro de Setor<br>
-        <span style="color:var(--accent-dark); font-weight:600;">cong@adm.org.br</span> � Tesoureiro de Congregação<br>
-        <span style="color:var(--success); font-weight:600;">coletor@adm.org.br</span> � Coletor (travado)<br>
-        <span style="color:#8E24AA; font-weight:600;">membro@adm.org.br</span> � Membro (portal + QR)
+        <span style="color:var(--primary); font-weight:600;">admin@adm.org.br</span> — Tesouraria Sede (tudo)<br>
+        <span style="color:var(--primary); font-weight:600;">sede@admin.org.br</span> — Tesouraria Sede (recepção semanal)<br>
+        <span style="color:var(--accent-dark); font-weight:600;">setor@adm.org.br</span> — Tesoureiro de Setor<br>
+        <span style="color:var(--accent-dark); font-weight:600;">cong@adm.org.br</span> — Tesoureiro de Congregação<br>
+        <span style="color:var(--success); font-weight:600;">coletor@adm.org.br</span> — Coletor (travado)<br>
+        <span style="color:#8E24AA; font-weight:600;">membro@adm.org.br</span> — Membro (portal + QR)
       </p>
     </div>
   </section>
 
-  <!-- SCREEN: MEU M�DULO (ponto de partida simples de cada perfil) -->
+  <!-- SCREEN: MEU MÓDULO (ponto de partida simples de cada perfil) -->
   <section class="screen" id="screenModule" data-title="Meu módulo">
     <div id="moduleHero"></div>
     <div id="expenseIndicatorMountHome" class="expense-indicator-mount"></div>
@@ -648,14 +648,14 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
     </div>
   </section>
 
-  <!-- SCREEN 2: SETOR / CONGREGA�!ÒO -->
+  <!-- SCREEN 2: SETOR / CONGREGAÇÃO -->
   <section class="screen" id="screenCongregation" data-title="Identificação">
     <div class="card" id="cardLocked" style="display:none; background:#e8f5e9; border:2px solid var(--success);">
       <div style="display:flex; align-items:center; gap:12px;">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         <div>
           <div style="font-weight:700; color:var(--success);">Setor e Congregação travados</div>
-          <div style="font-size:14px; color:var(--text-muted);" id="lockedInfo">�</div>
+          <div style="font-size:14px; color:var(--text-muted);" id="lockedInfo">—</div>
         </div>
       </div>
       <button class="btn btn-primary" style="margin-top:14px;" onclick="navigate('screenNewReceipt')">Iniciar Coleta</button>
@@ -679,8 +679,8 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
     <div id="expenseIndicatorMountReceipt" class="expense-indicator-mount"></div>
     <div style="background:var(--primary); color:white; border-radius:var(--radius-sm); padding:10px 14px; display:flex; align-items:center; gap:8px; margin-bottom:14px; font-size:13px;" id="receiptContextBar">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      <span id="receiptContext">�</span>
-      <span id="lockBadge" style="display:none; background:var(--accent); color:var(--primary); padding:2px 8px; border-radius:10px; font-weight:700; font-size:11px; margin-left:auto;">CONGREGA�!ÒO FIXA</span>
+      <span id="receiptContext">—</span>
+      <span id="lockBadge" style="display:none; background:var(--accent); color:var(--primary); padding:2px 8px; border-radius:10px; font-weight:700; font-size:11px; margin-left:auto;">CONGREGAÇÃO FIXA</span>
     </div>
     <div class="card" id="receiptLockedNotice" style="display:none; border-left:4px solid var(--error);">
       <h3 class="card-title" style="color:var(--error);">Movimento fechado pela congregação</h3>
@@ -692,7 +692,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
       <div style="display:flex; flex-direction:column; gap:12px;">
         <button class="btn btn-primary btn-lg voice-btn" id="btnVoice">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
-          <span id="voiceText">Toque e fale � ao terminar, diga "finalizar"</span>
+          <span id="voiceText">Toque e fale — ao terminar, diga "finalizar"</span>
         </button>
         <button class="btn btn-secondary" id="btnManualEntry">Entrada Manual</button>
       </div>
@@ -732,7 +732,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
         <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">Tire a foto do comprovante da maquininha (PIX/cartão). Se não for possível agora, marque a opção abaixo para anexar depois.</div>
         <label style="display:flex; gap:8px; align-items:flex-start; margin-top:8px; font-size:12px; color:var(--text);">
           <input type="checkbox" id="inputReceiptProofPending" class="receipt-proof-pending" style="margin-top:2px;">
-          <span>Não consegui tirar foto agora � anexar depois (fechamento diário/semanal)</span>
+          <span>Não consegui tirar foto agora — anexar depois (fechamento diário/semanal)</span>
         </label>
         <div id="inputReceiptProofPreview" style="margin-top:8px; display:none;">
           <img id="inputReceiptProofImg" alt="Prévia do comprovante" style="max-width:100%; max-height:180px; border-radius:8px; border:1px solid var(--border,#e5e7eb);">
@@ -746,7 +746,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
     </div>
   </section>
 
-  <!-- SCREEN: CONFIRMA�!ÒO DE VOZ -->
+  <!-- SCREEN: CONFIRMAÇÃO DE VOZ -->
   <section class="screen" id="screenVoiceConfirm" data-title="Confirmar Voz">
     <div class="card">
       <h3 class="card-title">Confirme ou corrija os dados</h3>
@@ -783,7 +783,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
         <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">Tire a foto do comprovante da maquininha (PIX/cartão). Se não for possível agora, marque a opção abaixo para anexar depois.</div>
         <label style="display:flex; gap:8px; align-items:flex-start; margin-top:8px; font-size:12px; color:var(--text);">
           <input type="checkbox" id="vcReceiptProofPending" class="receipt-proof-pending" style="margin-top:2px;">
-          <span>Não consegui tirar foto agora � anexar depois (fechamento diário/semanal)</span>
+          <span>Não consegui tirar foto agora — anexar depois (fechamento diário/semanal)</span>
         </label>
         <div id="vcReceiptProofPreview" style="margin-top:8px; display:none;">
           <img id="vcReceiptProofImg" alt="Prévia do comprovante" style="max-width:100%; max-height:180px; border-radius:8px; border:1px solid var(--border,#e5e7eb);">
@@ -792,7 +792,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
       </div>
       <div class="form-group" style="background:#f0f4f8; border-radius:8px; padding:12px;">
         <label class="form-label" style="margin-bottom:4px;">Contexto</label>
-        <div style="font-size:14px; color:var(--text);" id="vcContext">�</div>
+        <div style="font-size:14px; color:var(--text);" id="vcContext">—</div>
       </div>
       <div id="vcRawWrap" style="display:none; margin-top:12px; border:1px solid #d1d5db; border-radius:8px; padding:10px 12px; background:#f8fafc;">
         <label class="form-label" style="margin-bottom:4px;">Texto transcrito (dito)</label>
@@ -810,7 +810,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
     </div>
   </section>
 
-  <!-- SCREEN 4: IDENTIFICA�!ÒO DA PESSOA -->
+  <!-- SCREEN 4: IDENTIFICAÇÃO DA PESSOA -->
   <section class="screen" id="screenPerson" data-title="Identificar Pessoa">
     <div class="card">
       <h3 class="card-title">Quem está contribuindo?</h3>
@@ -856,18 +856,18 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
     </div>
   </section>
 
-  <!-- SCREEN 5: CONFIRMA�!ÒO -->
+  <!-- SCREEN 5: CONFIRMAÇÃO -->
   <section class="screen" id="screenConfirm" data-title="Confirmar">
     <div class="card">
       <h3 class="card-title">Confira os dados</h3>
       <div class="confirm-grid">
         <div class="confirm-item">
           <div class="confirm-label">Nome</div>
-          <div class="confirm-value" id="confirmName">�</div>
+          <div class="confirm-value" id="confirmName">—</div>
         </div>
         <div class="confirm-item">
           <div class="confirm-label">Tipo</div>
-          <div class="confirm-value" id="confirmType">�</div>
+          <div class="confirm-value" id="confirmType">—</div>
         </div>
         <div class="confirm-item">
           <div class="confirm-label">Valor</div>
@@ -875,11 +875,11 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
         </div>
         <div class="confirm-item">
           <div class="confirm-label">Forma de Pagamento</div>
-          <div class="confirm-value" id="confirmPayment">�</div>
+          <div class="confirm-value" id="confirmPayment">—</div>
         </div>
         <div class="confirm-item">
           <div class="confirm-label">Congregação</div>
-          <div class="confirm-value" id="confirmCongregation">�</div>
+          <div class="confirm-value" id="confirmCongregation">—</div>
         </div>
       </div>
       <div style="display:flex; gap:12px;">
@@ -925,7 +925,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
     <p style="text-align:center; font-size:12px; color:var(--text-muted); margin-top:8px;">Gera .xlsx com detalhamento e resumo do culto</p>
   </section>
 
-  <!-- SCREEN 8: LAN�!AMENTOS / HIST�RICO -->
+  <!-- SCREEN 8: LANÇAMENTOS / HISTÓRICO -->
   <section class="screen screen--board" id="screenEntries" data-title="Lançamentos">
     <div class="card">
       <div class="card-title-row">
@@ -947,7 +947,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
   <section class="screen screen--board" id="screenAdmin" data-title="Gerenciar">
     <div class="card">
       <h3 class="card-title">Painel de Gerenciamento</h3>
-      <div style="font-size:14px; color:var(--text-muted); margin-bottom:16px;" id="adminRoleInfo">�</div>
+      <div style="font-size:14px; color:var(--text-muted); margin-bottom:16px;" id="adminRoleInfo">—</div>
       <div style="display:flex; flex-direction:column; gap:12px;" id="adminMenu"><button id="adm-weekly-btn" class="btn btn-secondary" onclick="navigate('screenAdminWeeklyReceipts')" style="text-align:left;justify-content:flex-start;">Recepcionar Fechamentos Semanais</button>
         <!-- Preenchido via JS conforme hierarquia -->
       </div>
@@ -955,10 +955,10 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
     <div class="card">
       <h3 class="card-title">Resumo do Sistema</h3>
       <div class="confirm-grid">
-        <div class="confirm-item"><div class="confirm-label">Usuários</div><div class="confirm-value" id="statUsers">�</div></div>
-        <div class="confirm-item"><div class="confirm-label">Setores</div><div class="confirm-value" id="statSectors">�</div></div>
-        <div class="confirm-item"><div class="confirm-label">Congregações</div><div class="confirm-value" id="statCongs">�</div></div>
-        <div class="confirm-item"><div class="confirm-label">Recebimentos</div><div class="confirm-value" id="statReceipts">�</div></div>
+        <div class="confirm-item"><div class="confirm-label">Usuários</div><div class="confirm-value" id="statUsers">—</div></div>
+        <div class="confirm-item"><div class="confirm-label">Setores</div><div class="confirm-value" id="statSectors">—</div></div>
+        <div class="confirm-item"><div class="confirm-label">Congregações</div><div class="confirm-value" id="statCongs">—</div></div>
+        <div class="confirm-item"><div class="confirm-label">Recebimentos</div><div class="confirm-value" id="statReceipts">—</div></div>
       </div>
     </div>
     <div class="card" id="adminAlertsCard" style="display:none; border-left:4px solid var(--error);">
@@ -1014,7 +1014,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
         <select class="form-select" id="userRegRole">
           <option value="">Selecione</option>
         </select>
-        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;" id="userRegRoleHint">�</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;" id="userRegRoleHint">—</div>
       </div>
       <div class="form-group" id="userRegSectorGroup" style="display:none;">
         <label class="form-label">Setor</label>
@@ -1048,7 +1048,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
     <div class="card card--wide" style="padding:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <button class="btn btn-ghost" style="padding:6px 10px;" onclick="shiftAdminWeekly(-1)">⬹ Anterior</button>
-        <div style="text-align:center;"><div style="font-weight:700;color:var(--primary);" id="adminWeeklyLabel">�</div><div style="font-size:11px;color:var(--text-muted);">Segunda a Domingo</div></div>
+        <div style="text-align:center;"><div style="font-weight:700;color:var(--primary);" id="adminWeeklyLabel">—</div><div style="font-size:11px;color:var(--text-muted);">Segunda a Domingo</div></div>
         <button class="btn btn-ghost" style="padding:6px 10px;" onclick="shiftAdminWeekly(1)">Próxima ⬺</button>
       </div>
       <button class="btn btn-ghost" style="width:100%;margin-top:8px;font-size:12px;" onclick="goCurrentAdminWeekly()">Ir para semana atual</button>
@@ -1058,8 +1058,8 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
     <button class="btn btn-ghost" style="width:100%;" onclick="navigate('screenAdmin')">Voltar ao Gerenciar</button>
   </section>
 
-  <!-- SCREEN: M�DULO SEDE � RECEBIMENTO SEMANAL DOS SETORES -->
-  <section class="screen screen--board" id="screenSede" data-title="Módulo Sede � Recebimento Semanal">
+  <!-- SCREEN: MÓDULO SEDE — RECEBIMENTO SEMANAL DOS SETORES -->
+  <section class="screen screen--board" id="screenSede" data-title="Módulo Sede — Recebimento Semanal">
     <div class="card card--wide" style="padding:14px; border-left:4px solid var(--gold,#D4A843);">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
         <div>
@@ -1071,7 +1071,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px;">
         <button type="button" class="btn btn-ghost" style="padding:6px 10px;" onclick="shiftSedeWeek(-1)">⬹ Anterior</button>
         <div style="text-align:center; flex:1;">
-          <div style="font-weight:700; color:var(--primary);" id="sedeWeekLabel">�</div>
+          <div style="font-weight:700; color:var(--primary);" id="sedeWeekLabel">—</div>
           <div style="font-size:11px; color:var(--text-muted);">Segunda a Domingo</div>
         </div>
         <button type="button" class="btn btn-ghost" style="padding:6px 10px;" onclick="shiftSedeWeek(1)">Próxima ⬺</button>
@@ -1193,19 +1193,19 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
             <h3 class="card-title" style="margin:0;">Resumo do período</h3>
             <button type="button" class="btn btn-outline" onclick="renderFinanceControl()" style="padding:8px 12px;">Atualizar</button>
           </div>
-          <div id="financeScopeInfo" style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">�</div>
+          <div id="financeScopeInfo" style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">—</div>
           <div class="finance-period">
             <label>De <input type="date" class="form-input" id="finFrom" style="display:inline-block; width:auto; padding:8px;"></label>
             <label>Até <input type="date" class="form-input" id="finTo" style="display:inline-block; width:auto; padding:8px;"></label>
             <button type="button" class="btn btn-primary" onclick="renderFinanceControl()" style="padding:8px 14px;">Aplicar</button>
           </div>
           <div class="confirm-grid" id="financeKpis" style="margin-top:12px;">
-            <div class="confirm-item"><div class="confirm-label">Entradas</div><div class="confirm-value" id="finIncome">�</div></div>
-            <div class="confirm-item"><div class="confirm-label">Saídas</div><div class="confirm-value" id="finExpense">�</div></div>
-            <div class="confirm-item"><div class="confirm-label">Saldo</div><div class="confirm-value" id="finBalance">�</div></div>
-            <div class="confirm-item"><div class="confirm-label">A pagar</div><div class="confirm-value" id="finObligations">�</div></div>
-            <div class="confirm-item"><div class="confirm-label">Saldo projetado</div><div class="confirm-value" id="finProjected">�</div></div>
-            <div class="confirm-item"><div class="confirm-label">Pendências</div><div class="confirm-value" id="finPending">�</div></div>
+            <div class="confirm-item"><div class="confirm-label">Entradas</div><div class="confirm-value" id="finIncome">—</div></div>
+            <div class="confirm-item"><div class="confirm-label">Saídas</div><div class="confirm-value" id="finExpense">—</div></div>
+            <div class="confirm-item"><div class="confirm-label">Saldo</div><div class="confirm-value" id="finBalance">—</div></div>
+            <div class="confirm-item"><div class="confirm-label">A pagar</div><div class="confirm-value" id="finObligations">—</div></div>
+            <div class="confirm-item"><div class="confirm-label">Saldo projetado</div><div class="confirm-value" id="finProjected">—</div></div>
+            <div class="confirm-item"><div class="confirm-label">Pendências</div><div class="confirm-value" id="finPending">—</div></div>
           </div>
           <div id="financeBreakdown" style="font-size:12px; color:var(--text-muted); margin-top:10px;"></div>
         </div>
@@ -1297,23 +1297,23 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
     </div>
 
     <div class="cq-kpis">
-      <div class="cq-kpi"><span>Entradas</span><strong id="cqKpiIncome">�</strong></div>
-      <div class="cq-kpi"><span>Saídas pagas</span><strong id="cqKpiExpense">�</strong></div>
-      <div class="cq-kpi"><span>Saldo para acerto</span><strong id="cqKpiBalance">�</strong></div>
-      <div class="cq-kpi"><span>Contas em aberto</span><strong id="cqKpiPayables">�</strong></div>
-      <div class="cq-kpi"><span>Membros que contribuíram</span><strong id="cqKpiContributors">�</strong></div>
+      <div class="cq-kpi"><span>Entradas</span><strong id="cqKpiIncome">—</strong></div>
+      <div class="cq-kpi"><span>Saídas pagas</span><strong id="cqKpiExpense">—</strong></div>
+      <div class="cq-kpi"><span>Saldo para acerto</span><strong id="cqKpiBalance">—</strong></div>
+      <div class="cq-kpi"><span>Contas em aberto</span><strong id="cqKpiPayables">—</strong></div>
+      <div class="cq-kpi"><span>Membros que contribuíram</span><strong id="cqKpiContributors">—</strong></div>
     </div>
 
     <div class="cq-layout">
       <div class="cq-main">
         <div class="cq-acerto-grid">
           <div class="card" id="cqCongAcertoCard">
-            <div class="card-title-row"><h3 class="card-title" style="margin:0;">Acerto: congregação � setor</h3></div>
+            <div class="card-title-row"><h3 class="card-title" style="margin:0;">Acerto: congregação → setor</h3></div>
             <p class="cq-help">Cada congregação compara entradas, saídas e saldo. Sem despesas pendentes, o responsável pode fechar a semana.</p>
             <div id="cqCongAcerto"></div>
           </div>
           <div class="card" id="cqSectorAcertoCard">
-            <div class="card-title-row"><h3 class="card-title" style="margin:0;">Acerto: setor � sede</h3></div>
+            <div class="card-title-row"><h3 class="card-title" style="margin:0;">Acerto: setor → sede</h3></div>
             <p class="cq-help">O setor reúne as congregações, presta contas e envia o resultado à sede.</p>
             <div id="cqSectorAcerto"></div>
           </div>
@@ -1356,7 +1356,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
               <option value="today">Hoje</option>
               <option value="week" selected>Esta semana (até hoje)</option>
               <option value="month">Este mês</option>
-              <option value="30">�altimos 30 dias</option>
+              <option value="30">Últimos 30 dias</option>
               <option value="custom">Personalizado (escolher datas)</option>
             </select>
           </div>
@@ -1439,7 +1439,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
     </div>
   </section>
 
-  <!-- SCREEN: CADASTRO DE CONGREGA�!�"ES -->
+  <!-- SCREEN: CADASTRO DE CONGREGAÇÕES -->
   <section class="screen" id="screenCongregationRegister" data-title="Cadastro Congregação">
     <div class="card">
       <h3 class="card-title">Cadastrar Congregação</h3>
@@ -1463,7 +1463,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
         <div class="form-group" style="flex:1;">
           <label class="form-label">Tipo da chave PIX</label>
           <select class="form-select" id="congRegPixType">
-            <option value="">� não informada �</option>
+            <option value="">— não informada —</option>
             <option value="CPF">CPF</option>
             <option value="CNPJ">CNPJ</option>
             <option value="E-mail">E-mail</option>
@@ -1489,13 +1489,13 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
   <section class="screen screen--board" id="screenDashboard" data-title="Painel de Controle">
    <div class="dash-grid" id="dashGrid">
     <div class="dash-side" id="dashSide">
-    <!-- PEND�`NCIAS DE FECHAMENTO SEMANAL (setores para a sede / congregações para o setor) -->
+    <!-- PENDÊNCIAS DE FECHAMENTO SEMANAL (setores para a sede / congregações para o setor) -->
     <div class="card" id="pendingClosuresCard" style="display:none; border-left:4px solid var(--gold,#D4A843);">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <h3 class="card-title" style="margin:0;"><span id="pendingClosuresTitle">Setores Pendentes de Fechamento</span> <span id="pendingClosuresCount" style="font-weight:400; color:var(--gold,#D4A843); font-size:13px;"></span></h3>
         <span id="pendingClosuresHint" style="font-size:12px; color:var(--text-muted);">Repasse da prestação (dinheiro)</span>
       </div>
-      <div style="font-size:12px; color:var(--text-muted); margin:6px 0 8px;" id="pendingClosuresMeta">�</div>
+      <div style="font-size:12px; color:var(--text-muted); margin:6px 0 8px;" id="pendingClosuresMeta">—</div>
       <div id="pendingClosuresList"></div>
       <button class="btn btn-outline" style="width:100%; margin-top:10px; font-size:12px;" onclick="openWeeklyOverviewScreen()">Ver visão geral por semana</button>
     </div>
@@ -1517,7 +1517,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
           <span style="width:8px; height:8px; border-radius:50%; background:var(--success); display:inline-block; animation:pulse 1.4s infinite;"></span> AO VIVO
         </span>
       </div>
-      <div style="font-size:11px; color:var(--text-muted); text-align:right;" id="dayUpdated">�</div>
+      <div style="font-size:11px; color:var(--text-muted); text-align:right;" id="dayUpdated">—</div>
       <div class="confirm-grid" style="grid-template-columns:1fr 1fr; margin-top:8px;">
         <div class="confirm-item"><div class="confirm-label">Total do Dia</div><div class="confirm-value amount" id="dayTotal">R$ 0,00</div></div>
         <div class="confirm-item"><div class="confirm-label">Recebimentos</div><div class="confirm-value" id="dayCount">0</div></div>
@@ -1527,7 +1527,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
         <div class="confirm-item day-expense-item" style="display:none;"><div class="confirm-label">Saldo do Dia</div><div class="confirm-value amount" id="dayBalance">R$ 0,00</div></div>
       </div>
       <div style="margin-top:12px;">
-        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">�altimos lançamentos de hoje</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Últimos lançamentos de hoje</div>
         <div id="dayLastList"></div>
       </div>
     </div>
@@ -1541,7 +1541,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
         <div class="confirm-item"><div class="confirm-label">Total Recebido</div><div class="confirm-value amount" id="kpiTotal">R$ 0,00</div></div>
         <div class="confirm-item"><div class="confirm-label">Qtd. Recibos</div><div class="confirm-value" id="kpiCount">0</div></div>
         <div class="confirm-item"><div class="confirm-label">Ticket Médio</div><div class="confirm-value" id="kpiAvg">R$ 0,00</div></div>
-        <div class="confirm-item"><div class="confirm-label">Pessoas �anicas</div><div class="confirm-value" id="kpiPeople">0</div></div>
+        <div class="confirm-item"><div class="confirm-label">Pessoas únicas</div><div class="confirm-value" id="kpiPeople">0</div></div>
       </div>
     </div>
 
@@ -1603,7 +1603,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
       <div class="confirm-grid" style="grid-template-columns:1fr 1fr; margin-top:8px;">
         <div class="confirm-item"><div class="confirm-label">Total de Despesas</div><div class="confirm-value amount" id="kpiExpTotal" style="color:var(--error);">R$ 0,00</div></div>
         <div class="confirm-item"><div class="confirm-label">Qtd. Despesas</div><div class="confirm-value" id="kpiExpCount">0</div></div>
-        <div class="confirm-item"><div class="confirm-label">Saldo (Receita �� Despesa)</div><div class="confirm-value amount" id="kpiBalance">R$ 0,00</div></div>
+        <div class="confirm-item"><div class="confirm-label">Saldo (Receita − Despesa)</div><div class="confirm-value amount" id="kpiBalance">R$ 0,00</div></div>
       </div>
       <div style="margin-top:14px;">
         <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">Despesas por categoria</div>
@@ -1627,7 +1627,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
 
     <!-- Gráfico por Dia (últimos 14 dias) -->
     <div class="card">
-      <h3 class="card-title">�altimos 14 Dias</h3>
+      <h3 class="card-title">Últimos 14 Dias</h3>
       <div id="chartByDay"></div>
     </div>
 
@@ -1661,7 +1661,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <button class="btn btn-ghost" style="padding:6px 10px;" onclick="shiftWeek(-1)">⬹ Anterior</button>
         <div style="text-align:center;">
-          <div style="font-weight:700; color:var(--primary);" id="weekLabel">�</div>
+          <div style="font-weight:700; color:var(--primary);" id="weekLabel">—</div>
           <div style="font-size:11px; color:var(--text-muted);">Segunda a Domingo</div>
         </div>
         <button class="btn btn-ghost" style="padding:6px 10px;" onclick="shiftWeek(1)">Próxima ⬺</button>
@@ -1669,16 +1669,16 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
       <button class="btn btn-ghost" style="width:100%; margin-top:8px; font-size:12px;" onclick="goCurrentWeek()">Ir para semana atual</button>
     </div>
 
-    <!-- VISÒO GERAL POR SEMANA (congregações abertas/fechadas + setor� sede) -->
+    <!-- VISÃO GERAL POR SEMANA (congregações abertas/fechadas + setor→sede) -->
     <div class="card card--wide" id="weeklyOverviewCard" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
         <h3 class="card-title" style="margin:0;">Visão Geral por Semana</h3>
         <button class="btn btn-ghost" style="font-size:12px; padding:4px 10px;" onclick="loadWeeklyOverview(true)">Atualizar</button>
       </div>
       <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px; line-height:1.5;">
-        Acompanhe o número da semana anual e o que ainda está pendente em cada estágio: <strong>congregação �  setor</strong> (fechamento/validação) e <strong>setor �  sede</strong> (prestação de contas).
+        Acompanhe o número da semana anual e o que ainda está pendente em cada estágio: <strong>congregação → setor</strong> (fechamento/validação) e <strong>setor → sede  sede</strong> (prestação de contas).
       </div>
-      <div id="weeklyOverviewMeta" style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">�</div>
+      <div id="weeklyOverviewMeta" style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">—</div>
       <div id="weeklyOverviewList"></div>
     </div>
 
@@ -1776,13 +1776,13 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
       <button class="btn btn-primary" onclick="saveWeekJustification()">Salvar justificativa</button>
     </div>
 
-    <!-- FECHAMENTO & VALIDA�!ÒO -->
+    <!-- FECHAMENTO & VALIDAÇÃO -->
     <div class="card card--wide">
       <h3 class="card-title">Fechamento &amp; Validação da Semana</h3>
       <div id="weeklyClosurePanel"></div>
     </div>
 
-    <!-- PRESTA�!ÒO DE CONTAS DA SEMANA (DINHEIRO x PIX/POS) -->
+    <!-- PRESTAÇÃO DE CONTAS DA SEMANA (DINHEIRO x PIX/POS) -->
     <div class="card card--wide" id="prestacaoCard" style="display:none;">
       <h3 class="card-title">Prestação de Contas da Semana</h3>
       <div id="prestacaoPanel"></div>
@@ -1793,7 +1793,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
 
   <!-- SCREEN: PORTAL DO MEMBRO -->
   <section class="screen screen--board" id="screenMember" data-title="Meu Painel">
-    <!-- PRIMEIRO ACESSO: DADOS OBRIGAT�RIOS DO MEMBRO -->
+    <!-- PRIMEIRO ACESSO: DADOS OBRIGATÓRIOS DO MEMBRO -->
     <div class="card card--wide" id="memberProfileGate" style="display:none; border-left:4px solid var(--gold,#D4A843);">
       <h3 class="card-title" style="margin-bottom:4px;">Complete seu cadastro <span id="memberGateTag" style="font-weight:400; color:var(--gold,#D4A843); font-size:13px;">obrigatório no 1º acesso</span></h3>
       <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px; line-height:1.5;">
@@ -1834,8 +1834,8 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
     <div class="card member-card" style="text-align:center;">
       <h3 class="card-title" style="margin-bottom:14px;">Meu Código de Membro</h3>
       <div id="memberQrBox" style="display:flex; justify-content:center; margin-bottom:14px;"></div>
-      <div style="font-family:monospace; font-size:22px; font-weight:600; color:var(--primary); letter-spacing:2px;" id="memberCodeDisplay">�</div>
-      <div style="font-size:13px; color:var(--text-muted); margin-top:6px;" id="memberSubtitle">�</div>
+      <div style="font-family:monospace; font-size:22px; font-weight:600; color:var(--primary); letter-spacing:2px;" id="memberCodeDisplay">—</div>
+      <div style="font-size:13px; color:var(--text-muted); margin-top:6px;" id="memberSubtitle">—</div>
       <p style="font-size:12px; color:var(--text-muted); margin-top:10px; line-height:1.5;">Apresente este QR Code (ou o código acima) ao coletor para identificar seu cadastro rapidamente.</p>
     </div>
 
@@ -1868,7 +1868,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
         </div>
       </div>
       <button class="btn btn-primary" style="width:100%;" onclick="submitMemberGive()">Registrar meu dízimo/oferta</button>
-      <p style="font-size:12px; color:var(--text-muted); margin-top:8px; line-height:1.5;">1) Faça o PIX pelo QR Code ou copia-e-cola acima. 2) Toque em �SRegistrar meu dízimo/oferta⬝. A tesouraria confirma o recebimento e o valor entra nos totais da congregação.</p>
+      <p style="font-size:12px; color:var(--text-muted); margin-top:8px; line-height:1.5;">1) Faça o PIX pelo QR Code ou copia-e-cola acima. 2) Toque em "Registrar meu dízimo/oferta⬝. A tesouraria confirma o recebimento e o valor entra nos totais da congregação.</p>
     </div>
 
     <div class="card member-card">
@@ -1905,7 +1905,7 @@ html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Sego
   <div class="toast" id="toast"></div>
 </div>
 
-<script src="app.js?v=43"></script>
+<script src="app.js?v=44"></script>
 
 
 <script src="mbw.js?v=12"></script>
