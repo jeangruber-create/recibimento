@@ -252,10 +252,11 @@ router.get('/overview', async (req, res, next) => {
       expenseBy.set(k, (expenseBy.get(k) || 0) + Number(e.value));
     });
 
+    // Normaliza pela semana canônica para tolerar registros com timestamp divergente.
     const closureMap = new Map(closures.map((c) => [
-      `${c.weekStart.getTime()}|${c.scope}|${c.sectorId}|${c.congregationId ?? ''}`, c,
+      `${resolveWeekStart(c.weekStart).getTime()}|${c.scope}|${c.sectorId}|${c.congregationId ?? ''}`, c,
     ]));
-    const prestacaoMap = new Map(prestacoes.map((p) => [`${p.weekStart.getTime()}|${p.sectorId}`, p]));
+    const prestacaoMap = new Map(prestacoes.map((p) => [`${resolveWeekStart(p.weekStart).getTime()}|${p.sectorId}`, p]));
 
     const weeks = weekStarts.map((weekStart) => {
       const info = isoWeekInfo(weekStart);
