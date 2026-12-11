@@ -4162,7 +4162,7 @@ function renderCongsList() {
         <div class="list-item-sub">${c.address || 'Sem endereço'}</div>
         <div class="list-item-sub">PIX: ${c.pixKey ? `${c.pixKey}${c.pixKeyType ? ' (' + c.pixKeyType + ')' : ''}` : '<span style="color:var(--warning);">não informada</span>'}</div>
       </div>
-      ${canEdit ? `<button class="btn btn-ghost" style="padding:8px;" title="Editar" onclick="editCongregation(${sec.id}, ${c.id})">Ô£Ä</button>` : ''}
+      ${canEdit ? `<button class="btn btn-ghost" style="padding:8px;" title="Editar" onclick="editCongregation(${sec.id}, ${c.id})">✎</button>` : ''}
       ${canDelete ? `<button class="btn btn-ghost" style="padding:8px; color:var(--error);" title="Excluir" onclick="deleteCongregation(${sec.id}, ${c.id})">✕</button>` : ''}
     </div>
   `).join('');
@@ -6395,7 +6395,7 @@ function overviewSectorBlock(sec, week) {
   return `<div style="border:1px solid #eee; border-radius:10px; padding:10px; margin-top:8px; background:#fff;">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
       <div>
-        <div style="font-size:12px; color:var(--text-muted);">${wk ? esc(wk.label) : ''}${period ? ' • ' + period : ''}</div>
+        <div style="font-size:12px; color:var(--text-muted);">${week && week.label ? esc(week.label) : ''}${(week && week.periodStart && week.periodEnd) ? ' • ' + weekRangeLabel(week.periodStart, week.periodEnd) : ''}</div>
         <div style="font-size:11px; color:var(--text-muted);">Congregações: ${sec.totals.open} aberta(s) ⬢ ${sec.totals.closed} fechada(s) ⬢ ${sec.totals.validated} validada(s)</div>
       </div>
       <div style="text-align:right; font-size:11px;">
@@ -6625,8 +6625,8 @@ function renderAdminWeeklyTable() {
     return `<tr>
       <td style="padding:6px; border:1px solid var(--border);">${esc(c.code)} — ${esc(c.name)}</td>
       <td style="padding:8px; border:1px solid var(--border); text-align:center;">${statusBadgePrestacao(status)}</td>
-      <td style="padding:6px; border:1px solid var(--border); text-align:center; color:${c.exceeded ? 'var(--error)' : 'inherit'};">${Math.round(sedeNum(c.ratio) * 100)}%${c.exceeded ? ' ÔÜá' : ''}</td>
-      <td style="padding:6px; border:1px solid var(--border); text-align:center; color:${c.exceeded ? 'var(--error)' : 'inherit'};">${Math.round(sedeNum(c.ratio) * 100)}%${c.exceeded ? ' ÔÜá' : ''}</td>
+      <td style="padding:6px; border:1px solid var(--border); text-align:center; color:${c.exceeded ? 'var(--error)' : 'inherit'};">${Math.round(sedeNum(c.ratio) * 100)}%${c.exceeded ? ' ⚠' : ''}</td>
+      <td style="padding:6px; border:1px solid var(--border); text-align:center; color:${c.exceeded ? 'var(--error)' : 'inherit'};">${Math.round(sedeNum(c.ratio) * 100)}%${c.exceeded ? ' ⚠' : ''}</td>
       <td style="padding:8px; border:1px solid var(--border); text-align:center;">${sentAt}</td>
       <td style="padding:8px; border:1px solid var(--border); text-align:center;">${recvAt}</td>
       <td style="padding:8px; border:1px solid var(--border); text-align:center; white-space:nowrap;">${actions}</td>
@@ -7374,14 +7374,14 @@ function updatePrestDivergences() {
     const ok = Math.abs(v) <= PRESTACAO_TOLERANCE;
     el.style.color = ok ? 'var(--success)' : 'var(--error)';
     el.style.fontWeight = '700';
-    el.textContent = `${v >= 0 ? '+' : 'ÔêÆ'}${fmtMoney(Math.abs(v))}${ok ? ' Ô£ô' : ' ÔÜá'}`;
+    el.textContent = `${v >= 0 ? '+' : '−'}${fmtMoney(Math.abs(v))}${ok ? ' ✓' : ' ⚠'}`;
   };
   paint('prestDivCash', (prestacaoDraft.cash || 0) - computed.expectedCash);
   paint('prestDivPix', (prestacaoDraft.pix || 0) - computed.pixIncome);
 }
 function divText(v) {
   const ok = Math.abs(v) <= PRESTACAO_TOLERANCE;
-  return `<span style="color:${ok ? 'var(--success)' : 'var(--error)'}; font-weight:700;">${v >= 0 ? '+' : 'ÔêÆ'}${fmtMoney(Math.abs(v))}${ok ? ' Ô£ô' : ' ÔÜá'}</span>`;
+  return `<span style="color:${ok ? 'var(--success)' : 'var(--error)'}; font-weight:700;">${v >= 0 ? '+' : '−'}${fmtMoney(Math.abs(v))}${ok ? ' ✓' : ' ⚠'}</span>`;
 }
 
 function goPreviousWeekForPrestacao() { weekOffset = -1; renderWeeklyClose(); }
@@ -7532,8 +7532,8 @@ function renderPrestacaoPanel() {
       ${flowRow('Entradas — PIX/POS', computed.pixIncome)}
       ${computed.memberIncome ? flowRow('↳ Dízimos/ofertas de casa (inclusos no PIX)', computed.memberIncome, 'var(--primary)') : ''}
       ${computed.otherIncome ? flowRow('Entradas — Outras', computed.otherIncome) : ''}
-      ${flowRow('(ÔêÆ) Saídas — Dinheiro', computed.cashExpense, 'var(--error)')}
-      ${flowRow('(ÔêÆ) Saídas — PIX/Outros', computed.pixExpense + computed.otherExpense, 'var(--error)')}
+      ${flowRow('(−) Saídas — Dinheiro', computed.cashExpense, 'var(--error)')}
+      ${flowRow('(−) Saídas — PIX/Outros', computed.pixExpense + computed.otherExpense, 'var(--error)')}
       <tr style="border-top:1px solid #eee;"><td style="padding-top:6px; font-weight:700;">Caixa esperado (dinheiro)</td><td style="text-align:right; padding-top:6px; font-weight:700;">${fmtMoney(computed.expectedCash)}</td></tr>
       <tr><td style="font-weight:700;">PIX/POS líquido esperado</td><td style="text-align:right; font-weight:700;">${fmtMoney(computed.pixNet)}</td></tr>
     </table>
@@ -7617,7 +7617,7 @@ function renderPrestacaoPanel() {
     const dPix = p ? (Number(p.declaredPix) - c.pixIncome) : null;
     const divCell = (d) => d == null
       ? '<td style="text-align:right; color:var(--text-muted);">—</td>'
-      : `<td style="text-align:right; color:${Math.abs(d) <= PRESTACAO_TOLERANCE ? 'var(--success)' : 'var(--error)'};">${d >= 0 ? '+' : 'ÔêÆ'}${fmtMoney(Math.abs(d))}</td>`;
+      : `<td style="text-align:right; color:${Math.abs(d) <= PRESTACAO_TOLERANCE ? 'var(--success)' : 'var(--error)'};">${d >= 0 ? '+' : '−'}${fmtMoney(Math.abs(d))}</td>`;
     rows += `<tr>
       <td style="padding:4px 0;">${String(sec.id).padStart(2, '0')} — ${sec.name}</td>
       <td style="text-align:right;">${fmtMoney(c.cashIncome)}</td>
@@ -7766,7 +7766,7 @@ function renderPendingClosures() {
   $('pendingClosuresCount').textContent = pending.length ? `(${pending.length})` : '';
 
   if (!pending.length) {
-    $('pendingClosuresList').innerHTML = `<div style="color:var(--success); font-size:13px; padding:6px 0;">Todos os setores fecharam a semana. Ô£ô</div>`;
+    $('pendingClosuresList').innerHTML = `<div style="color:var(--success); font-size:13px; padding:6px 0;">Todos os setores fecharam a semana. ✓</div>`;
     return;
   }
 
@@ -7814,7 +7814,7 @@ function renderPendingCongregationsForSector(week) {
   $('pendingClosuresCount').textContent = items.length ? `(${items.length})` : '';
 
   if (!items.length) {
-    if (listEl) listEl.innerHTML = `<div style="color:var(--success); font-size:13px; padding:6px 0;">Todas as congregações do setor fecharam e foram validadas nesta semana. Ô£ô</div>`;
+    if (listEl) listEl.innerHTML = `<div style="color:var(--success); font-size:13px; padding:6px 0;">Todas as congregações do setor fecharam e foram validadas nesta semana. ✓</div>`;
     return;
   }
 
