@@ -102,14 +102,14 @@ router.post('/', async (req, res, next) => {
     const __weekRangeEnd = new Date(__weekRangeStart); __weekRangeEnd.setDate(__weekRangeEnd.getDate()+7);
     if (scope.congregationId) {
       const weekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'congregacao', sectorId: scope.sectorId, congregationId: scope.congregationId, weekStart: { gte: __weekRangeStart, lt: __weekRangeEnd } } });
-      if (weekClosed) throw httpError(400, 'Semana fechada para esta congrega??o. N?o ? poss?vel cadastrar conta a pagar/despesa em movimento fechado. Lance na pr?xima data aberta ou solicite reabertura ? inst?ncia superior.');
+      if (weekClosed) throw httpError(400, 'Semana fechada para esta congregação. Não é possível cadastrar conta a pagar/despesa em movimento fechado. Lance na próxima data aberta ou solicite reabertura à instância superior.');
       if (scope.sectorId) {
         const sectorWeekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'setor', sectorId: scope.sectorId, congregationId: null, weekStart: { gte: __weekRangeStart, lt: __weekRangeEnd } } });
-        if (sectorWeekClosed) throw httpError(400, 'Semana do setor fechada. N?o ? poss?vel cadastrar conta a pagar/despesa em movimento fechado. Lance na pr?xima data aberta ou solicite reabertura ? inst?ncia superior.');
+        if (sectorWeekClosed) throw httpError(400, 'Semana do setor fechada. Não é possível cadastrar conta a pagar/despesa em movimento fechado. Lance na próxima data aberta ou solicite reabertura à instância superior.');
       }
     } else if (scope.sectorId) {
       const sectorWeekClosed = await prisma.weekClosure.findFirst({ where: { scope: 'setor', sectorId: scope.sectorId, congregationId: null, weekStart: { gte: __weekRangeStart, lt: __weekRangeEnd } } });
-      if (sectorWeekClosed) throw httpError(400, 'Semana do setor fechada. N?o ? poss?vel cadastrar conta a pagar/despesa em movimento fechado. Lance na pr?xima data aberta ou solicite reabertura ? inst?ncia superior.');
+      if (sectorWeekClosed) throw httpError(400, 'Semana do setor fechada. Não é possível cadastrar conta a pagar/despesa em movimento fechado. Lance na próxima data aberta ou solicite reabertura à instância superior.');
     }
 
     const row = await prisma.$transaction(async (tx) => {
