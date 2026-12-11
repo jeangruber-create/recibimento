@@ -4619,6 +4619,9 @@ function renderExpenseList(expenses) {
     const sec = sectorsData.find(s => s.id === e.sectorId);
     const cong = sec?.congregations.find(c => c.id === e.congregationId);
     const local = cong ? `${String(sec.id).padStart(2,'0')}/${cong.code}` : (sec ? `Setor ${String(sec.id).padStart(2,'0')}` : '');
+    const localLabel = sec
+      ? `<div class="list-item-sub" style="margin-top:4px;"><strong>Setor:</strong> ${esc(String(sec.id).padStart(2,'0') + ' — ' + (sec.name || ''))}${cong ? ` &nbsp;|&nbsp; <strong>Congregação:</strong> ${esc((cong.code || '') + ' — ' + (cong.name || ''))}` : ''}</div>`
+      : '';
     const state = expenseReviewState(e);
     const canceled = state === 'voided';
     const needsReview = state === 'pending' || state === 'flagged' || state === 'rejected';
@@ -4640,6 +4643,7 @@ function renderExpenseList(expenses) {
         <div class="list-item-info">
           <div class="list-item-title">${e.category} ${expenseReviewBadge(e)}</div>
           <div class="list-item-sub">${e.description ? e.description + ' ⬢ ' : ''}${paymentLabel(expensePayment(e))} ⬢ ${fmtDate(new Date(e.date))}${local ? ' ⬢ ' + local : ''}</div>
+          ${localLabel}
           ${note}
           ${e.comprovante ? `<button class="btn btn-ghost" style="padding:2px 8px; font-size:11px; color:var(--primary);" onclick="viewComprovante('${e.id}')">📎 Comprovante</button>` : ''}
           ${reviewActions}
