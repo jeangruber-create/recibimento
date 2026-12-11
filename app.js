@@ -38,11 +38,11 @@ const MOCK_PEOPLE = [
 
 // ============ PERFIS / HIERARQUIA ============
 // Hierarquia (maior = mais poder):
-//   sede (Tesouraria ADM Sede)            ÔåÆ tudo, todos os cadastros
-//   tesoureiro_setor (Tesoureiro de Setor)ÔåÆ vis├úo do seu setor, cadastra tesoureiro de congrega├º├úo
-//   tesoureiro_congregacao                ÔåÆ vis├úo da sua congrega├º├úo, cadastra coletores locais
-//   coletor                               ÔåÆ coleta na sua congrega├º├úo (travado)
-//   membro                                ÔåÆ v├¬ seus pr├│prios d├¡zimos/ofertas + QR
+//   sede (Tesouraria ADM Sede)            → tudo, todos os cadastros
+//   tesoureiro_setor (Tesoureiro de Setor)→ visão do seu setor, cadastra tesoureiro de congregação
+//   tesoureiro_congregacao                → visão da sua congregação, cadastra coletores locais
+//   coletor                               → coleta na sua congregação (travado)
+//   membro                                → vê seus próprios dízimos/ofertas + QR
 const ROLE_HIERARCHY = { sede: 5, tesoureiro_setor: 4, tesoureiro_congregacao: 3, coletor: 2, membro: 1 };
 const ROLE_LABELS = {
   sede: 'Tesouraria ADM Sede',
@@ -66,7 +66,7 @@ const ROLE_CREATES = {
   membro: []
 };
 
-// ============ M├ôDULO SIMPLIFICADO POR PERFIL ============
+// ============ MÓDULO SIMPLIFICADO POR PERFIL ============
 // Cada perfil vê uma tela inicial com o propósito do seu módulo e apenas os
 // botões necessários para a sua função. A linguagem é a mais direta possível.
 const ROLE_MODULE = {
@@ -76,8 +76,8 @@ const ROLE_MODULE = {
     purpose: 'Você registra os dízimos e ofertas do culto. O fechamento do movimento é feito pela tesouraria da congregação.',
     color: '#2E7D32',
     actions: [
-      { icon: 'Ô×ò', label: 'Novo recebimento', desc: 'Registrar um d├¡zimo ou oferta', screen: 'screenNewReceipt', handler: 'startCollection', primary: true },
-      { icon: '­ƒôï', label: 'Movimento do dia', desc: 'Ver o que voc├¬ registrou hoje', screen: 'screenDay' },
+      { icon: '➕', label: 'Novo recebimento', desc: 'Registrar um dízimo ou oferta', screen: 'screenNewReceipt', handler: 'startCollection', primary: true },
+      { icon: '📋', label: 'Movimento do dia', desc: 'Ver o que você registrou hoje', screen: 'screenDay' },
     ],
     steps: [
       'Toque em "Novo recebimento".',
@@ -92,12 +92,12 @@ const ROLE_MODULE = {
     purpose: 'Registre recebimentos, acompanhe o dia, feche o culto e, ao fim da semana, envie o movimento ao setor. As despesas precisam da aprovação do setor.',
     color: '#1B3A5C',
     actions: [
-      { icon: 'Ô×ò', label: 'Novo recebimento', desc: 'Registrar um d├¡zimo ou oferta', screen: 'screenNewReceipt', handler: 'startCollection', primary: true },
-      { icon: '­ƒôï', label: 'Movimento do dia', desc: 'Ver todos os lan├ºamentos de hoje', screen: 'screenDay' },
-      { icon: 'Ô£à', label: 'Confirmar PIX recebido', desc: 'Conferir d├¡zimos/ofertas PIX e confirmar quando cair na conta', screen: 'screenEntries', handler: 'openPendingPixConfirmations', primary: false },
-      { icon: '­ƒôà', label: 'Fechar a semana', desc: 'Fechar o movimento e enviar ao setor', screen: 'screenWeeklyClose' },
-      { icon: '­ƒÆ©', label: 'Despesas e contas', desc: 'Lan├ºar despesas e ver o que est├í a pagar', screen: 'screenFinanceControl' },
-      { icon: '­ƒæÑ', label: 'Cadastros da congrega├º├úo', desc: 'Cadastrar coletores e membros', screen: 'screenAdmin' },
+      { icon: '➕', label: 'Novo recebimento', desc: 'Registrar um dízimo ou oferta', screen: 'screenNewReceipt', handler: 'startCollection', primary: true },
+      { icon: '📋', label: 'Movimento do dia', desc: 'Ver todos os lançamentos de hoje', screen: 'screenDay' },
+      { icon: '✅', label: 'Confirmar PIX recebido', desc: 'Conferir dízimos/ofertas PIX e confirmar quando cair na conta', screen: 'screenEntries', handler: 'openPendingPixConfirmations', primary: false },
+      { icon: '📅', label: 'Fechar a semana', desc: 'Fechar o movimento e enviar ao setor', screen: 'screenWeeklyClose' },
+      { icon: '💸', label: 'Despesas e contas', desc: 'Lançar despesas e ver o que está a pagar', screen: 'screenFinanceControl' },
+      { icon: '👥', label: 'Cadastros da congregação', desc: 'Cadastrar coletores e membros', screen: 'screenAdmin' },
     ],
     steps: [
       'Registre os recebimentos do culto.',
@@ -113,10 +113,10 @@ const ROLE_MODULE = {
     purpose: 'Veja o que cada congregação do seu setor registrou, aprove despesas e valide os fechamentos da semana.',
     color: '#B8923A',
     actions: [
-      { icon: '­ƒôà', label: 'Pend├¬ncias da semana', desc: 'Congrega├º├Áes em aberto, fechadas e validadas', screen: 'screenWeeklyClose', primary: true },
-      { icon: 'Ô£à', label: 'Aprovar despesas', desc: 'Revisar despesas aguardando aprova├º├úo', screen: 'screenFinanceControl' },
-      { icon: '­ƒôè', label: 'Painel do setor', desc: 'Ver totais, gr├íficos e movimentos', screen: 'screenDashboard' },
-      { icon: '­ƒæÑ', label: 'Congrega├º├Áes e cadastros', desc: 'Cadastrar congrega├º├Áes, coletores e membros', screen: 'screenAdmin' },
+      { icon: '📅', label: 'Pendências da semana', desc: 'Congregações em aberto, fechadas e validadas', screen: 'screenWeeklyClose', primary: true },
+      { icon: '✅', label: 'Aprovar despesas', desc: 'Revisar despesas aguardando aprovação', screen: 'screenFinanceControl' },
+      { icon: '📊', label: 'Painel do setor', desc: 'Ver totais, gráficos e movimentos', screen: 'screenDashboard' },
+      { icon: '👥', label: 'Congregações e cadastros', desc: 'Cadastrar congregações, coletores e membros', screen: 'screenAdmin' },
     ],
     steps: [
       'Aprove as despesas pendentes das congregações.',
@@ -132,13 +132,13 @@ const ROLE_MODULE = {
     color: '#1B3A5C',
     actions: [
             { icon: '⚙️', label: 'Percentual de alerta', desc: 'Definir limite de despesas (semana/mês) para alerta', screen: 'screenModule', handler: 'openExpenseAlertConfig' },
-      { icon: '­ƒÅª', label: 'Receber setores', desc: 'Conferir e receber o fechamento de cada setor', screen: 'screenSede', primary: true },
-      { icon: '­ƒÆ¼', label: 'Agradecimentos', desc: 'Revisar e enviar o agradecimento aos dizimistas', screen: 'screenThanks' },
-      { icon: '­ƒôà', label: 'Vis├úo geral da semana', desc: 'Acompanhar congrega├º├Áes e setores', screen: 'screenWeeklyClose' },
-      { icon: '­ƒÆ░', label: 'Controle financeiro', desc: 'Entradas, sa├¡das, saldo e contas a pagar', screen: 'screenFinanceControl' },
-      { icon: '­ƒæÑ', label: 'Membros & Contatos', desc: 'Base de membros, cadastros e agradecimentos manuais', screen: 'screenMembers' },
-      { icon: 'ÔÜÖ´©Å', label: 'Gest├úo e cadastros', desc: 'Setores, congrega├º├Áes, usu├írios e membros', screen: 'screenAdmin' },
-      { icon: '­ƒôè', label: 'Painel geral', desc: 'Indicadores e movimentos consolidados', screen: 'screenDashboard' },
+      { icon: '🏦', label: 'Receber setores', desc: 'Conferir e receber o fechamento de cada setor', screen: 'screenSede', primary: true },
+      { icon: '💬', label: 'Agradecimentos', desc: 'Revisar e enviar o agradecimento aos dizimistas', screen: 'screenThanks' },
+      { icon: '📅', label: 'Visão geral da semana', desc: 'Acompanhar congregações e setores', screen: 'screenWeeklyClose' },
+      { icon: '💰', label: 'Controle financeiro', desc: 'Entradas, saídas, saldo e contas a pagar', screen: 'screenFinanceControl' },
+      { icon: '👥', label: 'Membros & Contatos', desc: 'Base de membros, cadastros e agradecimentos manuais', screen: 'screenMembers' },
+      { icon: '⚙️', label: 'Gestão e cadastros', desc: 'Setores, congregações, usuários e membros', screen: 'screenAdmin' },
+      { icon: '📊', label: 'Painel geral', desc: 'Indicadores e movimentos consolidados', screen: 'screenDashboard' },
     ],
     steps: [
       'Abra "Receber setores" e escolha o setor.',
@@ -177,7 +177,7 @@ function generateMemberCode() {
   return code;
 }
 
-// Pessoas rec├®m-cadastradas no balc├úo (banco) ÔÇö mantidas em cache para busca
+// Pessoas recém-cadastradas no balcão (banco) — mantidas em cache para busca
 // imediata antes do próximo refresh da lista de membros.
 let membersExtra = [];
 
@@ -344,7 +344,7 @@ let sectorsData = Storage.getSectors();
 
 // ============ API (servidor = fonte de verdade) ============
 // O localStorage permanece como cache de renderização; o servidor é a fonte autoritativa.
-// Em produ├º├úo o front ├® servido pelo pr├│prio backend ÔåÆ mesma origem (window.ADM_API_BASE='').
+// Em produção o front é servido pelo próprio backend → mesma origem (window.ADM_API_BASE='').
 // Em desenvolvimento com servidor estático (porta 8080) aponta para a API em 4000.
 function resolveApiBase() {
   if (typeof window !== 'undefined' && typeof window.ADM_API_BASE === 'string') return window.ADM_API_BASE;
@@ -460,8 +460,8 @@ async function syncQueue() {
         ok++;
       }
     } catch (e) {
-      // 4xx = dado inv├ílido/duplicado ÔåÆ descarta para n├úo travar a fila.
-      // 5xx/rede ÔåÆ mant├®m para tentar de novo.
+      // 4xx = dado inválido/duplicado → descarta para não travar a fila.
+      // 5xx/rede → mantém para tentar de novo.
       const status = e && e.status;
       if (status && status >= 400 && status < 500) {
         console.warn('[SyncQueue] Item rejeitado pelo servidor (descartado):', status, e.message);
@@ -492,18 +492,18 @@ function updateSyncBadge(forceBusy) {
   el.classList.remove('offline', 'pending', 'busy');
   if (!isOnline()) {
     el.classList.add('offline');
-    el.textContent = '­ƒô┤ Offline' + (n ? ` (${n})` : '');
+    el.textContent = '📴 Offline' + (n ? ` (${n})` : '');
     el.title = 'Sem internet. Os lançamentos serão enviados automaticamente quando a conexão voltar.';
   } else if (busy) {
     el.classList.add('busy');
-    el.textContent = '­ƒöä Sincronizando...';
+    el.textContent = '🔄 Sincronizando...';
     el.title = 'Enviando lançamentos pendentes ao servidor.';
   } else if (n > 0) {
     el.classList.add('pending');
     el.textContent = `⏳ ${n} pendente` + (n === 1 ? '' : 's');
     el.title = 'Toque para enviar os lançamentos pendentes agora.';
   } else {
-    el.textContent = '­ƒƒó Online';
+    el.textContent = '🟢 Online';
     el.title = 'Conectado. Todos os lançamentos estão sincronizados.';
   }
 }
@@ -513,7 +513,7 @@ function initOfflineSync() {
   if (badge) badge.onclick = () => { if (isOnline()) syncQueue(); else showToast('Sem internet no momento', 'warning'); };
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
     window.addEventListener('online', () => { updateSyncBadge(); syncQueue(); });
-    window.addEventListener('offline', () => { updateSyncBadge(); showToast('Sem internet ÔÇö modo offline ativo', 'warning'); });
+    window.addEventListener('offline', () => { updateSyncBadge(); showToast('Sem internet — modo offline ativo', 'warning'); });
   }
   updateSyncBadge();
   // Tenta sincronizar pendências que ficaram de sessões anteriores.
@@ -634,7 +634,7 @@ function pendingExpensesBlock(list) {
   return `<div style="margin-top:6px; padding:6px 8px; background:#fff8e1; border-radius:8px;">
     <div style="font-size:11px; color:#8a6d3b; font-weight:700;">${list.length} despesa(s) aguardando aprovação do setor</div>
     ${list.map(e => `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:11px; margin-top:4px;">
-      <span>${esc(e.category)} ÔÇö ${fmtMoney(e.value)}</span>
+      <span>${esc(e.category)} — ${fmtMoney(e.value)}</span>
       <button class="btn btn-primary" style="padding:2px 8px; font-size:10px;" onclick="reviewExpenseItem('${e.id}','approve')">Aprovar</button>
       <button class="btn btn-outline" style="padding:2px 8px; font-size:10px; color:var(--error);" onclick="reviewExpenseItem('${e.id}','reject')">Rejeitar</button>
     </div>`).join('')}
@@ -850,7 +850,7 @@ async function afterLogin(user) {
   updateAdminNav();
 
   try { await syncFinancialData(); }
-  catch (e) { showToast('Servidor indispon├¡vel ÔÇö exibindo ├║ltimos dados locais.', 'warning'); }
+  catch (e) { showToast('Servidor indisponível — exibindo últimos dados locais.', 'warning'); }
   try { await refreshSectors(); } catch (e) { /* setores são opcionais por perfil */ }
   if (canManage(user)) { try { await refreshUsers(); } catch (e) { /* idem */ } }
   try { await refreshAlerts(); } catch (e) { /* alertas são opcionais por perfil */ }
@@ -918,7 +918,7 @@ const SpeechService = {
     if (!SR) {
       this.isSupported = false;
       $('btnVoice').disabled = true;
-      $('voiceText').textContent = 'Voz n├úo suportada ÔÇö use a Entrada Manual';
+      $('voiceText').textContent = 'Voz não suportada — use a Entrada Manual';
       this._fallbackActive = true;
       setTimeout(()=>{ try{this._showVoiceNotice('<strong>Ditado por voz não é suportado neste navegador.</strong> Use a <strong>Entrada Manual</strong> para lançar o recebimento.'); this._openManualForm();}catch(e){} }, 0);
       return;
@@ -993,7 +993,7 @@ const SpeechService = {
         }
         // Mantém visual de gravação ativo
         $('btnVoice').classList.add('recording');
-        $('voiceText').textContent = '­ƒÄñ ' + (this.finalText.trim() || 'Ouvindo...');
+        $('voiceText').textContent = '🎤 ' + (this.finalText.trim() || 'Ouvindo...');
         setTimeout(() => this._doRestart(), 100);
         return;
       }
@@ -1028,14 +1028,14 @@ const SpeechService = {
           }
           this.resetSilenceTimer();
 
-          // Comando de voz: "corrigir" ÔÇö zera tudo e reinicia
+          // Comando de voz: "corrigir" — zera tudo e reinicia
           if (/\bcorrigir\b/i.test(this.finalText)) {
             console.log('[Speech] Comando "corrigir" detectado');
             this.corrigir();
             return;
           }
 
-          // Comando de voz: "finalizar" ÔÇö encerra e transfere o que foi ditado
+          // Comando de voz: "finalizar" — encerra e transfere o que foi ditado
           if (this._hasFinalizeCommand(this.finalText)) {
             console.log('[Speech] Comando "finalizar" detectado (final)');
             this.finalizarPorComando();
@@ -1082,7 +1082,7 @@ const SpeechService = {
         }
       }
       if (e.error !== 'no-speech' && e.error !== 'aborted') {
-        showToast('Ditado: ' + e.error + ' ÔÇö tentando novamente ou use Entrada Manual', 'warning');
+        showToast('Ditado: ' + e.error + ' — tentando novamente ou use Entrada Manual', 'warning');
       }
     };
   },
@@ -1186,7 +1186,7 @@ const SpeechService = {
       this.isRecording = false;
       $('btnVoice') && $('btnVoice').classList.remove('recording');
       if (this.stoppedByUser && blob.size < 1024) {
-      if ($('voiceText')) $('voiceText').textContent = 'Transcrevendo ├íudio...';
+      if ($('voiceText')) $('voiceText').textContent = 'Transcrevendo áudio...';
         return;
       }
       if ($('voiceText')) $('voiceText').textContent = 'Transcrevendo áudio...';
@@ -1316,14 +1316,14 @@ const SpeechService = {
         window.__lastVoiceTranscript = textToProcess;
         this.processTranscript(textToProcess);
       } else if (this.stoppedByUser) {
-        // Usu├írio fechou sem capturar fala ÔÇö evita "retorno zerado" silencioso
+        // Usuário fechou sem capturar fala — evita "retorno zerado" silencioso
         $('btnVoice') && $('btnVoice').classList.remove('recording');
-        if ($('voiceText')) $('voiceText').textContent = 'Toque e fale ÔÇö ao terminar, diga "finalizar"';
-        showToast('Nenhuma fala capturada. Toque no microfone, dite novamente e diga "finalizar" (ou toque para encerrar) ÔÇö ou use a Entrada Manual.', 'warning');
+        if ($('voiceText')) $('voiceText').textContent = 'Toque e fale — ao terminar, diga "finalizar"';
+        showToast('Nenhuma fala capturada. Toque no microfone, dite novamente e diga "finalizar" (ou toque para encerrar) — ou use a Entrada Manual.', 'warning');
       }
     }
     $('btnVoice') && $('btnVoice').classList.remove('recording');
-    if ($('voiceText')) $('voiceText').textContent = 'Toque e fale ÔÇö ao terminar, diga "finalizar"';
+    if ($('voiceText')) $('voiceText').textContent = 'Toque e fale — ao terminar, diga "finalizar"';
   },
 
   // Interface pública
@@ -1391,7 +1391,7 @@ const SpeechService = {
       // Segurança: se o navegador não disparar onend, força a transferência do que foi ditado
       if (this._forceFinalizeTimer) clearTimeout(this._forceFinalizeTimer);
       this._forceFinalizeTimer = setTimeout(() => {
-        if (!this.hasProcessed) { console.log('[Speech] onend n├úo veio (stop) ÔÇö for├ºando finaliza├º├úo'); this._finalize(); }
+        if (!this.hasProcessed) { console.log('[Speech] onend não veio (stop) — forçando finalização'); this._finalize(); }
       }, 1800);
       try { this.recognition.stop(); } catch(e) { this._finalize(); }
     }
@@ -1410,7 +1410,7 @@ const SpeechService = {
       .trim();
   },
 
-  // Comando de voz: "finalizar" ÔÇö encerra o ditado e transfere os valores para o formul├írio
+  // Comando de voz: "finalizar" — encerra o ditado e transfere os valores para o formulário
   finalizarPorComando() {
     if (!this.isRecording && !this._finalizing) return;
     this.finalText = this._stripFinalizeCommand(this.finalText);
@@ -1423,7 +1423,7 @@ const SpeechService = {
         if (!fl) {
           this.finalText = t;
         } else if (fl.includes(tl)) {
-          // interim j├í est├í contido no final ÔÇö n├úo duplica
+          // interim já está contido no final — não duplica
         } else if (tl.includes(fl)) {
           // interim é mais completo (acumulativo no mobile)
           this.finalText = t;
@@ -1439,17 +1439,17 @@ const SpeechService = {
     this.stoppedByUser = true;
     if ($('btnVoice')) $('btnVoice').classList.remove('recording');
     if ($('voiceText')) $('voiceText').textContent = 'Finalizando...';
-    showToast('Comando "finalizar" reconhecido ÔÇö transferindo os valores.', 'success');
+    showToast('Comando "finalizar" reconhecido — transferindo os valores.', 'success');
     if (this._mediaMode) { this.stopMediaRecording(); return; }
     // Segurança: se o navegador não disparar onend, força a transferência
     if (this._forceFinalizeTimer) clearTimeout(this._forceFinalizeTimer);
     this._forceFinalizeTimer = setTimeout(() => {
-      if (!this.hasProcessed) { console.log('[Speech] onend n├úo veio ÔÇö for├ºando finaliza├º├úo'); this._finalize(); }
+      if (!this.hasProcessed) { console.log('[Speech] onend não veio — forçando finalização'); this._finalize(); }
     }, 1500);
     try { this.recognition.stop(); } catch (e) { this._finalize(); }
   },
 
-  // Comando de voz: "corrigir" ÔÇö zera dados e reinicia grava├º├úo
+  // Comando de voz: "corrigir" — zera dados e reinicia gravação
   corrigir() {
     this.clearSilenceTimer();
     this.clearMaxTimer();
@@ -1475,7 +1475,7 @@ const SpeechService = {
 
     // Feedback visual
     $('btnVoice').classList.remove('recording');
-    $('voiceText').textContent = 'Toque e fale ÔÇö ao terminar, diga "finalizar"';
+    $('voiceText').textContent = 'Toque e fale — ao terminar, diga "finalizar"';
     showToast('Dados zerados. Fale novamente.', 'success');
 
     // Reinicia gravação automaticamente após 1 segundo
@@ -1487,7 +1487,7 @@ const SpeechService = {
     }, 1000);
   },
 
-  // Processamento do transcript ÔÇö AQUI entra a IA no V3
+  // Processamento do transcript — AQUI entra a IA no V3
   async processTranscript(text) {
     try {
       // Remove o comando "finalizar" (pode vir da transcrição por gravação/STT)
@@ -1538,7 +1538,7 @@ const SpeechService = {
     // Normaliza: remove "R$", "$", "reais", "real", "BRL", "USD"
     let clean = text.replace(/\bBRL\b/gi, '').replace(/\bUSD\b/gi, '').replace(/[rR]?\$\s*/g, '').replace(/\b(reais?|real)\b/gi, '').replace(/\s+/g, ' ').trim();
 
-    // 1. "57 e 50" ÔåÆ 57.50 (reais e centavos em d├¡gitos)
+    // 1. "57 e 50" → 57.50 (reais e centavos em dígitos)
     let m = clean.match(/(\d+)\s*e\s*(\d{1,2})(?!\d)/);
     if (m) {
       const r = parseInt(m[1]), c = parseInt(m[2]);
@@ -1549,7 +1549,7 @@ const SpeechService = {
       }
     }
 
-    // 2. "1.500,50" ÔåÆ 1500.50 (milhar + decimal brasileiro)
+    // 2. "1.500,50" → 1500.50 (milhar + decimal brasileiro)
     m = clean.match(/(\d{1,3}(?:\.\d{3})+,\d{1,2})/);
     if (m) {
       const result = parseFloat(m[1].replace(/\./g, '').replace(',', '.'));
@@ -1557,7 +1557,7 @@ const SpeechService = {
       return result;
     }
 
-    // 3. "1500,50" ÔåÆ 1500.50 (v├¡rgula decimal)
+    // 3. "1500,50" → 1500.50 (vírgula decimal)
     m = clean.match(/(\d+),(\d{1,2})(?!\d)/);
     if (m) {
       const result = parseFloat(m[1] + '.' + m[2]);
@@ -1565,7 +1565,7 @@ const SpeechService = {
       return result;
     }
 
-    // 4. "1.500" ÔåÆ 1500 (ponto de milhar brasileiro)
+    // 4. "1.500" → 1500 (ponto de milhar brasileiro)
     m = clean.match(/(\d{1,3}(?:\.\d{3})+)(?!\d)/);
     if (m) {
       const result = parseFloat(m[1].replace(/\./g, ''));
@@ -1581,7 +1581,7 @@ const SpeechService = {
       return result;
     }
 
-    // 5.5 "20 55 centavos" ÔåÆ 20.55 (dois n├║meros, segundo = centavos)
+    // 5.5 "20 55 centavos" → 20.55 (dois números, segundo = centavos)
     m = clean.match(/(\d+)\s+(\d{1,2})\s*centavos?/);
     if (m) {
       const result = parseInt(m[1]) + parseInt(m[2]) / 100;
@@ -1589,7 +1589,7 @@ const SpeechService = {
       return result;
     }
 
-    // 5.6 "20 55" ÔåÆ 20.55 (dois n├║meros, segundo 1-2 d├¡gitos = centavos impl├¡citos)
+    // 5.6 "20 55" → 20.55 (dois números, segundo 1-2 dígitos = centavos implícitos)
     m = clean.match(/(\d+)\s+(\d{1,2})(?!\d)/);
     if (m) {
       const result = parseInt(m[1]) + parseInt(m[2]) / 100;
@@ -1678,7 +1678,7 @@ const SpeechService = {
   },
 
   extractName(original, lower, detectedType) {
-    // 1. Corta no primeiro ponto final ÔÇö nome termina ali
+    // 1. Corta no primeiro ponto final — nome termina ali
     const beforePeriod = lower.split(/[.!?]/)[0];
 
     // 2. Remove números, moedas e palavras-chave (tipo/valor)
@@ -1754,14 +1754,14 @@ function renderVoiceConfirm(parsed) {
   $('vcValue').value = parsed.value ? parsed.value.toFixed(2) : '';
   $('vcPayment').value = (parsed.payment && PAYMENT_LABELS_IN[parsed.payment]) ? parsed.payment : 'dinheiro';
 
-  // Contexto (setor, congrega├º├úo, data) ÔÇö somente leitura
+  // Contexto (setor, congregação, data) — somente leitura
   const dateStr = fmtDate();
   const timeStr = fmtTime();
-  const sectorStr = selectedSector ? `${String(selectedSector.id).padStart(2,'0')} ÔÇö ${selectedSector.name}` : 'N├úo selecionado';
-  const congStr = selectedCongregation ? `${selectedCongregation.code} ÔÇö ${selectedCongregation.name}` : 'N├úo selecionada';
+  const sectorStr = selectedSector ? `${String(selectedSector.id).padStart(2,'0')} — ${selectedSector.name}` : 'Não selecionado';
+  const congStr = selectedCongregation ? `${selectedCongregation.code} — ${selectedCongregation.name}` : 'Não selecionada';
   $('vcContext').textContent = `${sectorStr} ⬢ ${congStr} ⬢ ${dateStr} ${timeStr}`;
 
-  // Texto transcrito (diagn├│stico) ÔÇö ajuda quando o preenchimento vier vazio/zerado
+  // Texto transcrito (diagnóstico) — ajuda quando o preenchimento vier vazio/zerado
   const raw = (parsed && (parsed.rawText || parsed.transcript || parsed.text)) ? String(parsed.rawText || parsed.transcript || parsed.text).trim() : '';
   const rawWrap = $('vcRawWrap');
   const rawEl = $('vcRawText');
@@ -1886,7 +1886,7 @@ async function loadPublicSectors() {
     list = (out.sectors || []).map(mapSector);
   } catch (e) { list = sectorsData || []; }
   const selSec = $('regSector');
-  selSec.innerHTML = '<option value="">ÔÇö</option>' + list.map(s => `<option value="${s.id}">${String(s.id).padStart(2,'0')} ÔÇö ${s.name}</option>`).join('');
+  selSec.innerHTML = '<option value="">—</option>' + list.map(s => `<option value="${s.id}">${String(s.id).padStart(2,'0')} — ${s.name}</option>`).join('');
   selSec.onchange = () => fillRegisterCongregations(list);
   fillRegisterCongregations(list);
 }
@@ -1896,7 +1896,7 @@ function fillRegisterCongregations(list) {
   const sec = (list || []).find(s => s.id === secId);
   const selCong = $('regCongregation');
   const congs = sec ? (sec.congregations || []) : [];
-  selCong.innerHTML = '<option value="">ÔÇö</option>' + congs.map(c => `<option value="${c.id}">${c.code} ÔÇö ${c.name}</option>`).join('');
+  selCong.innerHTML = '<option value="">—</option>' + congs.map(c => `<option value="${c.id}">${c.code} — ${c.name}</option>`).join('');
 }
 
 function registerFieldError(errs) {
@@ -1976,7 +1976,7 @@ function renderReceiptContext() {
   const sec = selectedSector;
   const cong = selectedCongregation;
   if (sec && cong) {
-    $('receiptContext').textContent = `${String(sec.id).padStart(2,'0')} ÔÇö ${sec.name} ÔÇó ${cong.code} ÔÇö ${cong.name}`;
+    $('receiptContext').textContent = `${String(sec.id).padStart(2,'0')} — ${sec.name} • ${cong.code} — ${cong.name}`;
   }
   // Coletor e congregação não escolhem outra instância: o vínculo é fixo.
   const fixed = ['coletor', 'tesoureiro_congregacao'].includes(currentUser?.role);
@@ -2002,7 +2002,7 @@ function renderCongregationScreen() {
     const sec = sectorsData.find(s => s.id === currentUser.sectorId);
     const cong = sec?.congregations.find(c => c.id === currentUser.congregationId);
     $('lockedInfo').textContent = sec && cong
-      ? `${String(sec.id).padStart(2,'0')} ÔÇö ${sec.name} ÔÇó ${cong.code} ÔÇö ${cong.name}`
+      ? `${String(sec.id).padStart(2,'0')} — ${sec.name} • ${cong.code} — ${cong.name}`
       : 'Setor/congregação não configurado';
   } else if (sectorLocked) {
     // Setor travado, escolhe congregação do próprio setor
@@ -2011,7 +2011,7 @@ function renderCongregationScreen() {
     $('cardCongregations').style.display = 'block';
     $('congregationActions').style.display = 'flex';
     const sec = sectorsData.find(s => s.id === currentUser.sectorId);
-    $('lockedInfo').textContent = sec ? `Setor ${String(sec.id).padStart(2,'0')} ÔÇö ${sec.name} (fixo)` : 'Setor n├úo configurado';
+    $('lockedInfo').textContent = sec ? `Setor ${String(sec.id).padStart(2,'0')} — ${sec.name} (fixo)` : 'Setor não configurado';
     if (sec) {
       selectedSector = sec;
       renderCongregations();
@@ -2397,7 +2397,7 @@ function handleScannedPerson(person) {
 }
 
 function startQRScan() {
-  // J├í aberto (ou abrindo) ÔåÆ o toque funciona como "fechar"
+  // Já aberto (ou abrindo) → o toque funciona como "fechar"
   if (qrScanner || qrStarting) { stopQRScan(); return; }
   if (typeof Html5Qrcode === 'undefined') { showToast('Scanner indisponível (precisa HTTPS/localhost)', 'error'); return; }
   const reader = $('qrReader');
@@ -2497,7 +2497,7 @@ $('btnRegister').onclick = async () => {
       const out = await Api.post('/api/receipts', payload);
       saved = mapReceipt(out.receipt);
     } catch (e) {
-      // Falha de rede (offline inesperado) ÔåÆ enfileira em vez de perder o recibo.
+      // Falha de rede (offline inesperado) → enfileira em vez de perder o recibo.
       if (!e || !e.status) { queued = true; } else { return apiErrorToast(e); }
     }
   } else if (HAS_FETCH_MODE()) {
@@ -2540,7 +2540,7 @@ $('btnRegister').onclick = async () => {
   Storage.saveReceipt(saved);
   Storage.saveServiceReceipt(saved);
   serviceReceipts.push(saved);
-    showToast(`Enviados: ${s.sent || 0} ÔÇó Falhas: ${s.failed || 0} ÔÇó Ignorados: ${s.skipped || 0}`, s.failed ? 'warning' : 'success');
+    showToast(`Enviados: ${s.sent || 0} • Falhas: ${s.failed || 0} • Ignorados: ${s.skipped || 0}`, s.failed ? 'warning' : 'success');
   navigate('screenReceipt');
   renderReceipt(saved);
 };
@@ -2630,7 +2630,7 @@ function thanksStatusMeta(status) {
     failed: { label: 'Falhou', cls: 'failed' },
     skipped: { label: 'Dispensado', cls: 'skipped' },
   };
-  return map[status] || { label: status || 'ÔÇö', cls: '' };
+  return map[status] || { label: status || '—', cls: '' };
 }
 
 function thanksVisibleItems() {
@@ -2720,7 +2720,7 @@ function renderThanksList() {
       <div class="thanks-item">
         <div class="thanks-item-head">
           <div>
-            <div class="list-item-title">${esc(i.personName || 'ÔÇö')}</div>
+            <div class="list-item-title">${esc(i.personName || '—')}</div>
             <div class="thanks-meta">${esc(i.type || 'Dízimo')} ⬢ ${fmtMoney(Number(i.value || 0))} ⬢ ${esc(i.maskedPhone || i.phone || '')}${i.memberCode ? ' ⬢ ' + esc(i.memberCode) : ''}${i.attempts ? ' ⬢ ' + i.attempts + ' tentativa(s)' : ''}${i.sentAt ? ' ⬢ enviado ' + esc(fmtDate(new Date(i.sentAt)) + ' ' + fmtTime(new Date(i.sentAt))) : ''}</div>
           </div>
           <span class="thanks-badge ${meta.cls}">${esc(meta.label)}</span>
@@ -3005,7 +3005,7 @@ async function renderModuleStatus(u) {
       const validated = mine.reduce((a, s) => a + ((s.totals && s.totals.validated) || 0), 0);
       const pend = pendingExpensesInWeek(scopeSector(u.sectorId), new Date());
       box.innerHTML = `<div class="card">
-        <div class="card-title-row"><h3 class="card-title">Semana atual</h3><span class="module-pill" style="background:#eef3f8; color:var(--primary);">${esc(wk ? wk.label : 'ÔÇö')}</span></div>
+        <div class="card-title-row"><h3 class="card-title">Semana atual</h3><span class="module-pill" style="background:#eef3f8; color:var(--primary);">${esc(wk ? wk.label : '—')}</span></div>
         <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;">
           <div class="module-kpi"><div class="module-kpi-label">Em aberto</div><div class="module-kpi-value" style="color:${open ? 'var(--warning)' : 'var(--success)'};">${open}</div></div>
           <div class="module-kpi"><div class="module-kpi-label">Fechadas</div><div class="module-kpi-value">${closed}</div></div>
@@ -3019,7 +3019,7 @@ async function renderModuleStatus(u) {
       const received = t.sectorsReceived || 0;
       const sectors = t.sectors || 0;
       box.innerHTML = `<div class="card">
-        <div class="card-title-row"><h3 class="card-title">Semana atual</h3><span class="module-pill" style="background:#eef3f8; color:var(--primary);">${esc(wk ? wk.label : 'ÔÇö')}</span></div>
+        <div class="card-title-row"><h3 class="card-title">Semana atual</h3><span class="module-pill" style="background:#eef3f8; color:var(--primary);">${esc(wk ? wk.label : '—')}</span></div>
         <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;">
           <div class="module-kpi"><div class="module-kpi-label">Setores recebidos</div><div class="module-kpi-value">${received}/${sectors}</div></div>
           <div class="module-kpi"><div class="module-kpi-label">Prestações p/ aprovar</div><div class="module-kpi-value" style="color:${pendingPrest ? 'var(--warning)' : 'var(--success)'};">${pendingPrest}</div></div>
@@ -3080,7 +3080,7 @@ function renderDayMovement() {
         return `
         <div class="list-item" style="display:flex; align-items:center; gap:8px; border:1px solid #F0D48A; background:#FFFCF0;">
           <div class="list-item-info" style="flex:1;">
-          <div class="list-item-title">${esc(r.person?.name || 'ÔÇö')}</div>
+          <div class="list-item-title">${esc(r.person?.name || '—')}</div>
             <div class="list-item-sub">${esc(r.type)} ⬢ ${fmtTime(new Date(r.date))} ⬢ ${esc(paymentLabel(receiptPayment(r)))} ⬢ ${fmtMoney(r.value || 0)}</div>
           </div>
           ${canConfirm ? `<button class="btn btn-primary" style="padding:6px 10px; font-size:12px; white-space:nowrap;" onclick="confirmReceiptPix('${r.id}')">Confirmar PIX</button>` : `<span class="list-item-badge" style="background:#FFF3CD; color:#8a6d00; border:1px solid #F0D48A;">Pendente</span>`}
@@ -3090,7 +3090,7 @@ function renderDayMovement() {
     rows.push(...list.map(r => `
         <div class="list-item" style="display:flex; align-items:center; gap:8px;">
           <div class="list-item-info" style="flex:1;">
-          <div class="list-item-title">${esc(r.person?.name || 'ÔÇö')}</div>
+          <div class="list-item-title">${esc(r.person?.name || '—')}</div>
             <div class="list-item-sub">${esc(r.type)} ⬢ ${fmtTime(new Date(r.date))} ⬢ ${esc(paymentLabel(receiptPayment(r)))}</div>
           </div>
           <span class="list-item-badge">${fmtMoney(r.value)}</span>
@@ -3247,7 +3247,7 @@ function renderServiceSummary() {
     list.innerHTML = serviceList.map(r => `
       <div class="list-item">
         <div class="list-item-info">
-          <div class="list-item-title">${esc(r.person?.name || 'ÔÇö')}</div>
+          <div class="list-item-title">${esc(r.person?.name || '—')}</div>
           <div class="list-item-sub">${r.type} ⬢ ${fmtDate(new Date(r.date))} ${fmtTime(new Date(r.date))}</div>
         </div>
         <span class="list-item-badge">${fmtMoney(r.value)}</span>
@@ -3310,7 +3310,7 @@ function exportToExcel() {
       r.number,
       fmtDate(d),
       fmtTime(d),
-      r.person?.name || 'ÔÇö',
+      r.person?.name || '—',
       r.type,
       r.value,
       s ? `${String(s.id).padStart(2,'0')} - ${s.name}` : String(secId),
@@ -3433,7 +3433,7 @@ function renderAdminScreen() {
 
   const creatable = getCreatableRoles(currentUser.role);
   const escH = (v)=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  $('adminRoleInfo').innerHTML = `<strong>${escH(currentUser.name)}</strong> ÔÇö ${escH(ROLE_LABELS[currentUser.role]||currentUser.role)}<br><span style="font-size:13px; color:var(--text-muted);">${escH(ROLE_DESC[currentUser.role]||'')}</span>`;
+  $('adminRoleInfo').innerHTML = `<strong>${escH(currentUser.name)}</strong> — ${escH(ROLE_LABELS[currentUser.role]||currentUser.role)}<br><span style="font-size:13px; color:var(--text-muted);">${escH(ROLE_DESC[currentUser.role]||'')}</span>`;
 
   const menu = $('adminMenu');
   let html = '';
@@ -3442,7 +3442,7 @@ function renderAdminScreen() {
   html += `<div style="font-size:12px; font-weight:700; color:var(--text-muted); margin:4px 0 6px; text-transform:uppercase; letter-spacing:.04em;">Setores e Sede (organização)</div>`;
   html += `<button class="btn btn-primary" onclick="navigate('screenStructure')" style="text-align:left; justify-content:flex-start;">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-    Setores e Sede ÔÇö ver estrutura e onde estou
+    Setores e Sede — ver estrutura e onde estou
   </button>`;
   if (currentUser.role === 'sede') {
     html += `<button class="btn btn-outline" onclick="navigate('screenSectorRegister')" style="text-align:left; justify-content:flex-start;">Cadastrar Setores</button>`;
@@ -3465,7 +3465,7 @@ function renderAdminScreen() {
   if (currentUser.role === 'sede') {
     html += `<button class="btn btn-primary" onclick="navigate('screenSede')" style="text-align:left; justify-content:flex-start;">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
-      M├│dulo Sede ÔÇö Receber setores da semana
+      Módulo Sede — Receber setores da semana
     </button>`;
     html += `<button class="btn btn-outline" onclick="navigate('screenAdminWeeklyReceipts')" style="text-align:left; justify-content:flex-start;">Recepção rápida (tabela por setor)</button>`;
     html += `<button class=\"btn btn-outline\" onclick=\"navigate('screenExpenseSettings')\" style=\"text-align:left; justify-content:flex-start;\">Percentual de despesas (alerta)</button>`;
@@ -3516,7 +3516,7 @@ function renderUserRegisterScreen() {
 function fillSectorSelect() {
   const allowed = getManageableSectors(currentUser);
   const sel = $('userRegSector');
-  sel.innerHTML = congs.map(c => `<option value="${c.id}">${esc(c.code)} ÔÇö ${esc(c.name)}</option>`).join('');
+  sel.innerHTML = congs.map(c => `<option value="${c.id}">${esc(c.code)} — ${esc(c.name)}</option>`).join('');
   // tesoureiro_setor tem setor fixo; congregação escolhe
   sel.disabled = currentUser.role !== 'sede';
   fillCongSelect();
@@ -3527,7 +3527,7 @@ function fillCongSelect() {
   const sel = $('userRegCong');
   const congs = getManageableCongregations(currentUser)
     .filter(c => !secId || c.sectorId === secId);
-      congs.map(c => `<option value="${c.id}">${esc(c.code)} ÔÇö ${esc(c.name)}</option>`).join('');
+      congs.map(c => `<option value="${c.id}">${esc(c.code)} — ${esc(c.name)}</option>`).join('');
   // tesoureiro_congregacao tem congregação fixa, conforme cadastro do usuário
   sel.disabled = currentUser.role === 'tesoureiro_congregacao';
   if (currentUser.role === 'tesoureiro_congregacao') sel.value = String(currentUser.congregationId);
@@ -3610,7 +3610,7 @@ $('btnSaveUser')?.addEventListener('click', async () => {
   $('userRegCodeGroup').style.display = 'none';
 
   const code = saved && saved.memberCode;
-  showToast(`Usu├írio "${name}" cadastrado${code ? ' ÔÇö C├│digo ' + code : ''}!`, 'success');
+  showToast(`Usuário "${name}" cadastrado${code ? ' — Código ' + code : ''}!`, 'success');
   renderUsersList();
 });
 
@@ -3632,8 +3632,8 @@ function renderUsersList() {
           <div class="list-item-sub">${u.email} ⬢ ${ROLE_LABELS[u.role]}${sec ? ` ⬢ Setor ${String(sec.id).padStart(2,'0')}` : ''}${cong ? ` ⬢ Cong ${cong.code}` : ''}${u.memberCode ? ` ⬢ ${u.memberCode}` : ''}</div>
         </div>
         <span class="list-item-badge" style="background:${badgeColor}; color:${u.role === 'tesoureiro_setor' ? 'var(--primary)' : 'white'};">${ROLE_LABELS[u.role]}</span>
-        ${u.email !== currentUser.email && canManageUser(u) ? `<button class="btn btn-ghost" title="Redefinir senha" style="padding:8px;" onclick="resetUserPassword(${idx})">­ƒöæ</button>` : ''}
-        ${canDelete ? `<button class="btn btn-ghost" style="padding:8px; color:var(--error);" onclick="deleteUser(${idx})">Ô£ò</button>` : ''}
+        ${u.email !== currentUser.email && canManageUser(u) ? `<button class="btn btn-ghost" title="Redefinir senha" style="padding:8px;" onclick="resetUserPassword(${idx})">🔑</button>` : ''}
+        ${canDelete ? `<button class="btn btn-ghost" style="padding:8px; color:var(--error);" onclick="deleteUser(${idx})">✕</button>` : ''}
       </div>    `;
   }).join('') || '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:16px;">Nenhum usuário no seu escopo</div>';
 }
@@ -3673,7 +3673,7 @@ function fillMembersFilters() {
   if (isSede) {
     const cur = secSel.value;
     secSel.innerHTML = '<option value="">Todos os setores</option>' +
-      sects.map(s => `<option value="${s.id}">${String(s.id).padStart(2, '0')} ÔÇö ${esc(s.name)}</option>`).join('');
+      sects.map(s => `<option value="${s.id}">${String(s.id).padStart(2, '0')} — ${esc(s.name)}</option>`).join('');
     secSel.value = cur;
   } else {
     secSel.innerHTML = '';
@@ -3799,7 +3799,7 @@ function renderMemberDetailScreen() {
   const rows = receipts.length ? receipts.map(r => `
       <div class="list-item">
         <div class="list-item-info">
-        <div class="list-item-title">${String(s.id).padStart(2,'0')} ÔÇö ${s.name}</div>
+        <div class="list-item-title">${String(s.id).padStart(2,'0')} — ${s.name}</div>
           <div class="list-item-sub">${fmtDate(new Date(r.date))} ⬢ ${metaLabel(r.payment)}${r.source === 'membro' ? ' ⬢ casa' : ''}</div>
         </div>
         <button class="btn btn-outline" style="flex:1;" onclick="toggleMemberEdit(${m.id})">Editar dados</button>
@@ -3815,8 +3815,8 @@ function renderMemberDetailScreen() {
       <div style="font-size:13px; color:var(--text-muted); line-height:1.7;">
         ${m.memberCode ? `<div><strong>Código:</strong> <span style="font-family:monospace; color:var(--primary);">${esc(m.memberCode)}</span></div>` : ''}
         ${memberLocLabel(m) ? `<div><strong>Local:</strong> ${memberLocLabel(m)}</div>` : ''}
-        <div><strong>Celular:</strong> ${m.phone ? esc(m.phone) : 'ÔÇö'}</div>
-        <div><strong>CPF:</strong> ${m.cpf ? esc(m.cpf) : 'ÔÇö'}</div>
+        <div><strong>Celular:</strong> ${m.phone ? esc(m.phone) : '—'}</div>
+        <div><strong>CPF:</strong> ${m.cpf ? esc(m.cpf) : '—'}</div>
         <div><strong>E-mail:</strong> ${esc(m.email)}</div>
         <div><strong>Login ativo:</strong> ${m.hasLogin ? 'Sim' : 'Não (aguardando completo)'}</div>
       </div>
@@ -3850,7 +3850,7 @@ function toggleMemberEdit(id) {
   if (box.style.display !== 'none') { box.style.display = 'none'; box.innerHTML = ''; return; }
   const congs = getManageableCongregations(currentUser);
   const congOptions = '<option value="">Sem congregação</option>' + congs.map(c =>
-    `<option value="${c.id}" ${String(m.congregationId) === String(c.id) ? 'selected' : ''}>${esc(c.code)} ÔÇö ${esc(c.name)}</option>`).join('');
+    `<option value="${c.id}" ${String(m.congregationId) === String(c.id) ? 'selected' : ''}>${esc(c.code)} — ${esc(c.name)}</option>`).join('');
   box.style.display = 'block';
   box.innerHTML = `
     <div class="form-group"><label class="form-label">Nome</label><input class="form-input" id="memEditName" value="${esc(m.name)}"></div>
@@ -3987,7 +3987,7 @@ function resetUserPassword(idx) {
       let out;
       try { out = await Api.post('/api/users/' + encodeURIComponent(u.id) + '/reset-password', {}); }
       catch (e) { return apiErrorToast(e); }
-      showModal('Senha Tempor├íria', `Senha tempor├íria de ${u.name}: ${out.temporaryPassword} ÔÇö informe ao fiel por um canal seguro.`);
+      showModal('Senha Temporária', `Senha temporária de ${u.name}: ${out.temporaryPassword} — informe ao fiel por um canal seguro.`);
     });
   } else {
     showToast('Redefinição de senha exige conexão com o servidor', 'warning');
@@ -4026,10 +4026,10 @@ function renderSectorsList() {
   list.innerHTML = sectorsData.map((s, i) => `
     <div class="list-item">
       <div class="list-item-info">
-        <div class="list-item-title">${c.code} ÔÇö ${c.name}</div>
+        <div class="list-item-title">${c.code} — ${c.name}</div>
         <div class="list-item-sub">${s.congregations.length} congregação(ões)</div>
       </div>
-      ${currentUser.role === 'sede' ? `<button class="btn btn-ghost" style="padding:8px; color:var(--error);" onclick="deleteSector(${i})">Ô£ò</button>` : ''}
+      ${currentUser.role === 'sede' ? `<button class="btn btn-ghost" style="padding:8px; color:var(--error);" onclick="deleteSector(${i})">✕</button>` : ''}
     </div>
   `).join('');
 }
@@ -4064,7 +4064,7 @@ function renderCongregationRegisterScreen() {
 
   const sects = getManageableSectors(u);
   $('congRegSector').innerHTML = '<option value="">Selecione o setor</option>' + sects.map(s =>
-    `<option value="${s.id}">${String(s.id).padStart(2,'0')} ÔÇö ${s.name}</option>`
+    `<option value="${s.id}">${String(s.id).padStart(2,'0')} — ${s.name}</option>`
   ).join('');
   // Tesoureiro de setor: trava no próprio setor
   $('congRegSector').disabled = u.role === 'tesoureiro_setor';
@@ -4139,7 +4139,7 @@ function editCongregation(secId, congId) {
   $('congRegAddress').value = c.address || '';
   if ($('congRegPixType')) $('congRegPixType').value = c.pixKeyType || '';
   if ($('congRegPix')) $('congRegPix').value = c.pixKey || '';
-  showToast(`Editando "${c.name}" ÔÇö ajuste e salve`, 'info');
+  showToast(`Editando "${c.name}" — ajuste e salve`, 'info');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -4158,12 +4158,12 @@ function renderCongsList() {
   list.innerHTML = sec.congregations.map((c) => `
     <div class="list-item">
       <div class="list-item-info">
-          <div class="list-item-title" style="font-size:14px;">${r.person?.name || 'ÔÇö'}</div>
+          <div class="list-item-title" style="font-size:14px;">${r.person?.name || '—'}</div>
         <div class="list-item-sub">${c.address || 'Sem endereço'}</div>
         <div class="list-item-sub">PIX: ${c.pixKey ? `${c.pixKey}${c.pixKeyType ? ' (' + c.pixKeyType + ')' : ''}` : '<span style="color:var(--warning);">não informada</span>'}</div>
       </div>
       ${canEdit ? `<button class="btn btn-ghost" style="padding:8px;" title="Editar" onclick="editCongregation(${sec.id}, ${c.id})">Ô£Ä</button>` : ''}
-      ${canDelete ? `<button class="btn btn-ghost" style="padding:8px; color:var(--error);" title="Excluir" onclick="deleteCongregation(${sec.id}, ${c.id})">Ô£ò</button>` : ''}
+      ${canDelete ? `<button class="btn btn-ghost" style="padding:8px; color:var(--error);" title="Excluir" onclick="deleteCongregation(${sec.id}, ${c.id})">✕</button>` : ''}
     </div>
   `).join('');
 }
@@ -4288,7 +4288,7 @@ function renderDayPanel() {
     ? recent.map(r => `
       <div class="list-item" style="padding:8px 0;">
         <div class="list-item-info">
-          <div class="list-item-title" style="font-size:14px;">${r.person?.name || 'ÔÇö'}</div>
+          <div class="list-item-title" style="font-size:14px;">${r.person?.name || '—'}</div>
           <div class="list-item-sub">${r.type} ⬢ ${fmtTime(new Date(r.date))}</div>
         </div>
         <span class="list-item-badge">${fmtMoney(r.value)}</span>
@@ -4411,7 +4411,7 @@ function fillExpenseCongSelect() {
     // Travado na própria congregação
     const sec = sectorsData.find(s => s.id === currentUser.sectorId);
     const cong = sec?.congregations.find(c => c.id === currentUser.congregationId);
-    sel.innerHTML = cong ? `<option value="${currentUser.sectorId}|${currentUser.congregationId}">${cong.code} ÔÇö ${cong.name}</option>` : '';
+    sel.innerHTML = cong ? `<option value="${currentUser.sectorId}|${currentUser.congregationId}">${cong.code} — ${cong.name}</option>` : '';
     sel.disabled = true;
     group.style.display = 'block';
     return;
@@ -4423,7 +4423,7 @@ function fillExpenseCongSelect() {
     : sectorsData.filter(s => s.id === currentUser.sectorId);
   const opts = [];
   allowed.forEach(s => s.congregations.forEach(c => {
-    opts.push(`<option value="${s.id}|${c.id}">Setor ${String(s.id).padStart(2,'0')} ÔÇó ${c.code} ÔÇö ${c.name}</option>`);
+    opts.push(`<option value="${s.id}|${c.id}">Setor ${String(s.id).padStart(2,'0')} • ${c.code} — ${c.name}</option>`);
   }));
   sel.innerHTML = opts.join('');
   sel.disabled = false;
@@ -4629,7 +4629,7 @@ function renderExpenseList(expenses) {
         <button class="btn btn-outline" style="padding:4px 10px; font-size:11px; color:var(--error);" onclick="reviewExpenseItem('${e.id}','reject')">Rejeitar</button>
       </div>`;
     } else if (isCong && needsReview) {
-      reviewActions = `<div style="margin-top:6px; font-size:11px; color:var(--accent-dark); font-weight:600;">Aguardando aprova├º├úo do setor ÔÇö voc├¬ n├úo pode aprovar as pr├│prias contas.</div>`;
+      reviewActions = `<div style="margin-top:6px; font-size:11px; color:var(--accent-dark); font-weight:600;">Aguardando aprovação do setor — você não pode aprovar as próprias contas.</div>`;
     }
     const note = e.reviewNote ? `<div class="list-item-sub" style="color:var(--text-muted);"><strong>${canceled ? 'Motivo do cancelamento:' : 'Obs. do setor:'}</strong> ${esc(e.reviewNote)}</div>` : '';
     const cancelButton = canceled
@@ -4641,7 +4641,7 @@ function renderExpenseList(expenses) {
           <div class="list-item-title">${e.category} ${expenseReviewBadge(e)}</div>
           <div class="list-item-sub">${e.description ? e.description + ' ⬢ ' : ''}${paymentLabel(expensePayment(e))} ⬢ ${fmtDate(new Date(e.date))}${local ? ' ⬢ ' + local : ''}</div>
           ${note}
-          ${e.comprovante ? `<button class="btn btn-ghost" style="padding:2px 8px; font-size:11px; color:var(--primary);" onclick="viewComprovante('${e.id}')">­ƒôÄ Comprovante</button>` : ''}
+          ${e.comprovante ? `<button class="btn btn-ghost" style="padding:2px 8px; font-size:11px; color:var(--primary);" onclick="viewComprovante('${e.id}')">📎 Comprovante</button>` : ''}
           ${reviewActions}
         </div>
         <span class="list-item-badge" style="background:${canceled ? '#9ca3af' : 'var(--error)'}; color:white;">${fmtMoney(e.value)}</span>
@@ -4686,7 +4686,7 @@ $('btnAddExpense')?.addEventListener('click', async () => {
   // Confirmação antes de salvar (evita retrabalho/reabertura)
   const _sec = (sectorsData||[]).find(s => String(s.id) === String(sectorId));
   const _cong = _sec ? (_sec.congregations||[]).find(c => String(c.id) === String(congregationId)) : null;
-  const _dest = _cong ? (_cong.code + ' - ' + _cong.name) : (_sec ? _sec.name : 'ÔÇö');
+  const _dest = _cong ? (_cong.code + ' - ' + _cong.name) : (_sec ? _sec.name : '—');
   const _ok = await confirmModalHtml('Confirmar lançamento de despesa', `
     <div style="text-align:left; font-size:13px; line-height:1.55;">
       <p style="margin:0 0 10px; color:var(--text-muted);">Confira os dados antes de salvar. Isso evita lançamento errado e retrabalho.</p>
@@ -4756,7 +4756,7 @@ $('btnAddExpense')?.addEventListener('click', async () => {
   $('expDesc').value = '';
   if ($('expPayment')) $('expPayment').value = 'dinheiro';
   resetComprovante();
-  showToast(queued ? 'Sem internet ÔÇö despesa salva no aparelho e ser├í enviada depois' : 'Despesa lan├ºada!', queued ? 'warning' : 'success');
+  showToast(queued ? 'Sem internet — despesa salva no aparelho e será enviada depois' : 'Despesa lançada!', queued ? 'warning' : 'success');
 
   // Verifica limite de 40% da semana para a congregação da despesa
   const sums = weekSumsFor(scopeCong(sectorId, congregationId), weekStartDate(exp.date));
@@ -4891,7 +4891,7 @@ function exportWeeklyExcel() {
     ['RECEITAS POR TIPO', 'Valor (R$)'],
     ...Object.entries(byType).map(([t, v]) => [t, v]),
     ['TOTAL RECEITAS', income],
-    ['Ôå│ D├¡zimos/ofertas de casa (membros)', receipts.filter(r => r.source === 'membro').reduce((s,r)=>s+r.value,0)],
+    ['↳ Dízimos/ofertas de casa (membros)', receipts.filter(r => r.source === 'membro').reduce((s,r)=>s+r.value,0)],
     [],
     ['DESPESAS POR CATEGORIA', 'Valor (R$)'],
     ...Object.entries(byCat).map(([c, v]) => [c, v]),
@@ -4903,7 +4903,7 @@ function exportWeeklyExcel() {
     ['Limite permitido (40% das receitas)', income * EXPENSE_LIMIT_RATIO],
     ['% Despesas / Receitas', `${Math.round(ratio * 100)}%`],
     ['Situação', expenseTotal > income * EXPENSE_LIMIT_RATIO ? 'EXCEDIDO' : 'Dentro do limite'],
-    ['Justificativa do excedente', currentWeekJustification() || (expenseTotal > income * EXPENSE_LIMIT_RATIO ? '(n├úo informada)' : 'ÔÇö')]
+    ['Justificativa do excedente', currentWeekJustification() || (expenseTotal > income * EXPENSE_LIMIT_RATIO ? '(não informada)' : '—')]
   ];
   const wsRes = XLSX.utils.aoa_to_sheet(resRows);
   wsRes['!cols'] = [{wch:30},{wch:16}];
@@ -4938,7 +4938,7 @@ function printWeekly() {
       .total { font-size: 15px; font-weight: bold; }
       .bal { font-size: 16px; font-weight: bold; color: #2E7D32; }
     </style></head><body>
-    <h1>ASSEMBLEIA DE DEUS MISS├òES ÔÇö Fechamento Semanal</h1>
+    <h1>ASSEMBLEIA DE DEUS MISS├òES — Fechamento Semanal</h1>
     <div class="meta">
       Período (Seg a Dom): ${start.toLocaleDateString('pt-BR')} a ${end.toLocaleDateString('pt-BR')} ⬢
       Gerado em: ${fmtDate()} ${fmtTime()} ⬢ Responsável: ${currentUser?.name || ''}
@@ -4970,7 +4970,7 @@ function printWeekly() {
         <tr><td>Limite permitido (40% das receitas)</td><td class="right">${fmtMoney(income * EXPENSE_LIMIT_RATIO)}</td></tr>
         <tr><td>% Despesas / Receitas</td><td class="right">${income > 0 ? Math.round((expenseTotal / income) * 100) : (expenseTotal > 0 ? 100 : 0)}%</td></tr>
         <tr><td><strong>Situação</strong></td><td class="right" style="color:${expenseTotal > income * EXPENSE_LIMIT_RATIO ? '#C62828' : '#2E7D32'}; font-weight:bold;">${expenseTotal > income * EXPENSE_LIMIT_RATIO ? 'EXCEDIDO' : 'Dentro do limite'}</td></tr>
-        <tr><td>Justificativa do excedente</td><td class="right">${currentWeekJustification() || (expenseTotal > income * EXPENSE_LIMIT_RATIO ? '(n├úo informada)' : 'ÔÇö')}</td></tr>
+        <tr><td>Justificativa do excedente</td><td class="right">${currentWeekJustification() || (expenseTotal > income * EXPENSE_LIMIT_RATIO ? '(não informada)' : '—')}</td></tr>
       </tbody>
     </table>
     <script>setTimeout(()=>window.print(),300)<\/script>
@@ -4987,7 +4987,7 @@ function renderDashboard() {
   }
 
   // Popula filtros de setor/congregação conforme o escopo do perfil.
-  // Coletor e tesoureiro de congrega├º├úo: SEM vis├úo de setor ÔÇö s├│ a pr├│pria congrega├º├úo.
+  // Coletor e tesoureiro de congregação: SEM visão de setor — só a própria congregação.
   const u = currentUser;
   const secGroup = $('dashSectorGroup');
   const congGroup = $('dashCongGroup');
@@ -5002,7 +5002,7 @@ function renderDashboard() {
     const sec = sectorsData.find(s => s.id === u.sectorId);
     const cong = sec?.congregations.find(c => c.id === u.congregationId);
     congSel.innerHTML = cong
-      ? `<option value="${u.congregationId}">${cong.code} ÔÇö ${cong.name}</option>`
+      ? `<option value="${u.congregationId}">${cong.code} — ${cong.name}</option>`
       : '<option value="">Sem congregação vinculada</option>';
     congSel.value = String(u.congregationId ?? '');
     congSel.disabled = true;
@@ -5014,7 +5014,7 @@ function renderDashboard() {
       ? sectorsData
       : sectorsData.filter(s => s.id === u.sectorId);
     secSel.innerHTML = '<option value="">Todos</option>' + scopedSectors.map(s =>
-      `<option value="${c.id}">${String(c.secId).padStart(2,'0')} ÔÇó ${c.code} ÔÇö ${c.name}</option>`
+      `<option value="${c.id}">${String(c.secId).padStart(2,'0')} • ${c.code} — ${c.name}</option>`
     ).join('');
     // Se só há um setor no escopo, fixa nele
     if (scopedSectors.length === 1) secSel.value = String(scopedSectors[0].id);
@@ -5029,7 +5029,7 @@ function renderDashboard() {
     });
     const prevCong = congSel.value;
     congSel.innerHTML = '<option value="">Todas</option>' + congList.map(c =>
-      `<option value="${c.id}">${String(c.secId).padStart(2,'0')} ÔÇó ${c.code} ÔÇö ${c.name}</option>`
+      `<option value="${c.id}">${String(c.secId).padStart(2,'0')} • ${c.code} — ${c.name}</option>`
     ).join('');
     if (prevCong && congList.some(c => String(c.id) === prevCong)) congSel.value = prevCong;
     else congSel.value = '';
@@ -5141,7 +5141,7 @@ function renderDashExpenses(expenses, incomeTotal) {
     return `
       <div class="list-item">
         <div class="list-item-info">
-          <div class="list-item-title">${e.category}${e.description ? ' ÔÇö ' + e.description : ''} ${expenseReviewBadge(e)}</div>
+          <div class="list-item-title">${e.category}${e.description ? ' — ' + e.description : ''} ${expenseReviewBadge(e)}</div>
           <div class="list-item-sub">${fmtDate(new Date(e.date))} ⬢ ${s ? String(s.id).padStart(2,'0') : '?'}/${c ? c.code : '?'}${e.createdBy ? ' ⬢ ' + e.createdBy : ''}${isCanceledExpense(e) && e.reviewNote ? ' ⬢ ' + esc(e.reviewNote) : ''}</div>
         </div>
         <span class="list-item-badge" style="background:${isCanceledExpense(e) ? '#9ca3af' : 'var(--error)'}; color:white;">${fmtMoney(e.value)}</span>
@@ -5169,7 +5169,7 @@ function groupBy(list, keyFn) {
 }
 
 // ============ PORTAL DO MEMBRO ============
-// ============ CADASTRO OBRIGAT├ôRIO DO MEMBRO (1┬║ acesso) ============
+// ============ CADASTRO OBRIGATÓRIO DO MEMBRO (1┬║ acesso) ============
 // Base de dados do membro usada pelos demais módulos (identificação, relatórios, WhatsApp).
 let memberProfileEditing = false;
 
@@ -5259,7 +5259,7 @@ function renderMemberProfileSection() {
     ['CEP', p.cep],
     ['Nº da residência', p.addressNumber],
     ['Telefone / WhatsApp', p.phone]
-  ].map(([label, val]) => `<div class="list-item"><div class="list-item-info"><div class="list-item-sub">${label}</div><div class="list-item-title">${val || 'ÔÇö'}</div></div></div>`).join('');
+  ].map(([label, val]) => `<div class="list-item"><div class="list-item-info"><div class="list-item-sub">${label}</div><div class="list-item-title">${val || '—'}</div></div></div>`).join('');
   $('memberProfileCard').style.display = 'block';
   $('memberProfileView').innerHTML = rows;
 }
@@ -5330,7 +5330,7 @@ function renderMemberPortal() {
   const sec = sectorsData.find(s => s.id === currentUser.sectorId);
   const cong = sec?.congregations.find(c => c.id === currentUser.congregationId);
   $('memberSubtitle').textContent = cong
-      ? `${String(sec.id).padStart(2,'0')} ÔÇö ${sec.name} ÔÇó ${cong.code} ÔÇö ${cong.name}`
+      ? `${String(sec.id).padStart(2,'0')} — ${sec.name} • ${cong.code} — ${cong.name}`
     : (currentUser.email || '');
   renderMemberQR(code);
   renderMemberGive();
@@ -5353,7 +5353,7 @@ function renderMemberGive() {
   const box = $('memberPixBox');
   if (!box) return;
   const { cong, pixKey, pixKeyType } = memberCongregationPix();
-  const congName = cong ? `${cong.code} ÔÇö ${cong.name}` : (currentUser?.congregationName || '');
+  const congName = cong ? `${cong.code} — ${cong.name}` : (currentUser?.congregationName || '');
   if (!pixKey) {
     box.innerHTML = `
       <div style="border:1px solid var(--warning); border-radius:8px; padding:12px; background:#FFF7E6;">
@@ -5383,7 +5383,7 @@ function renderMemberGive() {
   const qr = $('memberPixQr');
   if (qr) {
     if (typeof QRCode === 'undefined') {
-      qr.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">QR indispon├¡vel offline ÔÇö use o copia-e-cola.</div>';
+      qr.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">QR indisponível offline — use o copia-e-cola.</div>';
     } else {
       qr.innerHTML = '';
       new QRCode(qr, { text: code, width: 168, height: 168, colorDark: '#1a1a1a', colorLight: '#ffffff' });
@@ -5391,7 +5391,7 @@ function renderMemberGive() {
   }
 }
 
-// ---- PIX BR Code (EMV┬« QRCPS-MPM) ÔÇö gera o "copia-e-cola" a partir da chave ----
+// ---- PIX BR Code (EMV┬« QRCPS-MPM) — gera o "copia-e-cola" a partir da chave ----
 function pixField(id, value) {
   const v = String(value ?? '');
   return id + String(v.length).padStart(2, '0') + v;
@@ -5504,7 +5504,7 @@ async function submitMemberGive() {
   }
   $('memGiveValue').value = '';
   $('memGiveNote').value = '';
-  showToast('Relat├│rio exportado!', 'success');
+  showToast('Relatrio exportado!', 'success');
   renderMemberGive();
   renderMemberReceipts();
 }
@@ -5648,7 +5648,7 @@ function renderDayChart(containerId, filtered) {
   `;
 }
 
-// Resumo por dia da semana (segunda a domingo da semana corrente) ÔÇö coletado por data.
+// Resumo por dia da semana (segunda a domingo da semana corrente) — coletado por data.
 // Visível para sede, tesoureiro de setor e tesoureiro de congregação (módulos de setor/congregação/admin).
 function canViewWeekSummary(user) {
   return !!user && ['sede', 'tesoureiro_setor', 'tesoureiro_congregacao'].includes(user.role);
@@ -5707,7 +5707,7 @@ function renderWeekSummary(filtered) {
   const WD = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   const today = dateKey(new Date());
   const total = keys.reduce((s, k) => s + days[k].value, 0);
-  $('weekSummaryRange').textContent = `${fmtDate(days[keys[0]].date)} ÔÇô ${fmtDate(days[keys[6]].date)}`;
+  $('weekSummaryRange').textContent = `${fmtDate(days[keys[0]].date)} – ${fmtDate(days[keys[6]].date)}`;
   $('weekSummaryList').innerHTML = keys.map(key => {
     const item = days[key];
     const label = `${WD[item.date.getDay()]} ${key.slice(8, 10)}/${key.slice(5, 7)}`;
@@ -5737,7 +5737,7 @@ function renderDashResults(filtered) {
     return `
       <div class="list-item" onclick="viewReceiptDetail('${r.id}')">
         <div class="list-item-info">
-      <div class="list-item-title" style="font-size:13px;">${esc(cong.code)} ÔÇö ${esc(cong.name)}</div>
+      <div class="list-item-title" style="font-size:13px;">${esc(cong.code)} — ${esc(cong.name)}</div>
           <div class="list-item-sub">${r.type} ⬢ ${fmtDate(new Date(r.date))} ⬢ ${s ? String(s.id).padStart(2,'0') : '?'}/${c ? c.code : '?'}</div>
         </div>
         <span class="list-item-badge">${fmtMoney(r.value)}</span>
@@ -5745,7 +5745,7 @@ function renderDashResults(filtered) {
   }).join('') + (filtered.length > 50 ? `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:10px;">Mostrando 50 de ${filtered.length}. Refine os filtros para ver mais.</div>` : '');
 }
 
-// Relat├│rio Excel ÔÇö dados filtrados
+// Relatório Excel — dados filtrados
 function exportDashboardExcel() {
   if (typeof XLSX === 'undefined') return showToast('Biblioteca Excel não carregada', 'error');
   const filtered = applyDashFilters();
@@ -5795,7 +5795,7 @@ function exportDashboardExcel() {
   showToast('Relatório exportado!', 'success');
 }
 
-// Relat├│rio Excel ÔÇö resumo executivo
+// Relatório Excel — resumo executivo
 function exportDashboardSummaryExcel() {
   if (typeof XLSX === 'undefined') return showToast('Biblioteca Excel não carregada', 'error');
   const filtered = applyDashFilters();
@@ -5819,7 +5819,7 @@ function exportDashboardSummaryExcel() {
     ['Responsável:', currentUser?.name || ''],
     [],
     ['TOTAL RECEBIDO', filtered.length, total],
-    (() => { const mr = filtered.filter(r => r.source === 'membro'); return ['Ôå│ D├¡zimos/ofertas de casa (membros)', mr.length, mr.reduce((s,r)=>s+r.value,0)]; })(),
+    (() => { const mr = filtered.filter(r => r.source === 'membro'); return ['↳ Dízimos/ofertas de casa (membros)', mr.length, mr.reduce((s,r)=>s+r.value,0)]; })(),
     ...(canViewExpenses(currentUser) ? [
       ['TOTAL DESPESAS', countedExpenses.length, expTotal],
       ['SALDO (Recebido - Despesas)', '', total - expTotal]
@@ -5875,7 +5875,7 @@ function printDashboard() {
       .summary div { display: inline-block; margin-right: 20px; }
       @media print { button { display: none; } }
     </style></head><body>
-    <h1>ASSEMBLEIA DE DEUS MISS├òES ÔÇö Relat├│rio de Recebimentos</h1>
+    <h1>ASSEMBLEIA DE DEUS MISS├òES — Relatório de Recebimentos</h1>
     <div class="meta">
       Período: ${$('dashDateFrom').value || 'início'} a ${$('dashDateTo').value || 'hoje'} ⬢
       Gerado em: ${fmtDate()} ${fmtTime()} ⬢ Responsável: ${currentUser?.name || ''}
@@ -5923,7 +5923,7 @@ function printDashboard() {
   w.document.close();
 }
 
-// ============ VIS├âO GERAL POR SEMANA (congrega├º├Áes abertas/fechadas + setorÔåÆsede) ============
+// ============ VIS├âO GERAL POR SEMANA (congregações abertas/fechadas + setor→sede) ============
 // Regra de FECHAMENTO (bloqueio/justificativa): mantém 40% (existente). 
 // Regra de ALERTA (indicador, sem bloqueio): configurável pela Sede (padrão 60%).
 const EXPENSE_LIMIT_RATIO = 0.40;
@@ -6151,7 +6151,7 @@ function scopeSector(sectorId) {
 // Formas de pagamento (entradas: dinheiro/pix/cartao; saídas: dinheiro/pix/outros)
 const PAYMENT_LABELS = { dinheiro: 'Dinheiro', pix: 'PIX', cartao: 'Cartão/POS', outros: 'Outros' };
 const PAYMENT_LABELS_IN = { dinheiro: 'Dinheiro (espécie)', pix: 'PIX', cartao: 'Cartão/POS' };
-function paymentLabel(p) { return PAYMENT_LABELS[p] || p || 'ÔÇö'; }
+function paymentLabel(p) { return PAYMENT_LABELS[p] || p || '—'; }
 function receiptPayment(r) { return (r && r.payment) || 'dinheiro'; }
 function expensePayment(e) { return (e && e.payment) || 'dinheiro'; }
 function sumByPayment(arr, getPay) {
@@ -6266,7 +6266,7 @@ function statusBadge(st) {
   return '<span style="background:#ccc; color:#333; padding:2px 8px; border-radius:10px; font-size:11px;">Aberta</span>';
 }
 
-// ============ M├ôDULO SEDE: RECEBIMENTO SEMANAL DOS SETORES ============
+// ============ MÓDULO SEDE: RECEBIMENTO SEMANAL DOS SETORES ============
 // Mostra, para as últimas semanas, quais congregações ainda estão em aberto e
 // quais já fecharam/prestaram contas, nos dois estágios:
 //   congregação -> setor (fechamento/validação)
@@ -6345,7 +6345,7 @@ function overviewCongRow(sec, cong, week) {
     : 'Sem movimentos na semana';
   return `<div class="list-item" style="align-items:flex-start; padding:8px 0;">
     <div class="list-item-info">
-      <div class="list-item-title" style="font-size:13px;">${esc(cong.code)} ÔÇö ${esc(cong.name)}</div>
+      <div class="list-item-title" style="font-size:13px;">${esc(cong.code)} — ${esc(cong.name)}</div>
       <div class="list-item-sub">${money}${cong.exceeded ? ' ⬢ <span style="color:var(--error); font-weight:700;">EXCEDEU 40%</span>' : ''}</div>
     </div>
     <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
@@ -6362,7 +6362,7 @@ function overviewSectorBlock(sec, week) {
   // O setor não visualiza o andamento da prestação na sede (instância superior).
   const p = isSede ? sec.prestacao : null;
   const toSedeHtml = isSede
-    ? `<div style="margin-top:2px;">Setor ÔåÆ sede: ${p ? statusBadgePrestacao(p.status) : statusBadgePrestacao('open')}</div>`
+    ? `<div style="margin-top:2px;">Setor → sede: ${p ? statusBadgePrestacao(p.status) : statusBadgePrestacao('open')}</div>`
     : '';
   const allValidated = sec.totals.congregations > 0 && sec.totals.validated === sec.totals.congregations;
   const congRows = (sec.congregations || []).map(cong => overviewCongRow(sec, cong, week)).join('')
@@ -6395,11 +6395,11 @@ function overviewSectorBlock(sec, week) {
   return `<div style="border:1px solid #eee; border-radius:10px; padding:10px; margin-top:8px; background:#fff;">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
       <div>
-        <div style="font-size:12px; color:var(--text-muted);">${wk ? esc(wk.label) : ''}${period ? ' ÔÇó ' + period : ''}</div>
+        <div style="font-size:12px; color:var(--text-muted);">${wk ? esc(wk.label) : ''}${period ? ' • ' + period : ''}</div>
         <div style="font-size:11px; color:var(--text-muted);">Congregações: ${sec.totals.open} aberta(s) ⬢ ${sec.totals.closed} fechada(s) ⬢ ${sec.totals.validated} validada(s)</div>
       </div>
       <div style="text-align:right; font-size:11px;">
-        <div>Congrega├º├úo ÔåÆ setor: ${statusBadge(sec.sectorStatus)}</div>
+        <div>Congregação → setor: ${statusBadge(sec.sectorStatus)}</div>
         ${toSedeHtml}
       </div>
     </div>
@@ -6417,7 +6417,7 @@ function overviewWeekBlock(week) {
   const isCong = role === 'tesoureiro_congregacao';
   const isSede = role === 'sede';
 
-  // Congrega├º├úo v├¬ somente a pr├│pria congrega├º├úo ÔÇö sem r├│tulo/totais de setor.
+  // Congregação vê somente a própria congregação — sem rótulo/totais de setor.
   // Setor vê somente o próprio setor — sem movimentação da sede.
   const rowsHtml = (week.sectors || []).map(sec => {
     if (isCong) return (sec.congregations || []).map(cong => overviewCongRow(sec, cong, week)).join('');
@@ -6449,11 +6449,11 @@ function renderWeeklyOverview() {
   if (!list) return;
   if (!weeklyOverview || !weeklyOverview.weeks || !weeklyOverview.weeks.length) {
     list.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">Nenhuma semana para exibir.</div>';
-    if (meta) meta.textContent = 'ÔÇö';
+    if (meta) meta.textContent = '—';
     return;
   }
   if (meta) {
-    meta.textContent = `├Ültimas ${weeklyOverview.weeks.length} semanas ÔÇó refer├¬ncia ${weeklyOverview.anchorWeekNumber}/${weeklyOverview.anchorWeekYear}`;
+    meta.textContent = `Últimas ${weeklyOverview.weeks.length} semanas • referência ${weeklyOverview.anchorWeekNumber}/${weeklyOverview.anchorWeekYear}`;
   }
   list.innerHTML = weeklyOverview.weeks.map(overviewWeekBlock).join('');
 }
@@ -6614,7 +6614,7 @@ function renderAdminWeeklyTable() {
     if (status !== 'received') pending++;
   const sentAt = p && p.submittedAt ? new Date(p.submittedAt).toLocaleString('pt-BR') : '';
     const recvAt = p && p.receivedAt ? new Date(p.receivedAt).toLocaleString('pt-BR')
-      : (p && status === 'received' && p.reviewedAt ? new Date(p.reviewedAt).toLocaleString('pt-BR') : 'ÔÇö');
+      : (p && status === 'received' && p.reviewedAt ? new Date(p.reviewedAt).toLocaleString('pt-BR') : '—');
     const b = (label, color, call) => `<button type="button" class="btn btn-ghost" style="padding:3px 8px; font-size:11px; ${color ? 'color:' + color + ';' : ''}" onclick="${call}">${label}</button>`;
     let actions = '<span style="font-size:11px; color:var(--text-muted);">Sem prestação</span>';
     if (p) {
@@ -6623,7 +6623,7 @@ function renderAdminWeeklyTable() {
       else actions = b('Reabrir', '', `overviewReopenPrestacao('${p.id}')`);
     }
     return `<tr>
-      <td style="padding:6px; border:1px solid var(--border);">${esc(c.code)} ÔÇö ${esc(c.name)}</td>
+      <td style="padding:6px; border:1px solid var(--border);">${esc(c.code)} — ${esc(c.name)}</td>
       <td style="padding:8px; border:1px solid var(--border); text-align:center;">${statusBadgePrestacao(status)}</td>
       <td style="padding:6px; border:1px solid var(--border); text-align:center; color:${c.exceeded ? 'var(--error)' : 'inherit'};">${Math.round(sedeNum(c.ratio) * 100)}%${c.exceeded ? ' ÔÜá' : ''}</td>
       <td style="padding:6px; border:1px solid var(--border); text-align:center; color:${c.exceeded ? 'var(--error)' : 'inherit'};">${Math.round(sedeNum(c.ratio) * 100)}%${c.exceeded ? ' ÔÜá' : ''}</td>
@@ -6678,7 +6678,7 @@ function sedeSectorState(sec) {
   if (st === 'approved') return '<span style="background:var(--success); color:white; padding:2px 8px; border-radius:10px; font-size:11px;">Aprovada</span>';
   if (st === 'submitted') return '<span style="background:var(--gold,#D4A843); color:#1A1A1A; padding:2px 8px; border-radius:10px; font-size:11px;">Enviada (aguardando sede)</span>';
   if (st === 'rejected') return { key: 'rejected', label: 'Devolvido ao setor', color: 'var(--error)', bg: '#ffebee' };
-  if (sec.closure) return { key: 'closed', label: 'Fechado ÔÇö sem presta├º├úo', color: '#6d4c41', bg: '#efebe9' };
+  if (sec.closure) return { key: 'closed', label: 'Fechado — sem prestação', color: '#6d4c41', bg: '#efebe9' };
   return { key: 'open', label: 'Em aberto', color: '#616161', bg: '#f5f5f5' };
 }
 
@@ -6841,7 +6841,7 @@ function sedeSectorCardHtml(sec) {
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
       <div style="flex:1; min-width:200px;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <strong>${esc(sec.sectorCode)} ÔÇö ${esc(sec.sectorName)}</strong>
+          <strong>${esc(sec.sectorCode)} — ${esc(sec.sectorName)}</strong>
           <span style="background:${state.bg}; color:${state.color}; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700;">${state.label}</span>
           ${divChip}
         </div>
@@ -6850,8 +6850,8 @@ function sedeSectorCardHtml(sec) {
           ${sentAt ? ` ⬢ Enviado em ${sentAt}` : ''}${recvAt ? ` ⬢ Recebido em ${recvAt}` : ''}
         </div>
         <div style="display:flex; gap:14px; flex-wrap:wrap; margin-top:6px; font-size:12px;">
-          <span>Caixa: <strong>${p ? money(b.declCash) : 'ÔÇö'}</strong></span>
-          <span>PIX/POS: <strong>${p ? money(b.declPix) : 'ÔÇö'}</strong></span>
+          <span>Caixa: <strong>${p ? money(b.declCash) : '—'}</strong></span>
+          <span>PIX/POS: <strong>${p ? money(b.declPix) : '—'}</strong></span>
           <span>Receitas: <strong>${money(b.income)}</strong></span>
           <span>Despesas: <strong style="color:var(--error);">${money(b.expense)}</strong></span>
         </div>
@@ -6880,7 +6880,7 @@ function closeSedeAttendance() {
 }
 
 function sedeDiffHtml(diff) {
-  if (diff == null) return '<span style="color:var(--text-muted);">ÔÇö</span>';
+  if (diff == null) return '<span style="color:var(--text-muted);">—</span>';
   const ok = Math.abs(diff) <= SEDE_TOLERANCE;
   const color = ok ? 'var(--success)' : 'var(--error)';
   const sign = diff > 0 ? '+' : '';
@@ -6908,11 +6908,11 @@ function sedeCongregationRows(sec) {
       <th style="text-align:center; padding:6px; border:1px solid var(--border);">%</th>
     </tr></thead>
     <tbody>${congs.map((c) => `<tr>
-      <td style="padding:4px 0;">${String(sec.id).padStart(2, '0')} ÔÇö ${sec.name}</td>
+      <td style="padding:4px 0;">${String(sec.id).padStart(2, '0')} — ${sec.name}</td>
       <td style="padding:6px; border:1px solid var(--border); text-align:center;">${statusBadge(c.status)}</td>
       <td style="padding:6px; border:1px solid var(--border); text-align:right;">${money(c.income)}</td>
       <td style="padding:6px; border:1px solid var(--border); text-align:right; color:var(--error);">${money(c.expense)}</td>
-      <td style="padding:4px 0;">${String(sec.id).padStart(2, '0')} ÔÇö ${sec.name}</td>
+      <td style="padding:4px 0;">${String(sec.id).padStart(2, '0')} — ${sec.name}</td>
     </tr>`).join('')}</tbody>
   </table></div>`;
 }
@@ -6937,10 +6937,10 @@ function renderSedeAttendance() {
   const batimento = `
     <div class="confirm-grid" style="grid-template-columns:repeat(3,1fr); margin-top:8px;">
       <div class="confirm-item"><div class="confirm-label">Caixa esperado</div><div class="confirm-value">${money(b.expCash)}</div></div>
-      <div class="confirm-item"><div class="confirm-label">Caixa declarado</div><div class="confirm-value">${p ? money(b.declCash) : 'ÔÇö'}</div></div>
+      <div class="confirm-item"><div class="confirm-label">Caixa declarado</div><div class="confirm-value">${p ? money(b.declCash) : '—'}</div></div>
       <div class="confirm-item"><div class="confirm-label">Diferença caixa</div><div class="confirm-value">${sedeDiffHtml(b.diffCash)}</div></div>
       <div class="confirm-item"><div class="confirm-label">PIX/POS esperado</div><div class="confirm-value">${money(b.expPix)}</div></div>
-      <div class="confirm-item"><div class="confirm-label">PIX/POS declarado</div><div class="confirm-value">${p ? money(b.declPix) : 'ÔÇö'}</div></div>
+      <div class="confirm-item"><div class="confirm-label">PIX/POS declarado</div><div class="confirm-value">${p ? money(b.declPix) : '—'}</div></div>
       <div class="confirm-item"><div class="confirm-label">Diferença PIX/POS</div><div class="confirm-value">${sedeDiffHtml(b.diffPix)}</div></div>
     </div>
     <div class="confirm-grid" style="grid-template-columns:repeat(3,1fr); margin-top:8px;">
@@ -6976,7 +6976,7 @@ function renderSedeAttendance() {
   const timeline = p ? `
     <div style="font-size:12px; color:var(--text-muted); margin-top:10px; line-height:1.7;">
       ${p.submittedAt ? `Enviado pelo setor em <strong>${new Date(p.submittedAt).toLocaleString('pt-BR')}</strong><br>` : ''}
-      ${p.reviewedAt ? `Analisado por <strong>${esc(p.reviewedBy || 'ÔÇö')}</strong> em ${new Date(p.reviewedAt).toLocaleString('pt-BR')}<br>` : ''}
+      ${p.reviewedAt ? `Analisado por <strong>${esc(p.reviewedBy || '—')}</strong> em ${new Date(p.reviewedAt).toLocaleString('pt-BR')}<br>` : ''}
       ${p.receivedAt ? `Recebido pela sede em <strong>${new Date(p.receivedAt).toLocaleString('pt-BR')}</strong>` : ''}
     </div>` : '';
 
@@ -6989,14 +6989,14 @@ function renderSedeAttendance() {
   card.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
       <div>
-        <h3 class="card-title" style="margin:0;">${esc(sec.sectorCode)} ÔÇö ${esc(sec.sectorName)}</h3>
+        <h3 class="card-title" style="margin:0;">${esc(sec.sectorCode)} — ${esc(sec.sectorName)}</h3>
         <div style="font-size:12px; color:var(--text-muted);">${wk ? esc(wk.label) : ''}${period ? ' ⬢ ' + period : ''}</div>
       </div>
     <button type="button" class="btn btn-ghost" style="padding:4px 8px; font-size:11px;" onclick="${viewCall}">Ver</button>
     </div>
     <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
       <span style="background:${state.bg}; color:${state.color}; padding:3px 10px; border-radius:10px; font-size:12px; font-weight:700;">${state.label}</span>
-      ${b.hasDivergence ? '<span style="background:#ffebee; color:var(--error); padding:3px 10px; border-radius:10px; font-size:12px; font-weight:700;">Batimento divergente ÔÇö confira antes de receber</span>' : ''}
+      ${b.hasDivergence ? '<span style="background:#ffebee; color:var(--error); padding:3px 10px; border-radius:10px; font-size:12px; font-weight:700;">Batimento divergente — confira antes de receber</span>' : ''}
     </div>
     ${p ? batimento : `<div style="margin-top:10px; padding:10px; background:var(--bg); border-radius:8px; font-size:13px; color:var(--text-muted);">O setor ainda não enviou a prestação desta semana. Você pode acompanhar o andamento das congregações abaixo.</div>`}
     ${docs}
@@ -7065,7 +7065,7 @@ function renderWeeklyClosurePanel() {
         <div class="confirm-item"><div class="confirm-label">Limite (40%)</div><div class="confirm-value" id="clLimit">${fmtMoney(sums.income * EXPENSE_LIMIT_RATIO)}</div></div>
       </div>`;
     if (sums.exceeded) {
-      html += `<div style="margin-top:10px; padding:8px; background:#fff5f5; border-radius:8px; font-size:13px; color:var(--error);">Despesas acima de 40% das receitas. ├ë obrigat├│ria a justificativa para fechar a semana.</div>`;
+      html += `<div style="margin-top:10px; padding:8px; background:#fff5f5; border-radius:8px; font-size:13px; color:var(--error);">Despesas acima de 40% das receitas. É obrigatória a justificativa para fechar a semana.</div>`;
     }
     const pendingExp = pendingExpensesInWeek(scopeCong(currentUser.sectorId, currentUser.congregationId), week);
     if (!cl) {
@@ -7105,7 +7105,7 @@ function renderWeeklyClosurePanel() {
       html += `
         <div class="list-item" style="align-items:flex-start;">
           <div class="list-item-info">
-            <div class="list-item-title">${cong.code} ÔÇö ${cong.name}</div>
+            <div class="list-item-title">${cong.code} — ${cong.name}</div>
             <div class="list-item-sub">Rec. ${fmtMoney(sums.income)} ⬢ Desp. ${fmtMoney(sums.expense)} ⬢ ${Math.round(sums.ratio * 100)}% ${sums.exceeded ? '⬢ <span style="color:var(--error); font-weight:700;">EXCEDEU 40%</span>' : ''}</div>
             ${cl && cl.justification ? `<div class="list-item-sub" style="color:var(--text-muted);"><strong>Just.:</strong> ${cl.justification}</div>` : ''}
             ${pendingExpensesBlock(pendingExp)}
@@ -7117,7 +7117,7 @@ function renderWeeklyClosurePanel() {
     const sectorSums = weekSumsFor(scopeSector(sector.id), week);
     const sectorCl = getClosureFor('setor', sector.id, null, week);
     html += `<div style="margin-top:14px; padding-top:12px; border-top:1px solid #eee; font-size:13px;">
-      <strong>Setor ${String(sector.id).padStart(2, '0')} ÔÇö ${sector.name}</strong><br>
+      <strong>Setor ${String(sector.id).padStart(2, '0')} — ${sector.name}</strong><br>
       Receitas ${fmtMoney(sectorSums.income)} ⬢ Despesas ${fmtMoney(sectorSums.expense)} ⬢ ${Math.round(sectorSums.ratio * 100)}% ${sectorSums.exceeded ? '<span style="color:var(--error); font-weight:700;">(EXCEDEU 40%)</span>' : ''}
     </div>`;
     if (sectorCl) {
@@ -7144,7 +7144,7 @@ function renderWeeklyClosurePanel() {
     totIncome += sums.income; totExpense += sums.expense;
     totValidated += validated; totCongs += sec.congregations.length;
     summaryRows += `<tr>
-      <td style="padding:4px 0;">${String(sec.id).padStart(2, '0')} ÔÇö ${sec.name}</td>
+      <td style="padding:4px 0;">${String(sec.id).padStart(2, '0')} — ${sec.name}</td>
       <td style="text-align:right;">${fmtMoney(sums.income)}</td>
       <td style="text-align:right; color:var(--error);">${fmtMoney(sums.expense)}</td>
       <td style="text-align:right; color:${sums.exceeded ? 'var(--error)' : 'var(--text-muted)'};">${Math.round(sums.ratio * 100)}%</td>
@@ -7187,7 +7187,7 @@ function renderWeeklyClosurePanel() {
     html += `<div style="margin-top:14px; padding-top:12px; border-top:1px solid #eee;">
       <div style="display:flex; justify-content:space-between; align-items:flex-start;">
         <div>
-        <div style="font-weight:700; margin-bottom:6px;">Batimento da semana ÔÇö ${sector ? sector.name : ''}</div>
+        <div style="font-weight:700; margin-bottom:6px;">Batimento da semana — ${sector ? sector.name : ''}</div>
           <div style="font-size:12px; color:var(--text-muted);">Rec. ${fmtMoney(sums.income)} ⬢ Desp. ${fmtMoney(sums.expense)} ⬢ ${Math.round(sums.ratio * 100)}% ${sums.exceeded ? '<span style="color:var(--error); font-weight:700;">EXCEDEU 40%</span>' : ''}</div>
           <div style="font-size:12px; color:var(--text-muted);">Congregações validadas: ${validated}/${sec.congregations.length}</div>
         </div>
@@ -7202,7 +7202,7 @@ function renderWeeklyClosurePanel() {
       html += `
         <div class="list-item" style="align-items:flex-start; padding-left:10px;">
           <div class="list-item-info">
-        <div class="list-item-title">${String(sec.id).padStart(2, '0')} ÔÇö ${sec.name}</div>
+        <div class="list-item-title">${String(sec.id).padStart(2, '0')} — ${sec.name}</div>
             <div class="list-item-sub">Rec. ${fmtMoney(cs.income)} ⬢ Desp. ${fmtMoney(cs.expense)} ⬢ ${Math.round(cs.ratio * 100)}%${cs.exceeded ? ' ⬢ <span style="color:var(--error); font-weight:700;">EXCEDEU 40%</span>' : ''}</div>
             ${pendingExpensesBlock(pendingExp)}
           </div>
@@ -7348,7 +7348,7 @@ function proofRow(p, kind, idx, readOnly, sectorId) {
   const isImg = (p.type || '').startsWith('image/');
   const kb = Math.max(1, Math.round((p.size || 0) / 1024));
   const viewCall = readOnly ? `viewPrestacaoProof(${sectorId}, '${kind}', ${idx})` : `viewPrestProof('${kind}', ${idx})`;
-  const removeBtn = readOnly ? '' : `<button type="button" class="btn btn-ghost" style="padding:4px 8px; color:var(--error);" onclick="removePrestProof('${kind}', ${idx})">Ô£ò</button>`;
+  const removeBtn = readOnly ? '' : `<button type="button" class="btn btn-ghost" style="padding:4px 8px; color:var(--error);" onclick="removePrestProof('${kind}', ${idx})">✕</button>`;
   return `<div style="display:flex; align-items:center; gap:8px; font-size:12px; background:#fff; border:1px solid #eee; border-radius:8px; padding:6px 8px; margin-top:6px;">
     ${isImg ? `<img src="${p.data}" style="width:32px;height:32px;object-fit:cover;border-radius:6px;">` : `<div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:#eee;border-radius:6px;font-weight:700;">PDF</div>`}
     <div style="flex:1; min-width:0;"><div style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${p.name || 'comprovante'}</div><div style="color:var(--text-muted);">${kb} KB</div></div>
@@ -7482,7 +7482,7 @@ async function rejectPrestacao(sectorId) {
     p.reviewNote = note;
     Storage.savePrestacao(p);
   }
-  showToast('Presta├º├úo rejeitada ÔÇö setor deve ajustar', 'warning');
+  showToast('Prestação rejeitada — setor deve ajustar', 'warning');
   renderWeeklyClose();
 }
 async function reopenPrestacao(sectorId) {
@@ -7528,18 +7528,18 @@ function renderPrestacaoPanel() {
       `<tr><td style="padding:3px 0; color:var(--text-muted);">${label}</td><td style="text-align:right; padding:3px 0; ${color ? 'color:' + color + ';' : ''}">${fmtMoney(value)}</td></tr>`;
 
     const computedTable = `<table style="width:100%; border-collapse:collapse; font-size:13px;">
-      ${flowRow('Entradas ÔÇö Dinheiro', computed.cashIncome)}
-      ${flowRow('Entradas ÔÇö PIX/POS', computed.pixIncome)}
-      ${computed.memberIncome ? flowRow('Ôå│ D├¡zimos/ofertas de casa (inclusos no PIX)', computed.memberIncome, 'var(--primary)') : ''}
-      ${computed.otherIncome ? flowRow('Entradas ÔÇö Outras', computed.otherIncome) : ''}
-      ${flowRow('(ÔêÆ) Sa├¡das ÔÇö Dinheiro', computed.cashExpense, 'var(--error)')}
-      ${flowRow('(ÔêÆ) Sa├¡das ÔÇö PIX/Outros', computed.pixExpense + computed.otherExpense, 'var(--error)')}
+      ${flowRow('Entradas — Dinheiro', computed.cashIncome)}
+      ${flowRow('Entradas — PIX/POS', computed.pixIncome)}
+      ${computed.memberIncome ? flowRow('↳ Dízimos/ofertas de casa (inclusos no PIX)', computed.memberIncome, 'var(--primary)') : ''}
+      ${computed.otherIncome ? flowRow('Entradas — Outras', computed.otherIncome) : ''}
+      ${flowRow('(ÔêÆ) Saídas — Dinheiro', computed.cashExpense, 'var(--error)')}
+      ${flowRow('(ÔêÆ) Saídas — PIX/Outros', computed.pixExpense + computed.otherExpense, 'var(--error)')}
       <tr style="border-top:1px solid #eee;"><td style="padding-top:6px; font-weight:700;">Caixa esperado (dinheiro)</td><td style="text-align:right; padding-top:6px; font-weight:700;">${fmtMoney(computed.expectedCash)}</td></tr>
       <tr><td style="font-weight:700;">PIX/POS líquido esperado</td><td style="text-align:right; font-weight:700;">${fmtMoney(computed.pixNet)}</td></tr>
     </table>
     ${computed.memberIncome ? `<div style="margin-top:8px; border:1px solid var(--primary); border-radius:8px; padding:8px; background:#EEF3F8; font-size:12px;">
       <strong>Dízimos e ofertas de casa (membros):</strong> ${fmtMoney(computed.memberIncome)}
-      ÔÇö D├¡zimos ${fmtMoney(computed.memberDizimo)} ÔÇó Ofertas ${fmtMoney(computed.memberOferta)}
+      — Dízimos ${fmtMoney(computed.memberDizimo)} • Ofertas ${fmtMoney(computed.memberOferta)}
       <div style="color:var(--text-muted); margin-top:2px;">Recebidos por PIX de casa e já confirmados pela tesouraria; incluídos nas entradas acima.</div>
     </div>` : ''}`;
 
@@ -7559,7 +7559,7 @@ function renderPrestacaoPanel() {
     let statusHtml = '';
     if (existing) {
       statusHtml = `<div style="margin-top:12px; padding:8px; border-radius:8px; background:#fafafa; font-size:12px;">
-        ${statusBadgePrestacao(existing.status)} ÔÇö enviada por ${existing.submittedBy || 'ÔÇö'}${existing.submittedAt ? ' em ' + new Date(existing.submittedAt).toLocaleString('pt-BR') : ''}
+        ${statusBadgePrestacao(existing.status)} — enviada por ${existing.submittedBy || '—'}${existing.submittedAt ? ' em ' + new Date(existing.submittedAt).toLocaleString('pt-BR') : ''}
         ${existing.reviewedBy ? `<br>Conferida por ${existing.reviewedBy}${existing.reviewedAt ? ' em ' + new Date(existing.reviewedAt).toLocaleString('pt-BR') : ''}` : ''}
         ${existing.reviewNote ? `<br><strong>Observação da sede:</strong> ${existing.reviewNote}` : ''}
       </div>`;
@@ -7592,14 +7592,14 @@ function renderPrestacaoPanel() {
 
     panel.innerHTML = `
       <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-        Processo: <strong>toda segunda-feira</strong> o tesoureiro do setor presta contas da <strong>semana anterior</strong> (segÔÇôdom). Confira o batimento, informe o <strong>repasse em dinheiro</strong> e anexe os <strong>comprovantes de PIX/POS</strong>. A sede confere e valida.
+        Processo: <strong>toda segunda-feira</strong> o tesoureiro do setor presta contas da <strong>semana anterior</strong> (seg–dom). Confira o batimento, informe o <strong>repasse em dinheiro</strong> e anexe os <strong>comprovantes de PIX/POS</strong>. A sede confere e valida.
         <div style="margin-top:8px;"><button class="btn btn-ghost" style="padding:4px 10px; font-size:12px;" onclick="goPreviousWeekForPrestacao()">Prestar contas da semana anterior</button></div>
       </div>
       <div style="border:1px solid #eee; border-radius:10px; padding:12px; background:#fafafa; margin-bottom:6px;">
         <div style="font-weight:700; margin-bottom:4px;">Despesas pendentes:</div>
         ${computedTable}
       </div>
-      ${locked ? `<div style="font-size:12px; color:var(--text-muted); margin-top:8px;">Presta├º├úo aprovada pela sede ÔÇö somente leitura.</div>` : editable}
+      ${locked ? `<div style="font-size:12px; color:var(--text-muted); margin-top:8px;">Prestação aprovada pela sede — somente leitura.</div>` : editable}
       ${statusHtml}`;
     return;
   }
@@ -7616,10 +7616,10 @@ function renderPrestacaoPanel() {
     const dCash = p ? (Number(p.declaredCash) - c.expectedCash) : null;
     const dPix = p ? (Number(p.declaredPix) - c.pixIncome) : null;
     const divCell = (d) => d == null
-      ? '<td style="text-align:right; color:var(--text-muted);">ÔÇö</td>'
+      ? '<td style="text-align:right; color:var(--text-muted);">—</td>'
       : `<td style="text-align:right; color:${Math.abs(d) <= PRESTACAO_TOLERANCE ? 'var(--success)' : 'var(--error)'};">${d >= 0 ? '+' : 'ÔêÆ'}${fmtMoney(Math.abs(d))}</td>`;
     rows += `<tr>
-      <td style="padding:4px 0;">${String(sec.id).padStart(2, '0')} ÔÇö ${sec.name}</td>
+      <td style="padding:4px 0;">${String(sec.id).padStart(2, '0')} — ${sec.name}</td>
       <td style="text-align:right;">${fmtMoney(c.cashIncome)}</td>
       <td style="text-align:right;">${fmtMoney(c.pixIncome)}</td>
       <td style="text-align:right;">${fmtMoney(c.expectedCash)}</td>
@@ -7638,7 +7638,7 @@ function renderPrestacaoPanel() {
         <div>
         <div style="font-weight:700; margin-bottom:4px;">Despesas pendentes:</div>
           <div style="font-size:12px; color:var(--text-muted);">Caixa esperado ${fmtMoney(c.expectedCash)} ⬢ PIX/POS esperado ${fmtMoney(c.pixIncome)}</div>
-          ${c.memberIncome ? `<div style="font-size:12px; color:var(--primary); margin-top:2px;">Ôå│ D├¡zimos/ofertas de casa (membros): ${fmtMoney(c.memberIncome)} ÔÇö D├¡zimo ${fmtMoney(c.memberDizimo)} ÔÇó Oferta ${fmtMoney(c.memberOferta)}</div>` : ''}
+          ${c.memberIncome ? `<div style="font-size:12px; color:var(--primary); margin-top:2px;">↳ Dízimos/ofertas de casa (membros): ${fmtMoney(c.memberIncome)} — Dízimo ${fmtMoney(c.memberDizimo)} • Oferta ${fmtMoney(c.memberOferta)}</div>` : ''}
         </div>
         <div style="text-align:right;">${p ? statusBadgePrestacao(p.status) : statusBadgePrestacao('open')}</div>
       </div>`;
@@ -7679,7 +7679,7 @@ function renderPrestacaoPanel() {
   panel.innerHTML = `
     <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
       Conferência das prestações por setor (seg-dom). ${pendingCount ? `<strong>${pendingCount} prestação(ões) aguardando sua análise.</strong>` : 'Nenhuma prestação aguardando análise.'}
-      ${memberTotalAll ? `<div style="margin-top:6px; color:var(--primary);"><strong>D├¡zimos e ofertas de casa (membros) na semana: ${fmtMoney(memberTotalAll)}</strong> ÔÇö j├í inclu├¡dos nas entradas PIX de cada setor.</div>` : ''}
+      ${memberTotalAll ? `<div style="margin-top:6px; color:var(--primary);"><strong>Dízimos e ofertas de casa (membros) na semana: ${fmtMoney(memberTotalAll)}</strong> — já incluídos nas entradas PIX de cada setor.</div>` : ''}
     </div>
     <div style="border:1px solid #eee; border-radius:10px; padding:12px; background:#fafafa;">
       <table style="width:100%; border-collapse:collapse; font-size:12px;">
@@ -7699,7 +7699,7 @@ function renderPrestacaoPanel() {
 }
 
 // ============ INDICADOR: SETORES PENDENTES DE FECHAMENTO ============
-// Semana de refer├¬ncia = semana corrente (segÔÇôdom), a mesma semana 0 usada
+// Semana de referência = semana corrente (seg–dom), a mesma semana 0 usada
 // pelo Fechamento Semanal e pela Prestação de Contas (displayedWeekStart).
 function pendingClosureWeek() {
   return startOfWeekMonday(new Date());
@@ -7747,7 +7747,7 @@ function renderPendingClosures() {
 
   card.style.display = 'block';
   if (grid) grid.classList.add('has-pending');
-  $('pendingClosuresMeta').textContent = `${isoWeekInfo(week).label} ÔÇó ${range} (segÔÇôdom)`;
+  $('pendingClosuresMeta').textContent = `${isoWeekInfo(week).label} • ${range} (seg–dom)`;
 
   // Título/legenda variam por perfil: a sede acompanha setores; o setor
   // acompanha as congregações que ainda não fecharam/validaram a semana.
@@ -7755,7 +7755,7 @@ function renderPendingClosures() {
   const hintEl = $('pendingClosuresHint');
   if (role === 'tesoureiro_setor') {
     if (titleEl) titleEl.textContent = 'Congregações Pendentes';
-    if (hintEl) hintEl.textContent = 'Fechamento congrega├º├úo ÔåÆ setor';
+    if (hintEl) hintEl.textContent = 'Fechamento congregação → setor';
     renderPendingCongregationsForSector(week);
     return;
   }
@@ -7778,7 +7778,7 @@ function renderPendingClosures() {
     const srcTxt = r.source === 'informado' ? 'declarado' : 'previsto';
     return `<div class="list-item" style="align-items:flex-start;">
       <div class="list-item-info">
-          <div class="list-item-title" style="color:var(--warning);">${a.name || 'Pessoa sem nome'} ÔÇö c├│digo ${a.memberCode}</div>
+          <div class="list-item-title" style="color:var(--warning);">${a.name || 'Pessoa sem nome'} — código ${a.memberCode}</div>
         <div class="list-item-sub">Repasse ${srcTxt}: <strong style="color:var(--text);">${fmtMoney(r.value)}</strong> ⬢ Prestação: ${badge}</div>
       </div>
       <button class="btn btn-outline" style="padding:6px 12px; font-size:12px; white-space:nowrap;" onclick="openPendingWeekClose()">Ver</button>
@@ -7814,7 +7814,7 @@ function renderPendingCongregationsForSector(week) {
   $('pendingClosuresCount').textContent = items.length ? `(${items.length})` : '';
 
   if (!items.length) {
-    if (listEl) listEl.innerHTML = `<div style="color:var(--success); font-size:13px; padding:6px 0;">Todas as congrega├º├Áes do setor fecharam e foram validadas nesta semana. Ô£ô</div>`;
+    if (listEl) listEl.innerHTML = `<div style="color:var(--success); font-size:13px; padding:6px 0;">Todas as congregações do setor fecharam e foram validadas nesta semana. Ô£ô</div>`;
     return;
   }
 
@@ -7828,7 +7828,7 @@ function renderPendingCongregationsForSector(week) {
       : `<button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:11px; white-space:nowrap;" onclick="validateCongregationClosureForWeek(${sector.id}, ${cong.id}, '${wk}')">Validar</button>`;
     return `<div class="list-item" style="align-items:flex-start;">
       <div class="list-item-info">
-          <div class="list-item-title" style="color:var(--warning);">${a.name || 'Pessoa sem nome'} ÔÇö c├│digo ${a.memberCode}</div>
+          <div class="list-item-title" style="color:var(--warning);">${a.name || 'Pessoa sem nome'} — código ${a.memberCode}</div>
         <div class="list-item-sub">${money}${sums.exceeded ? ' ⬢ <span style="color:var(--error); font-weight:700;">EXCEDEU 40%</span>' : ''}</div>
         ${cl && cl.justification ? `<div class="list-item-sub" style="color:var(--text-muted);"><strong>Just.:</strong> ${esc(cl.justification)}</div>` : ''}
         ${pendingExpensesBlock(pendingExp)}
@@ -8016,7 +8016,7 @@ async function closeCongregationFor(sectorId, congregationId, weekRef) {
 
   const pendingExp = pendingExpensesInWeek(scopeCong(sectorId, congregationId), wk);
   if (pendingExp.length && currentUser?.role !== 'sede') {
-    const listHtml = pendingExp.map(e => `<li style="margin:6px 0;">${esc(e.category || 'Despesa')} ÔÇö ${fmtMoney(e.value || 0)} <span style="color:#8a6d00;">(aguardando aprova├º├úo do setor)</span></li>`).join('');
+    const listHtml = pendingExp.map(e => `<li style="margin:6px 0;">${esc(e.category || 'Despesa')} — ${fmtMoney(e.value || 0)} <span style="color:#8a6d00;">(aguardando aprovação do setor)</span></li>`).join('');
     return showModalHtml('Não é possível fechar a semana', `
       <div style="text-align:left; font-size:13px; line-height:1.5;">
         <div style="padding:10px 12px; background:#FFF8E1; border:1px solid #F0D48A; border-radius:8px; color:#7a5a00; margin-bottom:10px;">
@@ -8301,12 +8301,12 @@ function renderAdminAlerts() {
     if (a.type === 'cadastro_pendente') {
       const s = a.sectorId != null ? sectorsData.find(x => x.id === a.sectorId) : null;
       const c = s && a.congregationId != null ? s.congregations.find(x => x.id === a.congregationId) : null;
-      const local = c ? `Setor ${String(a.sectorId).padStart(2, '0')} ÔÇó ${c.code} ÔÇö ${c.name}`
-        : s ? `Setor ${String(a.sectorId).padStart(2, '0')} ÔÇö ${s.name}`
+      const local = c ? `Setor ${String(a.sectorId).padStart(2, '0')} • ${c.code} — ${c.name}`
+        : s ? `Setor ${String(a.sectorId).padStart(2, '0')} — ${s.name}`
         : 'Sem setor/congregação definidos';
       return `<div class="list-item" style="align-items:flex-start;">
         <div class="list-item-info">
-          <div class="list-item-title" style="color:var(--warning);">${a.name || 'Pessoa sem nome'} ÔÇö c├│digo ${a.memberCode}</div>
+          <div class="list-item-title" style="color:var(--warning);">${a.name || 'Pessoa sem nome'} — código ${a.memberCode}</div>
           <div class="list-item-sub">${local}</div>
           <div class="list-item-sub" style="color:var(--text-muted);">Cadastro criado no balcão com dados parciais. Solicite ao membro completar o cadastro no aplicativo (código ${a.memberCode}).</div>
         </div>
@@ -8315,7 +8315,7 @@ function renderAdminAlerts() {
     }
     const s = sectorsData.find(x => x.id === a.sectorId);
     const c = s?.congregations.find(x => x.id === a.congregationId);
-    const local = c ? `Setor ${String(a.sectorId).padStart(2, '0')} ÔÇó ${c.code} ÔÇö ${c.name}` : `Setor ${String(a.sectorId).padStart(2, '0')} ÔÇö ${s ? s.name : ''}`;
+    const local = c ? `Setor ${String(a.sectorId).padStart(2, '0')} • ${c.code} — ${c.name}` : `Setor ${String(a.sectorId).padStart(2, '0')} — ${s ? s.name : ''}`;
     return `<div class="list-item" style="align-items:flex-start;">
       <div class="list-item-info">
         <div class="list-item-title" style="color:var(--error);">${local}</div>
@@ -8496,7 +8496,7 @@ async function deleteReceiptEntry(id) {
   const r = Storage.getReceipts().find(x => String(x.id) === String(id));
   if (!r) return showToast('Lançamento não encontrado', 'error');
   if (!canDeleteReceipt(r)) return showToast('Movimento fechado ou sem permissão para excluir este lançamento.', 'error');
-  if (!confirm('Tem certeza que deseja excluir este lan├ºamento?\n\n' + (r.person?.name || 'ÔÇö') + ' ÔÇó ' + (r.type || '') + ' ÔÇó ' + fmtMoney(r.value || 0) + '\n\nEsta a├º├úo n├úo pode ser desfeita.')) return;
+  if (!confirm('Tem certeza que deseja excluir este lançamento?\n\n' + (r.person?.name || '—') + ' • ' + (r.type || '') + ' • ' + fmtMoney(r.value || 0) + '\n\nEsta ação não pode ser desfeita.')) return;
   if (HAS_FETCH_MODE() && isOnline()) {
     try {
       await Api.delete('/api/receipts/' + encodeURIComponent(id));
@@ -8515,7 +8515,7 @@ async function deleteReceiptEntry(id) {
 async function confirmReceiptPix(id) {
   const r = Storage.getReceipts().find(x => String(x.id) === String(id));
   if (!r) return;
-  if (!isOnline() || !HAS_FETCH_MODE()) return showToast('Sem internet ÔÇö confirme quando estiver online', 'warning');
+  if (!isOnline() || !HAS_FETCH_MODE()) return showToast('Sem internet — confirme quando estiver online', 'warning');
   if (!confirm('Confirmar que este PIX já caiu na conta da igreja?\n\n' + (r.person?.name || 'Membro') + ' — ' + (r.type || 'Contribuição') + ' — ' + fmtMoney(r.value || 0) + '\n\nSó confirme se o valor já estiver no extrato/conta da igreja.')) return;
   try {
     const out = await Api.put('/api/receipts/' + encodeURIComponent(id) + '/confirm', {});
@@ -8751,21 +8751,21 @@ async function renderFinanceControl() {
     var ob = ov.obligations || {};
     var pr = ov.projected || {};
     var offline = !ok(0);
-    if ($('finIncome')) $('finIncome').textContent = offline ? 'ÔÇö' : _finMoney(r.income);
+    if ($('finIncome')) $('finIncome').textContent = offline ? '—' : _finMoney(r.income);
     if ($('finExpense')) $('finExpense').textContent = offline ? _finMoney(localExpenses.filter(isExpenseApproved).reduce(function(a,e){ return a + Number(e.value||0); },0)) : _finMoney(r.expense);
     var bal = Number(r.balance || 0);
-    if ($('finBalance')) { $('finBalance').textContent = offline ? 'ÔÇö' : _finMoney(bal); $('finBalance').style.color = (!offline && bal < 0) ? 'var(--error)' : ''; }
-    if ($('finObligations')) $('finObligations').textContent = offline ? 'ÔÇö' : (_finMoney(ob.openAmount) + ' (' + (ob.openCount||0) + ')');
+    if ($('finBalance')) { $('finBalance').textContent = offline ? '—' : _finMoney(bal); $('finBalance').style.color = (!offline && bal < 0) ? 'var(--error)' : ''; }
+    if ($('finObligations')) $('finObligations').textContent = offline ? '—' : (_finMoney(ob.openAmount) + ' (' + (ob.openCount||0) + ')');
     var pbal = Number(pr.balance != null ? pr.balance : (bal - Number(ob.openAmount||0)));
-    if ($('finProjected')) { $('finProjected').textContent = offline ? 'ÔÇö' : _finMoney(pbal); $('finProjected').style.color = (!offline && pbal < 0) ? 'var(--error)' : ''; }
+    if ($('finProjected')) { $('finProjected').textContent = offline ? '—' : _finMoney(pbal); $('finProjected').style.color = (!offline && pbal < 0) ? 'var(--error)' : ''; }
     if ($('finPending')) $('finPending').textContent = offline ? (pendItems.length + ' item(ns)') : ((Number(p.incomeCount||0) + Number(p.expenseCount||0) + Number(ob.pendingApprovalCount||0)) + ' item(ns)');
-    if ($('financeScopeInfo')) $('financeScopeInfo').textContent = (offline ? 'Sem conex├úo ÔÇö mostrando dados salvos no aparelho. ' : '') + 'Perfil: ' + esc((currentUser&&currentUser.name)||'') + ' (' + esc((currentUser&&currentUser.role)||'') + ') ┬À Atualizado: ' + new Date(ov.generatedAt||Date.now()).toLocaleString('pt-BR');
+    if ($('financeScopeInfo')) $('financeScopeInfo').textContent = (offline ? 'Sem conexão — mostrando dados salvos no aparelho. ' : '') + 'Perfil: ' + esc((currentUser&&currentUser.name)||'') + ' (' + esc((currentUser&&currentUser.role)||'') + ') ┬À Atualizado: ' + new Date(ov.generatedAt||Date.now()).toLocaleString('pt-BR');
     if ($('financeBreakdown')) {
       if (offline) {
         $('financeBreakdown').textContent = 'Conecte-se para atualizar entradas, saldo e contas da sede.';
       } else {
         var ib = r.incomeByPayment || {}; var eb = r.expenseByPayment || {};
-        $('financeBreakdown').innerHTML = 'Entradas a conferir: <strong>' + _finMoney(p.income) + '</strong> (' + (p.incomeCount||0) + ') ┬À Despesas em aprova├º├úo: <strong>' + _finMoney(p.expense) + '</strong> (' + (p.expenseCount||0) + ') ┬À Contas vencidas: <strong>' + (ob.overdueCount||0) + '</strong><br>Por forma (realizado) ÔÇö Entradas: dinheiro ' + _finMoney(ib.dinheiro) + ', pix ' + _finMoney(ib.pix) + ' ┬À Sa├¡das: dinheiro ' + _finMoney(eb.dinheiro) + ', pix ' + _finMoney(eb.pix) + ', outros ' + _finMoney(eb.outros);
+        $('financeBreakdown').innerHTML = 'Entradas a conferir: <strong>' + _finMoney(p.income) + '</strong> (' + (p.incomeCount||0) + ') ┬À Despesas em aprovação: <strong>' + _finMoney(p.expense) + '</strong> (' + (p.expenseCount||0) + ') ┬À Contas vencidas: <strong>' + (ob.overdueCount||0) + '</strong><br>Por forma (realizado) — Entradas: dinheiro ' + _finMoney(ib.dinheiro) + ', pix ' + _finMoney(ib.pix) + ' ┬À Saídas: dinheiro ' + _finMoney(eb.dinheiro) + ', pix ' + _finMoney(eb.pix) + ', outros ' + _finMoney(eb.outros);
       }
     }
 
@@ -8921,7 +8921,7 @@ async function createPayable(){
   // Confirmação antes de salvar (evita retrabalho/reabertura)
   const _secP = (sectorsData||[]).find(s => String(s.id) === String(sectorId));
   const _congP = _secP ? (_secP.congregations||[]).find(c => String(c.id) === String(congregationId)) : null;
-  const _destP = _congP ? (_congP.code + ' - ' + _congP.name) : (_secP ? _secP.name : 'ÔÇö');
+  const _destP = _congP ? (_congP.code + ' - ' + _congP.name) : (_secP ? _secP.name : '—');
   const _okP = await confirmModalHtml('Confirmar lançamento de conta a pagar', `
     <div style="text-align:left; font-size:13px; line-height:1.55;">
       <p style="margin:0 0 10px; color:var(--text-muted);">Confira os dados antes de salvar. Isso evita lançamento errado e retrabalho.</p>
@@ -9094,22 +9094,22 @@ window.submitPayablePayment = submitPayablePayment;
 function _scopeLabel(){
   if (!currentUser) return 'screenLogin';
   var role = ROLE_LABELS[currentUser.role] || currentUser.role || '';
-  if (currentUser.role === 'sede') return '<strong>Sede</strong> ÔÇö vis├úo geral (todos os setores e congrega├º├Áes)';
-  if (currentUser.role === 'tesoureiro_setor') return '<strong>Setor</strong> ' + esc(currentUser.sectorId != null ? ('#'+currentUser.sectorId) : 'ÔÇö') + ' ÔÇö voc├¬ v├¬ as congrega├º├Áes do seu setor (' + esc(role) + ')';
+  if (currentUser.role === 'sede') return '<strong>Sede</strong> — visão geral (todos os setores e congregações)';
+  if (currentUser.role === 'tesoureiro_setor') return '<strong>Setor</strong> ' + esc(currentUser.sectorId != null ? ('#'+currentUser.sectorId) : '—') + ' — você vê as congregações do seu setor (' + esc(role) + ')';
   if (currentUser.role === 'tesoureiro_congregacao') return '<strong>Congregação</strong> ' + esc(currentUser.congregationId != null ? ('#'+currentUser.congregationId) : '—') + ' (setor ' + esc(currentUser.sectorId != null ? ('#'+currentUser.sectorId) : '—') + ') — acesso ao seu local (' + esc(role) + ')';
-  return '<strong>' + esc(role) + '</strong> ÔÇö acesso conforme seu perfil';
+  return '<strong>' + esc(role) + '</strong> — acesso conforme seu perfil';
 }
 function _sectorName(id){
   var list = (typeof sectorsData !== 'undefined' && sectorsData) ? sectorsData : (typeof SECTORS !== 'undefined' ? SECTORS : []);
   var s = list.filter(function(x){ return String(x.id)===String(id); })[0];
-  return s ? (s.name || ('Setor '+s.id)) : (id!=null ? ('Setor '+id) : 'ÔÇö');
+  return s ? (s.name || ('Setor '+s.id)) : (id!=null ? ('Setor '+id) : '—');
 }
 function _congName(sectorId, congId){
   var list = (typeof sectorsData !== 'undefined' && sectorsData) ? sectorsData : (typeof SECTORS !== 'undefined' ? SECTORS : []);
   var s = list.filter(function(x){ return String(x.id)===String(sectorId); })[0];
   var cs = (s && s.congregations) ? s.congregations : [];
   var c = cs.filter(function(x){ return String(x.id)===String(congId); })[0];
-  return c ? (c.name || c.code || ('#'+c.id)) : (congId!=null ? ('#'+congId) : 'ÔÇö');
+  return c ? (c.name || c.code || ('#'+c.id)) : (congId!=null ? ('#'+congId) : '—');
 }
 function _canPickSector(){ return currentUser && (currentUser.role === 'sede' || currentUser.role === 'tesoureiro_setor'); }
 function _canPickCong(){ return currentUser && (currentUser.role === 'sede' || currentUser.role === 'tesoureiro_setor'); }
@@ -9123,7 +9123,7 @@ function renderStructureScreen(){
 
   if (currentUser.role === 'sede') {
     html += '<div class="card" style="margin-bottom:12px; border-left:4px solid var(--primary,#2563eb);">'
-      + '<h3 class="card-title">Sede ÔÇö vis├úo geral (consolidado)</h3>'
+      + '<h3 class="card-title">Sede — visão geral (consolidado)</h3>'
       + '<p style="font-size:13px; color:var(--text-muted); margin:0 0 10px;">Acompanhe tudo (todos os setores e congregações), valide lançamentos e consulte o consolidado.</p>'
       + '<div style="display:flex; gap:8px; flex-wrap:wrap;">'
       + '<button type="button" class="btn btn-primary" onclick="navigate(\'screenConsultas\')">Consultas (consolidado)</button>'
@@ -9211,7 +9211,7 @@ function fillConsultasCongs(){
   var sid = ss.value;
   var congs = getManageableCongregations(currentUser)
     .filter(function(c){ return !sid || String(c.sectorId)===String(sid); });
-  cs.innerHTML = '<option value="">Todas (no meu acesso)</option>' + congs.map(function(c){ return '<option value="'+c.id+'">'+esc(c.code ? c.code + ' ÔÇö ' + (c.name||'') : (c.name||('#'+c.id)))+'</option>'; }).join('');
+  cs.innerHTML = '<option value="">Todas (no meu acesso)</option>' + congs.map(function(c){ return '<option value="'+c.id+'">'+esc(c.code ? c.code + ' — ' + (c.name||'') : (c.name||('#'+c.id)))+'</option>'; }).join('');
 }
 function _populateConsultasScope(){
   var ss=$('cqSector'), cs=$('cqCong'); if(!ss||!cs) return;
@@ -9483,7 +9483,7 @@ function exportConsultasExcel(){
   var wb=XLSX.utils.book_new();
   var t=d.totals||{};
   var sheet=_cqSheet([
-    ['CONSULTAS ÔÇö RESUMO EM TEMPO REAL'],
+    ['CONSULTAS — RESUMO EM TEMPO REAL'],
     ['Emitido por', currentUser&&currentUser.name||''],
     ['Período', (($('cqFrom')||{}).value||'início')+' a '+(($('cqTo')||{}).value||'hoje')],
     ['Semana', (d.week&&d.week.label)||''],
@@ -9558,7 +9558,7 @@ function printConsultas(){
   }
   var w=window.open('','_blank');
   if(!w) return showToast('Permita pop-ups para imprimir','error');
-  w.document.write('<html><head><title>Consultas ÔÇö resumo e dizimistas</title><style>'
+  w.document.write('<html><head><title>Consultas — resumo e dizimistas</title><style>'
     + 'body{font-family:Arial,sans-serif;padding:24px;color:#1a1a1a;font-size:13px;}'
     + 'h1{font-size:20px;color:#1B3A5C;margin:0 0 4px;} h2{font-size:15px;color:#1B3A5C;margin-top:22px;}'
     + '.meta{color:#666;margin-bottom:16px;} table{width:100%;border-collapse:collapse;margin-top:10px;}'
@@ -9573,7 +9573,7 @@ function printConsultas(){
     + '<h2>Acerto congregação → setor</h2><table><tr><th>Congregação</th><th>Entradas</th><th>Saídas</th><th>Saldo</th><th>Situação</th></tr>'
     + (d.congregations||[]).map(function(c){ return '<tr><td>'+escHtml(c.name)+'</td><td class="right">'+_finMoney(c.income)+'</td><td class="right">'+_finMoney(c.expense)+'</td><td class="right">'+_finMoney(c.balance)+'</td><td>'+escHtml(c.statusLabel)+'</td></tr>'; }).join('')
     + '</table>' + sectorHtml + '<h2>Lista de dizimistas e contribuintes ('+list.length+')</h2><table><tr><th>Membro</th><th>Código</th><th>Telefone</th><th class="right">Dízimos</th><th class="right">Contribuições</th><th class="right">Total</th></tr>'
-    + list.map(function(c){ return '<tr><td>'+escHtml(c.name)+'</td><td>'+escHtml(c.memberCode||'ÔÇö')+'</td><td>'+escHtml(c.phone||'ÔÇö')+'</td><td class="right">'+String(c.titheCount||0)+'</td><td class="right">'+String(c.count||0)+'</td><td class="right">'+_finMoney(c.total)+'</td></tr>'; }).join('')
+    + list.map(function(c){ return '<tr><td>'+escHtml(c.name)+'</td><td>'+escHtml(c.memberCode||'—')+'</td><td>'+escHtml(c.phone||'—')+'</td><td class="right">'+String(c.titheCount||0)+'</td><td class="right">'+String(c.count||0)+'</td><td class="right">'+_finMoney(c.total)+'</td></tr>'; }).join('')
     + '</table><p style="margin-top:18px;"><button onclick="window.print()">Imprimir / salvar como PDF</button></p></body></html>');
   w.document.close();
   showToast('Relatório aberto para impressão','success');
@@ -9645,15 +9645,15 @@ async function runConsultas(){
         var row = { kind: pack.k, raw: it };
         if (pack.k==='receipt') {
           row.date = it.date; row.value = Number(it.value||0); row.payment = String(it.payment||'');
-          row.label = (it.type||'Entrada') + (it.personName ? (' ÔÇö '+it.personName) : '');
+          row.label = (it.type||'Entrada') + (it.personName ? (' — '+it.personName) : '');
           row.status = it.status||''; row.sectorId=it.sectorId; row.congregationId=it.congregationId;
         } else if (pack.k==='expense') {
           row.date = it.date; row.value = Number(it.value||0); row.payment = String(it.payment||'');
-          row.label = (it.category||'Despesa') + (it.payee ? (' ÔÇö '+it.payee) : '') + (it.description ? (': '+it.description) : '');
+          row.label = (it.category||'Despesa') + (it.payee ? (' — '+it.payee) : '') + (it.description ? (': '+it.description) : '');
           row.status = it.status||''; row.sectorId=it.sectorId; row.congregationId=it.congregationId;
         } else {
           row.date = it.dueDate || it.paidAt || it.createdAt; row.value = Number(it.amount||0); row.payment = String(it.payment||'');
-          row.label = (it.category||'Conta a pagar') + (it.payee ? (' ÔÇö '+it.payee) : '');
+          row.label = (it.category||'Conta a pagar') + (it.payee ? (' — '+it.payee) : '');
           row.status = it.status||''; row.sectorId=it.sectorId; row.congregationId=it.congregationId; row.open = Math.max(0, Number(it.amount||0)-Number(it.amountPaid||0));
         }
         // client-side filters
@@ -9734,7 +9734,7 @@ let acertoSedeSectorId = null;
 function acertoSectorOptionsHtml(selected) {
   const list = (typeof sectorsData !== 'undefined' && Array.isArray(sectorsData)) ? sectorsData : [];
   return '<option value="">Selecione o setor⬦</option>' + list.map(s =>
-    `<option value="${s.id}" ${Number(selected) === Number(s.id) ? 'selected' : ''}>${String(s.id).padStart(2, '0')} ÔÇö ${esc(s.name)}</option>`
+    `<option value="${s.id}" ${Number(selected) === Number(s.id) ? 'selected' : ''}>${String(s.id).padStart(2, '0')} — ${esc(s.name)}</option>`
   ).join('');
 }
 function acertoSelectSector(v) {
@@ -9833,7 +9833,7 @@ async function renderAcertoBlock() {
   }
 }
 async function acertoSync(sectorId){ try{ const wk=(typeof displayedWeekStart==='function')?displayedWeekStart():new Date(); await Api.post('/api/acerto/items/sync?week='+encodeURIComponent(wk.toISOString().slice(0,10))+'&sectorId='+encodeURIComponent(sectorId|| (currentUser&&currentUser.sectorId)),{}); if(typeof showToast==='function') showToast('Acerto atualizado','success'); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha ao atualizar acerto','error'); } }
-async function acertoSetDisposition(id, disp){ try{ const body={disposition:disp}; if(disp==='quitada'){ const v=prompt('Valor pago (R$) ÔÇö deixe em branco para manter:',''); if(v===null) return; if(v!=='') body.amountPaid=Number(String(v).replace(',','.')); } await Api.put('/api/acerto/items/'+encodeURIComponent(id), body); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha','error'); } }
+async function acertoSetDisposition(id, disp){ try{ const body={disposition:disp}; if(disp==='quitada'){ const v=prompt('Valor pago (R$) — deixe em branco para manter:',''); if(v===null) return; if(v!=='') body.amountPaid=Number(String(v).replace(',','.')); } await Api.put('/api/acerto/items/'+encodeURIComponent(id), body); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha','error'); } }
 async function acertoSetProvisioned(id, amount){ try{ const v=prompt('Valor provisionado para quitação (R$):', String(amount||'')); if(v===null) return; const n=Number(String(v).replace(',','.')); if(!(n>=0)) return; await Api.put('/api/acerto/items/'+encodeURIComponent(id), { amountProvisioned:n }); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha','error'); } }
 async function acertoSendToSede(id){ try{ if(!confirm('Enviar esta conta para pagamento na sede?')) return; await Api.post('/api/acerto/items/'+encodeURIComponent(id)+'/send-to-sede',{ note:'Enviada pelo setor (sem recurso ou conta básica)' }); if(typeof showToast==='function') showToast('Conta enviada para a sede','success'); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha','error'); } }
 async function acertoSedeFund(id){ try{ const v=prompt('Valor da provisão/repasse da sede ao setor (R$):',''); if(v===null) return; const n=Number(String(v).replace(',','.')); if(!(n>0)) { alert('Informe um valor válido'); return; } await Api.post('/api/acerto/items/'+encodeURIComponent(id)+'/sede-funding',{ amount:n, note:'Provisão pela sede (repasse futuro ao setor)' }); if(typeof showToast==='function') showToast('Provisão registrada','success'); renderAcertoBlock(); }catch(e){ if(typeof showToast==='function') showToast((e&&e.message)||'Falha','error'); } }
